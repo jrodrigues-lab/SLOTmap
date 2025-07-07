@@ -127,8 +127,13 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
 
             const isAvailable = !containerId;
 
-            const reqsPowValue = colMapping.cargoTypeMapped !== undefined ? row[colMapping.cargoTypeMapped] : '0';
-            const cargoType = reqsPowValue === 1 || String(reqsPowValue).toLowerCase() === '1' ? 'reefer' : 'dry';
+            let cargoType: 'reefer' | 'dry' = 'dry';
+            if (!isAvailable && colMapping.cargoTypeMapped !== undefined) {
+                const powerValue = row[colMapping.cargoTypeMapped];
+                if (powerValue === 1 || String(powerValue || '').trim() === '1') {
+                    cargoType = 'reefer';
+                }
+            }
 
             return {
                 id: `slot-upload-${index}-${label}`,
