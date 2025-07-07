@@ -27,6 +27,7 @@ const headerMapping: { [key: string]: keyof Slot } = {
 
 export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
   const [loading, setLoading] = useState(false);
+  const [uploadDate, setUploadDate] = useState<Date | null>(null);
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -66,23 +67,34 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         }
 
         const slots: Slot[] = dataRows.map((row, index) => {
+            const label = String(row[colMapping.label!] ?? '').trim();
+            if (!label) return null;
+
+            const availableValue = row[colMapping.available ?? -1];
             const isAvailable = ['true', 'sim', 'disponivel', 'disponível', '1', true].includes(
-                String(row[colMapping.available ?? -1]).toLowerCase()
+                String(availableValue ?? '').toLowerCase().trim()
             );
             
+            const containerValue = row[colMapping.containerId ?? -1];
+
             return {
-                id: `slot-upload-${index}`,
-                label: String(row[colMapping.label!]),
+                id: `slot-upload-${index}-${label}`,
+                label: label,
                 available: isAvailable,
-                block: colMapping.block !== undefined ? String(row[colMapping.block]) : '',
-                module: colMapping.module !== undefined ? String(row[colMapping.module]) : '',
-                street: colMapping.street !== undefined ? String(row[colMapping.street]) : '',
-                height: colMapping.height !== undefined ? String(row[colMapping.height]) : '',
-                containerId: !isAvailable && colMapping.containerId !== undefined ? String(row[colMapping.containerId]) : undefined,
+                block: String(row[colMapping.block ?? -1] ?? ''),
+                module: String(row[colMapping.module ?? -1] ?? ''),
+                street: String(row[colMapping.street ?? -1] ?? ''),
+                height: String(row[colMapping.height ?? -1] ?? ''),
+                containerId: !isAvailable && containerValue ? String(containerValue) : undefined,
             };
-        }).filter(slot => slot.label && slot.label.trim() !== '');
+        }).filter((slot): slot is Slot => slot !== null);
+        
+        if (slots.length === 0) {
+          throw new Error("Nenhuma posição válida encontrada. Verifique os dados da planilha, especialmente a coluna 'Posição'.");
+        }
 
         onDataUpload(slots);
+        setUploadDate(new Date());
         toast({
           title: "Sucesso!",
           description: `${slots.length} posições carregadas da planilha.`,
@@ -140,6 +152,11 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             <Button onClick={handleButtonClick} disabled={loading} className="w-full">
                 {loading ? <Loader2 className="animate-spin" /> : 'Selecionar Arquivo'}
             </Button>
+            {uploadDate && (
+                <p className="text-xs text-muted-foreground mt-2 text-center">
+                    Último carregamento: {uploadDate.toLocaleString('pt-BR')}
+                </p>
+            )}
             <p className="text-xs text-muted-foreground mt-2 text-center">
                 A planilha deve conter a coluna 'Posição'. Outras colunas: Disponivel, Bloco, Modulo, Rua, Altura, Container.
             </p>
