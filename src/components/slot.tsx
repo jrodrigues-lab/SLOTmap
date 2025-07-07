@@ -7,9 +7,10 @@ interface SlotProps {
   onClick: () => void;
   onDoubleClick: () => void;
   isSelected: boolean;
+  isHidden?: boolean;
 }
 
-export default function SlotComponent({ slot, onClick, onDoubleClick, isSelected }: SlotProps) {
+export default function SlotComponent({ slot, onClick, onDoubleClick, isSelected, isHidden }: SlotProps) {
   return (
     <button
       onClick={onClick}
@@ -23,6 +24,7 @@ export default function SlotComponent({ slot, onClick, onDoubleClick, isSelected
           ? "bg-card text-card-foreground border-transparent shadow-sm"
           : "bg-primary text-primary-foreground border-primary/50 shadow-lg",
         isSelected && "ring-2 ring-accent ring-offset-2 ring-offset-background",
+        isHidden && "opacity-20 pointer-events-none",
         slot.label.length > 7 ? "text-[0.6rem] leading-tight" : "text-sm"
       )}
     >

@@ -1,0 +1,36 @@
+import type { Slot } from '@/types';
+
+// This function generates a complete grid of all possible slots based on a defined layout.
+// This represents the entire yard. The Excel upload will then fill in the occupied slots from this master list.
+export function generateInitialGrid(): Slot[] {
+  const slots: Slot[] = [];
+  const blocks = ['A05', 'A06'];
+  const streets = Array.from({ length: 11 }, (_, i) => `${30 + i}`); // 30-40
+  const modules = Array.from({ length: 6 }, (_, i) => `${i + 1}`.padStart(2, '0')); // 01-06
+  const heights = ['A', 'B', 'C', 'D', 'E'];
+
+  let idCounter = 1;
+
+  for (const block of blocks) {
+    for (const street of streets) {
+      for (const module of modules) {
+        for (const height of heights) {
+          // The label format must exactly match the one generated in the ExcelUploader
+          const label = `${block}-${street}-${module}-${height}`;
+          slots.push({
+            id: `slot-layout-${idCounter++}`,
+            label,
+            available: true,
+            block,
+            street,
+            module,
+            height,
+            containerId: undefined,
+            cargoType: undefined,
+          });
+        }
+      }
+    }
+  }
+  return slots;
+}

@@ -87,12 +87,16 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             }
         }
         
-        if (colMapping.label === undefined && colMapping.containerId === undefined) {
-             throw new Error("Não foi possível encontrar uma coluna 'Position' ou 'Unit Nbr'/'Container' na planilha.");
+        if (colMapping.containerId === undefined) {
+             throw new Error("Não foi possível encontrar uma coluna de contêiner ('Unit Nbr' ou similar) na planilha.");
         }
 
         const slots: Slot[] = dataRows.map((row, index) => {
             const containerId = String(row[colMapping.containerId!] ?? '').trim();
+            
+            // If there's no container ID for this row, skip it as it's not an occupied slot.
+            if (!containerId) return null;
+
             let label = String(row[colMapping.label!] ?? '').trim();
             
             let block = String(row[colMapping.block!] ?? '');
@@ -118,19 +122,17 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             // Construct a descriptive label if parts are available
             if (block && street && module && height) {
                 label = `${block}-${street}-${module}-${height}`;
-            } else if (label === '' && containerId) {
-                label = containerId;
+            } else {
+                // Cannot form a valid label to match the grid layout, so we skip it.
+                return null;
             }
-            
-            // A row must result in at least a label to be valid.
-            if (!label) return null;
 
-            const isAvailable = !containerId;
+            const isAvailable = false; // By definition, if it's in the sheet with a container, it's not available.
 
             let cargoType: 'reefer' | 'dry' = 'dry';
-            if (!isAvailable && colMapping.cargoTypeMapped !== undefined) {
-                const powerValue = row[colMapping.cargoTypeMapped];
-                if (powerValue === 1 || String(powerValue || '').trim() === '1') {
+            if (colMapping.cargoTypeMapped !== undefined) {
+                const powerValue = String(row[colMapping.cargoTypeMapped] || '').trim();
+                if (powerValue === '1' || powerValue.toLowerCase() === 'true') {
                     cargoType = 'reefer';
                 }
             }
@@ -139,8 +141,8 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 id: `slot-upload-${index}-${label}`,
                 label: label,
                 available: isAvailable,
-                containerId: containerId || undefined,
-                cargoType: isAvailable ? undefined : cargoType,
+                containerId: containerId,
+                cargoType: cargoType,
                 block: block || 'N/A',
                 module: module || 'N/A',
                 street: street || 'N/A',
@@ -148,16 +150,13 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             };
         }).filter((slot): slot is Slot => slot !== null);
         
-        if (slots.length === 0) {
+        if (slots.length === 0 && jsonData.length > 1) {
           throw new Error("Nenhuma posição válida foi encontrada nos dados da planilha. Verifique se o arquivo e os cabeçalhos estão corretos.");
         }
 
         onDataUpload(slots);
         setUploadDate(new Date());
-        toast({
-          title: "Sucesso!",
-          description: `${slots.length} posições carregadas da planilha.`,
-        });
+
       } catch (error) {
         console.error("Falha ao processar arquivo Excel:", error);
         const errorMessage = error instanceof Error ? error.message : "Um erro desconhecido ocorreu.";
@@ -195,9 +194,9 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         <CardHeader>
             <CardTitle className="font-headline flex items-center gap-2">
                 <Upload className="text-primary" />
-                Carregar de Planilha
+                Carregar Ocupação do Pátio
             </CardTitle>
-            <CardDescription>Use um arquivo Excel (.xlsx, .xls) para definir as posições.</CardDescription>
+            <CardDescription>Use um arquivo Excel (.xlsx, .xls) para preencher as posições ocupadas no mapa.</CardDescription>
         </CardHeader>
         <CardContent>
              <input
@@ -209,7 +208,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 disabled={loading}
             />
             <Button onClick={handleButtonClick} disabled={loading} className="w-full">
-                {loading ? <Loader2 className="animate-spin" /> : 'Selecionar Arquivo'}
+                {loading ? <Loader2 className="animate-spin" /> : 'Selecionar Arquivo de Ocupação'}
             </Button>
             {uploadDate && (
                 <p className="text-xs text-muted-foreground mt-2 text-center">
@@ -217,7 +216,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 </p>
             )}
             <p className="text-xs text-muted-foreground mt-2 text-center">
-                A planilha deve conter uma coluna 'Position' e/ou 'Unit Nbr'.
+                A planilha deve conter os 'Unit Nbr' das posições ocupadas.
             </p>
         </CardContent>
     </Card>

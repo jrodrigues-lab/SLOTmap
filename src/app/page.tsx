@@ -6,10 +6,13 @@ import SlotGrid from '@/components/slot-grid';
 import SuggestionTool from '@/components/suggestion-tool';
 import SlotDetails from '@/components/slot-details';
 import ExcelUploader from '@/components/excel-uploader';
+import { generateInitialGrid } from '@/data/layout';
+import { useToast } from '@/hooks/use-toast';
 
 export default function Home() {
-  const [slots, setSlots] = useState<Slot[]>([]);
+  const [slots, setSlots] = useState<Slot[]>(generateInitialGrid());
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
+  const { toast } = useToast();
 
   const handleToggleSlot = (slotId: string) => {
     setSlots(prevSlots =>
@@ -47,12 +50,52 @@ export default function Home() {
   };
 
   const handleDataUpload = (uploadedSlots: Slot[]) => {
-    setSlots(uploadedSlots);
-    if (uploadedSlots.length > 0) {
-        const firstOccupied = uploadedSlots.find(s => !s.available);
-        setSelectedSlot(firstOccupied || uploadedSlots[0]);
+    const initialGrid = generateInitialGrid(); // Start with a clean, complete grid.
+
+    const uploadedSlotsMap = new Map<string, Slot>();
+    uploadedSlots.forEach(slot => {
+      if (slot.label) {
+        uploadedSlotsMap.set(slot.label, slot);
+      }
+    });
+
+    let foundSlotsCount = 0;
+    const updatedGrid = initialGrid.map(gridSlot => {
+      const uploadedSlot = uploadedSlotsMap.get(gridSlot.label);
+      if (uploadedSlot) {
+        foundSlotsCount++;
+        // This slot is in the uploaded file, so it's occupied.
+        return {
+          ...gridSlot, // Keep id, block, street, etc. from the master layout
+          available: false,
+          containerId: uploadedSlot.containerId,
+          cargoType: uploadedSlot.cargoType,
+        };
+      }
+      // This slot is not in the upload file, so it's available.
+      return gridSlot;
+    });
+
+    setSlots(updatedGrid);
+
+    if (uploadedSlots.length > 0 && foundSlotsCount === 0) {
+       toast({
+        variant: "destructive",
+        title: "Nenhuma Posição Correspondente",
+        description: "Os dados da planilha foram carregados, mas nenhuma posição corresponde ao layout do pátio. Verifique os nomes das posições no arquivo.",
+      });
     } else {
-        setSelectedSlot(null);
+       toast({
+        title: "Sucesso!",
+        description: `${foundSlotsCount} posições foram atualizadas a partir da planilha.`,
+      });
+    }
+
+    if (updatedGrid.length > 0) {
+      const firstOccupied = updatedGrid.find(s => !s.available);
+      setSelectedSlot(firstOccupied || updatedGrid[0]);
+    } else {
+      setSelectedSlot(null);
     }
   };
 
