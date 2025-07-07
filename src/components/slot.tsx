@@ -1,0 +1,26 @@
+import { cn } from "@/lib/utils";
+import type { Slot } from "@/types";
+
+interface SlotProps {
+  slot: Slot;
+  onClick: () => void;
+}
+
+export default function SlotComponent({ slot, onClick }: SlotProps) {
+  return (
+    <button
+      onClick={onClick}
+      aria-pressed={!slot.available}
+      aria-label={`Slot ${slot.label}`}
+      className={cn(
+        "aspect-square w-full rounded-md text-sm font-semibold transition-all duration-300 ease-in-out flex items-center justify-center border-2 transform hover:scale-105",
+        "focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-background",
+        slot.available
+          ? "bg-card text-card-foreground border-transparent shadow-sm"
+          : "bg-primary text-primary-foreground border-primary/50 shadow-lg",
+      )}
+    >
+      {slot.label}
+    </button>
+  );
+}
