@@ -47,31 +47,80 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         
         const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false }) as any[][];
 
-        if (jsonData.length < 2) {
-            throw new Error("A planilha está vazia ou contém apenas o cabeçalho.");
+        if (jsonData.length === 0) {
+            throw new Error("A planilha está vazia.");
         }
         
-        const headerRow = jsonData[0].map(h => String(h || '').toLowerCase().trim());
-        const dataRows = jsonData.slice(1);
+        let headerRow = jsonData[0].map(h => String(h || '').toLowerCase().trim());
+        let dataRows = jsonData.slice(1);
+
+        const knownHeaders = Object.keys(headerMapping);
+        const isHeaderRow = headerRow.some(h => knownHeaders.includes(h));
+        
+        if (!isHeaderRow) {
+          dataRows = jsonData; // The first row is data, not a header
+          headerRow = []; // No headers
+        }
 
         const colMapping: { [key in keyof Partial<Slot>]: number } = {};
         
-        headerRow.forEach((header, index) => {
-            const slotKey = headerMapping[header];
-            if (slotKey) {
-                (colMapping as any)[slotKey] = index;
+        if (isHeaderRow) {
+            headerRow.forEach((header, index) => {
+                const slotKey = headerMapping[header];
+                if (slotKey) {
+                    (colMapping as any)[slotKey] = index;
+                }
+            });
+        } else {
+            // No headers, try to find the container column by content
+            const firstDataRow = dataRows[0];
+            const potentialContainerIndex = firstDataRow.findIndex(cell => {
+                const value = String(cell || '').trim();
+                // Simple heuristic: container IDs are usually alphanumeric and > 5 chars
+                return value.length > 5 && /[a-zA-Z]/.test(value) && /[0-9]/.test(value);
+            });
+            if (potentialContainerIndex !== -1) {
+                colMapping.containerId = potentialContainerIndex;
             }
-        });
+        }
         
-        if (colMapping.label === undefined) {
-             throw new Error("Não foi possível encontrar a coluna 'Position' ou 'Posição' na planilha. Verifique o cabeçalho.");
+        if (colMapping.label === undefined && colMapping.containerId === undefined) {
+             throw new Error("Não foi possível encontrar uma coluna 'Position' ou 'Unit Nbr'/'Container' na planilha.");
         }
 
         const slots: Slot[] = dataRows.map((row, index) => {
-            const label = String(row[colMapping.label!] ?? '').trim();
-            if (!label) return null;
-
             const containerId = String(row[colMapping.containerId!] ?? '').trim();
+            let label = String(row[colMapping.label!] ?? '').trim();
+            
+            let block = String(row[colMapping.block!] ?? '');
+            let module = String(row[colMapping.module!] ?? '');
+            let street = String(row[colMapping.street!] ?? '');
+            let height = String(row[colMapping.height!] ?? '');
+
+            // If label and other details are missing, try to parse from containerId
+            if (!label && containerId) {
+                try {
+                    // Assuming format like A053803C (Block:A05, Street:38, Module:03, Height:C)
+                    if (containerId.length >= 8) {
+                        height = containerId.slice(-1);
+                        module = containerId.slice(-3, -1);
+                        street = containerId.slice(-5, -3);
+                        block = containerId.slice(0, -5);
+                        label = `${height}.${module}`;
+                    } else {
+                        label = containerId; // Fallback to using containerId as label
+                    }
+                } catch (e) {
+                     // Could not parse, maybe it's just a label
+                     label = containerId;
+                }
+            }
+            
+            // A row must result in at least a label to be valid.
+            if (!label && !containerId) return null;
+            if (!label && containerId) label = containerId;
+
+
             const isAvailable = !containerId;
 
             return {
@@ -79,15 +128,15 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 label: label,
                 available: isAvailable,
                 containerId: containerId || undefined,
-                block: String(row[colMapping.block!] ?? ''),
-                module: String(row[colMapping.module!] ?? ''),
-                street: String(row[colMapping.street!] ?? ''),
-                height: String(row[colMapping.height!] ?? ''),
+                block: block || 'N/A',
+                module: module || 'N/A',
+                street: street || 'N/A',
+                height: height || 'N/A',
             };
         }).filter((slot): slot is Slot => slot !== null);
         
         if (slots.length === 0) {
-          throw new Error("Nenhuma posição válida foi encontrada nos dados da planilha.");
+          throw new Error("Nenhuma posição válida foi encontrada nos dados da planilha. Verifique se o arquivo e os cabeçalhos estão corretos.");
         }
 
         onDataUpload(slots);
@@ -155,7 +204,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 </p>
             )}
             <p className="text-xs text-muted-foreground mt-2 text-center">
-                A planilha deve conter as colunas 'Position' e 'Unit Nbr'.
+                A planilha deve conter uma coluna 'Position' e/ou 'Unit Nbr'.
             </p>
         </CardContent>
     </Card>
