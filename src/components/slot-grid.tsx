@@ -16,8 +16,7 @@ export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSl
     if (slots.length === 0) return null;
 
     const groupedSlots = slots.reduce((acc, slot) => {
-        const parts = slot.label.split('.');
-        const groupKey = parts.length > 0 ? parts[0] : 'Outros';
+        const groupKey = slot.height && slot.height !== 'N/A' ? slot.height : 'Outros';
         if (!acc[groupKey]) {
             acc[groupKey] = [];
         }
@@ -26,10 +25,14 @@ export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSl
     }, {} as { [key: string]: Slot[] });
 
     Object.keys(groupedSlots).forEach(key => {
-        groupedSlots[key].sort((a, b) => a.label.localeCompare(b.label));
+        groupedSlots[key].sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: 'base' }));
     });
 
-    const sortedGroupKeys = Object.keys(groupedSlots).sort((a, b) => b.localeCompare(a));
+    const sortedGroupKeys = Object.keys(groupedSlots).sort((a, b) => {
+        if (a === 'Outros') return 1;
+        if (b === 'Outros') return -1;
+        return b.localeCompare(a);
+    });
 
     return { groupedSlots, sortedGroupKeys };
   }
@@ -49,7 +52,9 @@ export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSl
           <div className="space-y-6">
             {gridData.sortedGroupKeys.map(groupKey => (
               <div key={groupKey}>
-                <h3 className="text-lg font-bold mb-2 border-b pb-1 text-primary">Linha {groupKey}</h3>
+                <h3 className="text-lg font-bold mb-2 border-b pb-1 text-primary">
+                  {groupKey === 'Outros' ? 'Outros' : `Altura ${groupKey}`}
+                </h3>
                 <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
                   {gridData.groupedSlots[groupKey].map(slot => (
                     <SlotComponent 

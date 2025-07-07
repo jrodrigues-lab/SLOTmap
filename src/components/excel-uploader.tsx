@@ -97,8 +97,8 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             let street = String(row[colMapping.street!] ?? '');
             let height = String(row[colMapping.height!] ?? '');
 
-            // If label and other details are missing, try to parse from containerId
-            if (!label && containerId) {
+            // If other details are missing, try to parse from containerId
+            if (containerId && (!block || !module || !street || !height)) {
                 try {
                     // Assuming format like A053803C (Block:A05, Street:38, Module:03, Height:C)
                     if (containerId.length >= 8) {
@@ -106,19 +106,21 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                         module = containerId.slice(-3, -1);
                         street = containerId.slice(-5, -3);
                         block = containerId.slice(0, -5);
-                        label = `${height}.${module}`;
-                    } else {
-                        label = containerId; // Fallback to using containerId as label
                     }
                 } catch (e) {
-                     // Could not parse, maybe it's just a label
-                     label = containerId;
+                     // Could not parse, continue with what we have.
                 }
             }
             
+            // Construct a descriptive label if parts are available
+            if (block && street && module && height) {
+                label = `${block}-${street}-${module}-${height}`;
+            } else if (label === '' && containerId) {
+                label = containerId;
+            }
+            
             // A row must result in at least a label to be valid.
-            if (!label && !containerId) return null;
-            if (!label && containerId) label = containerId;
+            if (!label) return null;
 
 
             const isAvailable = !containerId;
