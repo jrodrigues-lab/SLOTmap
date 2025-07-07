@@ -13,16 +13,18 @@ interface ExcelUploaderProps {
 }
 
 const headerMapping: { [key: string]: keyof Slot } = {
+    'position': 'label',
     'posicao': 'label',
     'posição': 'label',
+    'unit nbr': 'containerId',
+    'container': 'containerId',
     'disponivel': 'available',
     'disponível': 'available',
     'bloco': 'block',
     'modulo': 'module',
     'módulo': 'module',
     'rua': 'street',
-    'altura': 'height',
-    'container': 'containerId'
+    'altura': 'height'
 };
 
 export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
@@ -55,15 +57,22 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         const dataRows = jsonData.slice(1);
 
         const colMapping: { [key in keyof Slot]?: number } = {};
+        
+        const requiredHeaders = ['label'];
+        const foundHeaders: { [key: string]: boolean } = {};
+
         headerRow.forEach((header, index) => {
             const slotKey = headerMapping[header];
             if (slotKey) {
                 (colMapping as any)[slotKey] = index;
+                if(requiredHeaders.includes(slotKey)) {
+                    foundHeaders[slotKey] = true;
+                }
             }
         });
         
-        if (colMapping.label === undefined) {
-             throw new Error("A coluna 'Posição' é obrigatória na planilha.");
+        if (!foundHeaders['label']) {
+             throw new Error("A coluna 'Position' ou 'Posição' é obrigatória na planilha.");
         }
 
         const slots: Slot[] = dataRows.map((row, index) => {
@@ -86,12 +95,12 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 module: String(row[colMapping.module ?? -1] ?? ''),
                 street: String(row[colMapping.street ?? -1] ?? ''),
                 height: String(row[colMapping.height ?? -1] ?? ''),
-                containerId: isAvailable ? undefined : (containerValue || undefined),
+                containerId: isAvailable ? undefined : (containerValue || `C${Math.floor(Math.random() * 900) + 100}${label}`),
             };
         }).filter((slot): slot is Slot => slot !== null);
         
         if (slots.length === 0) {
-          throw new Error("Nenhuma posição válida encontrada. Verifique os dados da planilha, especialmente a coluna 'Posição'.");
+          throw new Error("Nenhuma posição válida encontrada. Verifique os dados da planilha, especialmente a coluna 'Position' ou 'Posição'.");
         }
 
         onDataUpload(slots);
@@ -159,7 +168,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 </p>
             )}
             <p className="text-xs text-muted-foreground mt-2 text-center">
-                A planilha deve conter a coluna 'Posição'. Outras colunas: Disponivel, Bloco, Modulo, Rua, Altura, Container.
+                A planilha deve conter 'Position' e 'Unit Nbr' (ou 'Container').
             </p>
         </CardContent>
     </Card>
