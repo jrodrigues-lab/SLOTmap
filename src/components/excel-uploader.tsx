@@ -70,12 +70,13 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             const label = String(row[colMapping.label!] ?? '').trim();
             if (!label) return null;
 
-            const availableValue = row[colMapping.available ?? -1];
-            const isAvailable = ['true', 'sim', 'disponivel', 'disponível', '1', true].includes(
-                String(availableValue ?? '').toLowerCase().trim()
-            );
-            
-            const containerValue = row[colMapping.containerId ?? -1];
+            const containerValue = String(row[colMapping.containerId ?? -1] ?? '').trim();
+            const hasContainer = !!containerValue;
+
+            const availableValue = String(row[colMapping.available ?? -1] ?? 'true').toLowerCase().trim();
+            const isExplicitlyUnavailable = ['false', 'não', 'nao', '0'].includes(availableValue);
+
+            const isAvailable = !hasContainer && !isExplicitlyUnavailable;
 
             return {
                 id: `slot-upload-${index}-${label}`,
@@ -85,7 +86,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 module: String(row[colMapping.module ?? -1] ?? ''),
                 street: String(row[colMapping.street ?? -1] ?? ''),
                 height: String(row[colMapping.height ?? -1] ?? ''),
-                containerId: !isAvailable && containerValue ? String(containerValue) : undefined,
+                containerId: isAvailable ? undefined : (containerValue || undefined),
             };
         }).filter((slot): slot is Slot => slot !== null);
         
