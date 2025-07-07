@@ -7,7 +7,7 @@ import SuggestionTool from '@/components/suggestion-tool';
 
 const initialSlots: Slot[] = Array.from({ length: 25 }, (_, i) => ({
   id: `slot-${i + 1}`,
-  label: `${String.fromCharCode(65 + Math.floor(i / 5))}${(i % 5) + 1}`,
+  label: `${String.fromCharCode(65 + 4 - Math.floor(i / 5))}${(i % 5) + 1}`,
   available: ![3, 4, 5, 8, 12, 18, 22, 23].includes(i),
 }));
 

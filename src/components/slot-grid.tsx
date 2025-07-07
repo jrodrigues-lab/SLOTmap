@@ -31,7 +31,7 @@ export default function SlotGrid({ slots, onToggleSlot }: SlotGridProps) {
             <>
               {/* Row Header */}
               <div key={`row-header-${rowIndex}`} className="text-center font-bold text-muted-foreground p-2 text-sm sm:text-base">
-                {String.fromCharCode(65 + rowIndex)}
+                {String.fromCharCode(65 + 4 - rowIndex)}
               </div>
               {/* Slots */}
               {slots.slice(rowIndex * gridSize, (rowIndex + 1) * gridSize).map((slot) => (
