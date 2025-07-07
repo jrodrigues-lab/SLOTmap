@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import SlotComponent from "@/components/slot";
 import type { Slot } from "@/types";
@@ -33,31 +33,26 @@ export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSl
   });
 
   const getGridData = () => {
-    if (slots.length === 0) return null; // Check original slots length
+    if (slots.length === 0) return null;
 
-    const sourceForGrouping = slots; // Always use all slots for grouping
+    const heights = [...new Set(slots.map(s => s.height))].filter(h => h && h !== 'N/A').sort((a,b) => b.localeCompare(a));
+    const modules = [...new Set(slots.map(s => s.module))].filter(m => m && m !== 'N/A').sort();
 
-    const groupedSlots = sourceForGrouping.reduce((acc, slot) => {
-        const groupKey = slot.height && slot.height !== 'N/A' ? slot.height : 'Outros';
-        if (!acc[groupKey]) {
-            acc[groupKey] = [];
-        }
-        acc[groupKey].push(slot);
-        return acc;
+    const groupedByBlockStreet = slots.reduce((acc, slot) => {
+      if (!slot.block || slot.block === 'N/A' || !slot.street || slot.street === 'N/A') return acc;
+      const key = `${slot.block}-${slot.street}`;
+      if (!acc[key]) {
+        acc[key] = [];
+      }
+      acc[key].push(slot);
+      return acc;
     }, {} as { [key: string]: Slot[] });
 
-    Object.keys(groupedSlots).forEach(key => {
-        groupedSlots[key].sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: 'base' }));
-    });
+    const sortedGroupKeys = Object.keys(groupedByBlockStreet).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
-    const sortedGroupKeys = Object.keys(groupedSlots).sort((a, b) => {
-        if (a === 'Outros') return 1;
-        if (b === 'Outros') return -1;
-        // Sort descending: E, D, C, B, A
-        return b.localeCompare(a);
-    });
+    if (sortedGroupKeys.length === 0 || heights.length === 0 || modules.length === 0) return null;
 
-    return { groupedSlots, sortedGroupKeys };
+    return { heights, modules, groupedByBlockStreet, sortedGroupKeys };
   }
 
   const gridData = getGridData();
@@ -99,7 +94,7 @@ export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSl
             </RadioGroup>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="overflow-x-auto">
         {showEmptyState ? (
           <div className="flex flex-col items-center justify-center p-10 border-2 border-dashed rounded-lg text-center text-muted-foreground">
             <HardDriveUpload className="w-12 h-12 mb-4" />
@@ -111,26 +106,61 @@ export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSl
             </p>
           </div>
         ) : (
-          <div className="space-y-6">
-            {gridData.sortedGroupKeys.map(groupKey => (
-              <div key={groupKey}>
-                <h3 className="text-lg font-bold mb-2 border-b pb-1 text-primary">
-                  {groupKey === 'Outros' ? 'Outros' : `Altura ${groupKey}`}
-                </h3>
-                <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
-                  {gridData.groupedSlots[groupKey].map(slot => (
-                    <SlotComponent 
-                      key={slot.id} 
-                      slot={slot} 
-                      onClick={() => onSelectSlot(slot)} 
-                      onDoubleClick={() => onToggleSlot(slot.id)}
-                      isSelected={slot.id === selectedSlotId}
-                      isHidden={!filteredSlots.some(fs => fs.id === slot.id)}
-                    />
-                  ))}
+          <div className="flex items-start gap-x-4 gap-y-8 p-2 flex-wrap lg:flex-nowrap">
+            {gridData.sortedGroupKeys.map(groupKey => {
+              const groupSlots = gridData.groupedByBlockStreet[groupKey];
+              const groupSlotsMap = new Map(groupSlots.map(s => [`${s.module}-${s.height}`, s]));
+
+              return (
+                <div key={groupKey} className="flex-shrink-0">
+                  <div 
+                    className="grid bg-border border-l border-t border-border"
+                    style={{
+                      gridTemplateColumns: `auto repeat(${gridData.modules.length}, minmax(0, auto))`,
+                    }}
+                  >
+                    {/* Headers */}
+                    <div className="bg-card border-r border-b border-border"></div>
+                    {gridData.modules.map(m => (
+                      <div key={m} className="h-8 w-12 p-1 text-center font-bold text-xs bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                        {parseInt(m, 10)}
+                      </div>
+                    ))}
+
+                    {/* Rows */}
+                    {gridData.heights.map(h => (
+                      <React.Fragment key={h}>
+                        <div className="h-12 w-8 p-1 text-center font-bold text-sm bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                          {h}
+                        </div>
+                        {gridData.modules.map(m => {
+                          const slot = groupSlotsMap.get(`${m}-${h}`);
+                          
+                          if (!slot) {
+                            return <div key={`${m}-${h}`} className="bg-muted/20 h-12 w-12 border-r border-b border-border" />;
+                          }
+
+                          const isHidden = !filteredSlots.some(fs => fs.id === slot.id);
+
+                          return (
+                            <div key={slot.id} className="border-r border-b border-border">
+                              <SlotComponent
+                                slot={slot}
+                                onClick={() => onSelectSlot(slot)}
+                                onDoubleClick={() => onToggleSlot(slot.id)}
+                                isSelected={slot.id === selectedSlotId}
+                                isHidden={isHidden}
+                              />
+                            </div>
+                          );
+                        })}
+                      </React.Fragment>
+                    ))}
+                  </div>
+                  <div className="text-center bg-foreground text-background p-1 rounded-b-md font-mono text-sm">{groupKey}</div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </CardContent>
