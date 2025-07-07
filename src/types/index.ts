@@ -2,4 +2,9 @@ export interface Slot {
   id: string;
   label: string;
   available: boolean;
+  block: string;
+  module: string;
+  street: string;
+  height: string;
+  containerId?: string;
 }

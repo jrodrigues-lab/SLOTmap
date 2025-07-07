@@ -5,16 +5,20 @@ import type { Slot } from "@/types";
 interface SlotGridProps {
   slots: Slot[];
   onToggleSlot: (slotId: string) => void;
+  onSelectSlot: (slot: Slot) => void;
+  selectedSlotId?: string;
 }
 
-export default function SlotGrid({ slots, onToggleSlot }: SlotGridProps) {
+export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSlotId }: SlotGridProps) {
   const gridSize = 5;
 
   return (
     <Card className="shadow-lg">
       <CardHeader>
-        <CardTitle className="font-headline">Slot Availability</CardTitle>
-        <CardDescription>Click a slot to toggle its availability. Blue slots are unavailable.</CardDescription>
+        <CardTitle className="font-headline">Disponibilidade de Posições</CardTitle>
+        <CardDescription>
+          Clique em uma posição para ver os detalhes ou clique duas vezes para alterar a disponibilidade. Posições azuis estão ocupadas.
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-[auto_repeat(5,minmax(0,1fr))] gap-2 sm:gap-4 items-center font-mono">
@@ -35,7 +39,13 @@ export default function SlotGrid({ slots, onToggleSlot }: SlotGridProps) {
               </div>
               {/* Slots */}
               {slots.slice(rowIndex * gridSize, (rowIndex + 1) * gridSize).map((slot) => (
-                <SlotComponent key={slot.id} slot={slot} onClick={() => onToggleSlot(slot.id)} />
+                <SlotComponent 
+                  key={slot.id} 
+                  slot={slot} 
+                  onClick={() => onSelectSlot(slot)} 
+                  onDoubleClick={() => onToggleSlot(slot.id)}
+                  isSelected={slot.id === selectedSlotId}
+                />
               ))}
             </>
           ))}

@@ -30,7 +30,7 @@ export default function SuggestionTool({ slots, onApplySuggestion }: SuggestionT
 
       const result = await suggestSlotAvailability({
         historicalUsageData,
-        currentAvailability: currentAvailability || "None",
+        currentAvailability: currentAvailability || "Nenhuma",
       });
 
       const currentAvailableLabels = slots.filter(s => s.available).map(s => s.label).sort().join(',');
@@ -38,22 +38,22 @@ export default function SuggestionTool({ slots, onApplySuggestion }: SuggestionT
 
       if (currentAvailableLabels === suggestedAvailableLabels) {
         toast({
-          title: "No Optimization Needed",
-          description: "The AI has determined the current slot arrangement is optimal.",
+          title: "Nenhuma Otimização Necessária",
+          description: "A IA determinou que o arranjo atual das posições é o ideal.",
         });
       } else {
         setSuggestion(result);
         toast({
-            title: "Suggestion Ready!",
-            description: "The AI has a new slot arrangement for you to consider.",
+            title: "Sugestão Pronta!",
+            description: "A IA tem um novo arranjo de posições para você considerar.",
           });
       }
     } catch (error) {
       console.error("AI suggestion failed:", error);
       toast({
         variant: "destructive",
-        title: "Error",
-        description: "Failed to get AI suggestion. Please try again.",
+        title: "Erro",
+        description: "Falha ao obter a sugestão da IA. Por favor, tente novamente.",
       });
     } finally {
       setLoading(false);
@@ -66,8 +66,8 @@ export default function SuggestionTool({ slots, onApplySuggestion }: SuggestionT
     onApplySuggestion(suggestedLabels);
     setSuggestion(null);
     toast({
-        title: "Suggestion Applied!",
-        description: "The slot availability has been updated.",
+        title: "Sugestão Aplicada!",
+        description: "A disponibilidade das posições foi atualizada.",
       });
   };
 
@@ -76,26 +76,26 @@ export default function SuggestionTool({ slots, onApplySuggestion }: SuggestionT
       <CardHeader>
         <CardTitle className="font-headline flex items-center gap-2">
             <Lightbulb className="text-accent" />
-            AI Suggestion Tool
+            Ferramenta de Sugestão IA
         </CardTitle>
-        <CardDescription>Optimize slot availability based on historical usage patterns.</CardDescription>
+        <CardDescription>Otimize a disponibilidade de posições com base em padrões históricos de uso.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {suggestion ? (
             <div className="space-y-4 p-4 bg-muted/50 rounded-lg border">
                 <div>
-                    <h4 className="font-semibold text-foreground">Suggested Availability</h4>
+                    <h4 className="font-semibold text-foreground">Disponibilidade Sugerida</h4>
                     <p className="text-sm text-muted-foreground break-words font-mono">{suggestion.suggestedAvailability}</p>
                 </div>
                 <div>
-                    <h4 className="font-semibold text-foreground">Reasoning</h4>
+                    <h4 className="font-semibold text-foreground">Justificativa</h4>
                     <p className="text-sm text-muted-foreground">{suggestion.reasoning}</p>
                 </div>
             </div>
         ) : (
             <div className="p-4 text-center bg-muted/50 rounded-lg border">
               <p className="text-sm text-muted-foreground">
-                Click the button below to get an AI-powered suggestion for optimizing your slots.
+                Clique no botão abaixo para obter uma sugestão da IA para otimizar suas posições.
               </p>
             </div>
         )}
@@ -104,16 +104,16 @@ export default function SuggestionTool({ slots, onApplySuggestion }: SuggestionT
         {!suggestion && (
              <Button onClick={getSuggestion} disabled={loading} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
                 {loading ? <Loader2 className="animate-spin" /> : <Zap />}
-                {loading ? "Analyzing..." : "Suggest Optimal Slots"}
+                {loading ? "Analisando..." : "Sugerir Posições Ótimas"}
              </Button>
         )}
         {suggestion && (
           <>
             <Button onClick={handleApply} className="w-full">
-              Apply Suggestion
+              Aplicar Sugestão
             </Button>
             <Button onClick={() => setSuggestion(null)} variant="ghost" className="w-full">
-              Dismiss
+              Dispensar
             </Button>
           </>
         )}

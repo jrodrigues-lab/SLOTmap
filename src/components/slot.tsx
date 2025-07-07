@@ -4,20 +4,24 @@ import type { Slot } from "@/types";
 interface SlotProps {
   slot: Slot;
   onClick: () => void;
+  onDoubleClick: () => void;
+  isSelected: boolean;
 }
 
-export default function SlotComponent({ slot, onClick }: SlotProps) {
+export default function SlotComponent({ slot, onClick, onDoubleClick, isSelected }: SlotProps) {
   return (
     <button
       onClick={onClick}
+      onDoubleClick={onDoubleClick}
       aria-pressed={!slot.available}
-      aria-label={`Slot ${slot.label}`}
+      aria-label={`Posição ${slot.label}`}
       className={cn(
         "aspect-square w-full rounded-md text-sm font-semibold transition-all duration-300 ease-in-out flex items-center justify-center border-2 transform hover:scale-105",
         "focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-background",
         slot.available
           ? "bg-card text-card-foreground border-transparent shadow-sm"
           : "bg-primary text-primary-foreground border-primary/50 shadow-lg",
+        isSelected && "ring-2 ring-accent ring-offset-2 ring-offset-background"
       )}
     >
       {slot.label}
