@@ -5,33 +5,11 @@ import type { Slot } from '@/types';
 import SlotGrid from '@/components/slot-grid';
 import SuggestionTool from '@/components/suggestion-tool';
 import SlotDetails from '@/components/slot-details';
-
-const initialSlots: Slot[] = Array.from({ length: 25 }, (_, i) => {
-    const row = 4 - Math.floor(i / 5);
-    const col = (i % 5) + 1;
-    const heightChar = String.fromCharCode(65 + row);
-
-    const isAvailable = ![3, 4, 5, 8, 12, 18, 22, 23].includes(i);
-    let containerId: string | undefined = undefined;
-    if (!isAvailable) {
-        containerId = `C${Math.floor(Math.random() * 900) + 100}${heightChar}${col}`;
-    }
-
-    return {
-        id: `slot-${i + 1}`,
-        label: `${heightChar}${col}`,
-        available: isAvailable,
-        block: `Bloco ${38 + Math.floor(i/10)}`,
-        module: `Módulo ${col.toString().padStart(2, '0')}`,
-        street: `Rua ${String.fromCharCode(67 - Math.floor(i/5))}`,
-        height: `Altura ${heightChar}`,
-        containerId,
-    };
-});
+import ExcelUploader from '@/components/excel-uploader';
 
 export default function Home() {
-  const [slots, setSlots] = useState<Slot[]>(initialSlots);
-  const [selectedSlot, setSelectedSlot] = useState<Slot | null>(initialSlots.find(s => !s.available) || initialSlots[0]);
+  const [slots, setSlots] = useState<Slot[]>([]);
+  const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
 
   const handleToggleSlot = (slotId: string) => {
     setSlots(prevSlots =>
@@ -53,15 +31,29 @@ export default function Home() {
 
   const handleApplySuggestion = (suggestedLabels: string[]) => {
     setSlots(prevSlots =>
-      prevSlots.map(slot => ({
-        ...slot,
-        available: suggestedLabels.includes(slot.label),
-      }))
+      prevSlots.map(slot => {
+        const isSuggestedAvailable = suggestedLabels.includes(slot.label);
+        return {
+          ...slot,
+          available: isSuggestedAvailable,
+          containerId: !isSuggestedAvailable ? slot.containerId || `C${Math.floor(Math.random() * 900) + 100}${slot.label}` : undefined,
+        }
+      })
     );
   };
   
   const handleSelectSlot = (slot: Slot) => {
     setSelectedSlot(slot);
+  };
+
+  const handleDataUpload = (uploadedSlots: Slot[]) => {
+    setSlots(uploadedSlots);
+    if (uploadedSlots.length > 0) {
+        const firstOccupied = uploadedSlots.find(s => !s.available);
+        setSelectedSlot(firstOccupied || uploadedSlots[0]);
+    } else {
+        setSelectedSlot(null);
+    }
   };
 
   return (
@@ -82,7 +74,8 @@ export default function Home() {
             <SlotGrid slots={slots} onToggleSlot={handleToggleSlot} onSelectSlot={handleSelectSlot} selectedSlotId={selectedSlot?.id} />
             {selectedSlot && <SlotDetails slot={selectedSlot} />}
           </div>
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 space-y-8">
+            <ExcelUploader onDataUpload={handleDataUpload} />
             <SuggestionTool slots={slots} onApplySuggestion={handleApplySuggestion} />
           </div>
         </div>

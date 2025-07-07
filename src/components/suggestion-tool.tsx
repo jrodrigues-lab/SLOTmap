@@ -95,14 +95,14 @@ export default function SuggestionTool({ slots, onApplySuggestion }: SuggestionT
         ) : (
             <div className="p-4 text-center bg-muted/50 rounded-lg border">
               <p className="text-sm text-muted-foreground">
-                Clique no botão abaixo para obter uma sugestão da IA para otimizar suas posições.
+                {slots.length > 0 ? "Clique no botão abaixo para obter uma sugestão da IA para otimizar suas posições." : "Carregue uma planilha para ativar a ferramenta de sugestão."}
               </p>
             </div>
         )}
       </CardContent>
       <CardFooter className="flex flex-col gap-2">
         {!suggestion && (
-             <Button onClick={getSuggestion} disabled={loading} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
+             <Button onClick={getSuggestion} disabled={loading || slots.length === 0} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
                 {loading ? <Loader2 className="animate-spin" /> : <Zap />}
                 {loading ? "Analisando..." : "Sugerir Posições Ótimas"}
              </Button>
