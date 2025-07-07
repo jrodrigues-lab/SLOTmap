@@ -35,11 +35,7 @@ export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSl
   const getGridData = () => {
     if (slots.length === 0) return null; // Check original slots length
 
-    const sourceForGrouping = filter === 'all' ? slots : filteredSlots;
-
-    if (sourceForGrouping.length === 0 && slots.length > 0) {
-        return { groupedSlots: {}, sortedGroupKeys: [] };
-    }
+    const sourceForGrouping = slots; // Always use all slots for grouping
 
     const groupedSlots = sourceForGrouping.reduce((acc, slot) => {
         const groupKey = slot.height && slot.height !== 'N/A' ? slot.height : 'Outros';
@@ -65,7 +61,7 @@ export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSl
   }
 
   const gridData = getGridData();
-  const showEmptyState = !gridData || gridData.sortedGroupKeys.length === 0;
+  const showEmptyState = !gridData;
 
   return (
     <Card className="shadow-lg">
@@ -104,7 +100,17 @@ export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSl
         </div>
       </CardHeader>
       <CardContent>
-        {!showEmptyState ? (
+        {showEmptyState ? (
+          <div className="flex flex-col items-center justify-center p-10 border-2 border-dashed rounded-lg text-center text-muted-foreground">
+            <HardDriveUpload className="w-12 h-12 mb-4" />
+            <h3 className="text-lg font-semibold">
+                Aguardando dados
+            </h3>
+            <p className="text-sm">
+                O mapa do pátio está pronto. Carregue uma planilha de ocupação para preenchê-lo.
+            </p>
+          </div>
+        ) : (
           <div className="space-y-6">
             {gridData.sortedGroupKeys.map(groupKey => (
               <div key={groupKey}>
@@ -125,16 +131,6 @@ export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSl
                 </div>
               </div>
             ))}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center p-10 border-2 border-dashed rounded-lg text-center text-muted-foreground">
-            <HardDriveUpload className="w-12 h-12 mb-4" />
-            <h3 className="text-lg font-semibold">
-                {slots.length > 0 ? 'Nenhum resultado para o filtro' : 'Aguardando dados'}
-            </h3>
-            <p className="text-sm">
-                {slots.length > 0 ? 'Tente um filtro diferente.' : 'O mapa do pátio está pronto. Carregue uma planilha de ocupação para preenchê-lo.'}
-            </p>
           </div>
         )}
       </CardContent>
