@@ -18,8 +18,6 @@ const headerMapping: { [key: string]: keyof Slot } = {
     'posição': 'label',
     'unit nbr': 'containerId',
     'container': 'containerId',
-    'disponivel': 'available',
-    'disponível': 'available',
     'bloco': 'block',
     'modulo': 'module',
     'módulo': 'module',
@@ -47,60 +45,49 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         const sheetName = workbook.SheetNames[0];
         const worksheet = workbook.Sheets[sheetName];
         
-        const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as any[][];
+        const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false }) as any[][];
 
         if (jsonData.length < 2) {
-            throw new Error("A planilha está vazia ou não contém cabeçalhos e dados.");
+            throw new Error("A planilha está vazia ou contém apenas o cabeçalho.");
         }
         
-        const headerRow = jsonData[0].map(h => String(h).toLowerCase().trim());
+        const headerRow = jsonData[0].map(h => String(h || '').toLowerCase().trim());
         const dataRows = jsonData.slice(1);
 
-        const colMapping: { [key in keyof Slot]?: number } = {};
+        const colMapping: { [key in keyof Partial<Slot>]: number } = {};
         
-        const requiredHeaders = ['label'];
-        const foundHeaders: { [key: string]: boolean } = {};
-
         headerRow.forEach((header, index) => {
             const slotKey = headerMapping[header];
             if (slotKey) {
                 (colMapping as any)[slotKey] = index;
-                if(requiredHeaders.includes(slotKey)) {
-                    foundHeaders[slotKey] = true;
-                }
             }
         });
         
-        if (!foundHeaders['label']) {
-             throw new Error("A coluna 'Position' ou 'Posição' é obrigatória na planilha.");
+        if (colMapping.label === undefined) {
+             throw new Error("Não foi possível encontrar a coluna 'Position' ou 'Posição' na planilha. Verifique o cabeçalho.");
         }
 
         const slots: Slot[] = dataRows.map((row, index) => {
             const label = String(row[colMapping.label!] ?? '').trim();
             if (!label) return null;
 
-            const containerValue = String(row[colMapping.containerId ?? -1] ?? '').trim();
-            const hasContainer = !!containerValue;
-
-            const availableValue = String(row[colMapping.available ?? -1] ?? 'true').toLowerCase().trim();
-            const isExplicitlyUnavailable = ['false', 'não', 'nao', '0'].includes(availableValue);
-
-            const isAvailable = !hasContainer && !isExplicitlyUnavailable;
+            const containerId = String(row[colMapping.containerId!] ?? '').trim();
+            const isAvailable = !containerId;
 
             return {
                 id: `slot-upload-${index}-${label}`,
                 label: label,
                 available: isAvailable,
-                block: String(row[colMapping.block ?? -1] ?? ''),
-                module: String(row[colMapping.module ?? -1] ?? ''),
-                street: String(row[colMapping.street ?? -1] ?? ''),
-                height: String(row[colMapping.height ?? -1] ?? ''),
-                containerId: isAvailable ? undefined : (containerValue || `C${Math.floor(Math.random() * 900) + 100}${label}`),
+                containerId: containerId || undefined,
+                block: String(row[colMapping.block!] ?? ''),
+                module: String(row[colMapping.module!] ?? ''),
+                street: String(row[colMapping.street!] ?? ''),
+                height: String(row[colMapping.height!] ?? ''),
             };
         }).filter((slot): slot is Slot => slot !== null);
         
         if (slots.length === 0) {
-          throw new Error("Nenhuma posição válida encontrada. Verifique os dados da planilha, especialmente a coluna 'Position' ou 'Posição'.");
+          throw new Error("Nenhuma posição válida foi encontrada nos dados da planilha.");
         }
 
         onDataUpload(slots);
@@ -110,11 +97,11 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
           description: `${slots.length} posições carregadas da planilha.`,
         });
       } catch (error) {
-        console.error("Failed to parse Excel file:", error);
+        console.error("Falha ao processar arquivo Excel:", error);
         const errorMessage = error instanceof Error ? error.message : "Um erro desconhecido ocorreu.";
         toast({
           variant: "destructive",
-          title: "Erro ao carregar planilha",
+          title: "Erro ao Carregar Planilha",
           description: `Não foi possível processar o arquivo. ${errorMessage}`,
         });
       } finally {
@@ -129,7 +116,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
          toast({
           variant: "destructive",
           title: "Erro de Leitura",
-          description: "Não foi possível ler o arquivo.",
+          description: "Não foi possível ler o arquivo selecionado.",
         });
         setLoading(false);
     }
@@ -168,7 +155,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 </p>
             )}
             <p className="text-xs text-muted-foreground mt-2 text-center">
-                A planilha deve conter 'Position' e 'Unit Nbr' (ou 'Container').
+                A planilha deve conter as colunas 'Position' e 'Unit Nbr'.
             </p>
         </CardContent>
     </Card>
