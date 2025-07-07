@@ -18,6 +18,7 @@ const headerMapping: { [key: string]: keyof Slot | 'cargoTypeMapped' } = {
     'posição': 'label',
     'unit nbr': 'containerId',
     'container': 'containerId',
+    'navio': 'shipName',
     'bloco': 'block',
     'modulo': 'module',
     'módulo': 'module',
@@ -137,12 +138,15 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 }
             }
 
+            const shipName = colMapping.shipName !== undefined ? String(row[colMapping.shipName] ?? '').trim() : undefined;
+
             return {
                 id: `slot-upload-${index}-${label}`,
                 label: label,
                 available: isAvailable,
                 containerId: containerId,
                 cargoType: cargoType,
+                shipName: shipName,
                 block: block || 'N/A',
                 module: module || 'N/A',
                 street: street || 'N/A',

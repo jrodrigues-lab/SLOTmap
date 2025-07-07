@@ -27,6 +27,7 @@ export function generateInitialGrid(): Slot[] {
             height,
             containerId: undefined,
             cargoType: undefined,
+            shipName: undefined,
           });
         }
       }

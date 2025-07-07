@@ -20,7 +20,12 @@ export default function Home() {
         if (slot.id === slotId) {
           const newAvailable = !slot.available;
           const newContainerId = newAvailable ? undefined : `C${Math.floor(Math.random() * 900) + 100}${slot.label}`;
-          const updatedSlot = { ...slot, available: newAvailable, containerId: newContainerId };
+          const updatedSlot = { 
+            ...slot, 
+            available: newAvailable, 
+            containerId: newContainerId,
+            shipName: newAvailable ? undefined : slot.shipName
+          };
           
           if (selectedSlot?.id === slotId) {
             setSelectedSlot(updatedSlot);
@@ -40,6 +45,7 @@ export default function Home() {
           ...slot,
           available: isSuggestedAvailable,
           containerId: !isSuggestedAvailable ? slot.containerId || `C${Math.floor(Math.random() * 900) + 100}${slot.label}` : undefined,
+          shipName: !isSuggestedAvailable ? slot.shipName : undefined,
         }
       })
     );
@@ -70,6 +76,7 @@ export default function Home() {
           available: false,
           containerId: uploadedSlot.containerId,
           cargoType: uploadedSlot.cargoType,
+          shipName: uploadedSlot.shipName,
         };
       }
       // This slot is not in the upload file, so it's available.
