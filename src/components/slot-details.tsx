@@ -1,6 +1,6 @@
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import type { Slot } from "@/types";
-import { Package, MapPin, Building, Blocks, ChevronsUpDown } from "lucide-react";
+import { Package, MapPin, Building, Blocks, ChevronsUpDown, Snowflake, Box } from "lucide-react";
 
 interface SlotDetailsProps {
   slot: Slot;
@@ -47,6 +47,22 @@ export default function SlotDetails({ slot }: SlotDetailsProps) {
             <p className="text-xs text-muted-foreground">Altura</p>
           </div>
         </div>
+        
+        {!slot.available && (
+          <div className="flex items-center gap-4 p-2 rounded-md bg-muted/50">
+            {slot.cargoType === 'reefer' ? 
+              <Snowflake className="text-muted-foreground" size={20} /> : 
+              <Box className="text-muted-foreground" size={20} />
+            }
+            <div className="flex-grow">
+              <p className="font-semibold text-foreground">
+                {slot.cargoType === 'reefer' ? "Reefer (Refrigerado)" : "Carga Seca"}
+              </p>
+              <p className="text-xs text-muted-foreground">Tipo de Carga</p>
+            </div>
+          </div>
+        )}
+
         <div className="mt-4 p-3 rounded-lg border text-center">
             <p className="font-semibold text-lg text-primary">Container</p>
             {slot.available ? (

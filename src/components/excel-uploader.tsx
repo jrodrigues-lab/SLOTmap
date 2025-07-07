@@ -12,7 +12,7 @@ interface ExcelUploaderProps {
   onDataUpload: (data: Slot[]) => void;
 }
 
-const headerMapping: { [key: string]: keyof Slot } = {
+const headerMapping: { [key: string]: keyof Slot | 'cargoTypeMapped' } = {
     'position': 'label',
     'posicao': 'label',
     'posição': 'label',
@@ -22,7 +22,10 @@ const headerMapping: { [key: string]: keyof Slot } = {
     'modulo': 'module',
     'módulo': 'module',
     'rua': 'street',
-    'altura': 'height'
+    'altura': 'height',
+    'reqs pow': 'cargoTypeMapped',
+    'reqs power': 'cargoTypeMapped',
+    'power required': 'cargoTypeMapped',
 };
 
 export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
@@ -62,7 +65,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
           headerRow = []; // No headers
         }
 
-        const colMapping: { [key in keyof Partial<Slot>]: number } = {};
+        const colMapping: { [key in keyof Partial<Slot> | 'cargoTypeMapped']?: number } = {};
         
         if (isHeaderRow) {
             headerRow.forEach((header, index) => {
@@ -122,14 +125,17 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             // A row must result in at least a label to be valid.
             if (!label) return null;
 
-
             const isAvailable = !containerId;
+
+            const reqsPowValue = colMapping.cargoTypeMapped !== undefined ? row[colMapping.cargoTypeMapped] : '0';
+            const cargoType = reqsPowValue === 1 || String(reqsPowValue).toLowerCase() === '1' ? 'reefer' : 'dry';
 
             return {
                 id: `slot-upload-${index}-${label}`,
                 label: label,
                 available: isAvailable,
                 containerId: containerId || undefined,
+                cargoType: isAvailable ? undefined : cargoType,
                 block: block || 'N/A',
                 module: module || 'N/A',
                 street: street || 'N/A',

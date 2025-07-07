@@ -7,4 +7,5 @@ export interface Slot {
   street: string;
   height: string;
   containerId?: string;
+  cargoType?: 'reefer' | 'dry';
 }
