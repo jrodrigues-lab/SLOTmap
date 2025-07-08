@@ -20,7 +20,7 @@ export default function SlotComponent({ slot, onClick, onDoubleClick, isSelected
       aria-pressed={!slot.available}
       aria-label={`Posição ${slot.label}`}
       className={cn(
-        "relative h-12 w-12 transition-colors duration-200 flex items-center justify-center p-1",
+        "relative h-10 w-10 transition-colors duration-200 flex items-center justify-center p-1",
         "focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-accent focus:z-10",
         slot.available
           ? "bg-card hover:bg-muted/50"
@@ -30,7 +30,7 @@ export default function SlotComponent({ slot, onClick, onDoubleClick, isSelected
       )}
     >
       {!slot.available && (
-        <Icon className="h-6 w-6 text-primary-foreground/80" />
+        <Icon className="h-5 w-5 text-primary-foreground/80" />
       )}
     </button>
   );

@@ -122,7 +122,7 @@ export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSl
                     {/* Headers */}
                     <div className="bg-card border-r border-b border-border"></div>
                     {gridData.modules.map(m => (
-                      <div key={m} className="h-8 w-12 p-1 text-center font-bold text-xs bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                      <div key={m} className="h-8 w-10 p-1 text-center font-bold text-xs bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                         {parseInt(m, 10)}
                       </div>
                     ))}
@@ -130,14 +130,14 @@ export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSl
                     {/* Rows */}
                     {gridData.heights.map(h => (
                       <React.Fragment key={h}>
-                        <div className="h-12 w-8 p-1 text-center font-bold text-sm bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                        <div className="h-10 w-8 p-1 text-center font-bold text-sm bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                           {h}
                         </div>
                         {gridData.modules.map(m => {
                           const slot = groupSlotsMap.get(`${m}-${h}`);
                           
                           if (!slot) {
-                            return <div key={`${m}-${h}`} className="bg-muted/20 h-12 w-12 border-r border-b border-border" />;
+                            return <div key={`${m}-${h}`} className="bg-muted/20 h-10 w-10 border-r border-b border-border" />;
                           }
 
                           const isHidden = !filteredSlots.some(fs => fs.id === slot.id);
