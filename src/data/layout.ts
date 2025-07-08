@@ -5,9 +5,11 @@ import type { Slot } from '@/types';
 export function generateInitialGrid(): Slot[] {
   const slots: Slot[] = [];
   
-  // The group key is composed of a prefix 'A05' and a two-digit module number.
-  // e.g., A0501, A0502, ..., A0554
-  const moduleNumbers = Array.from({ length: 54 }, (_, i) => `${i + 1}`.padStart(2, '0'));
+  // The module numbers start at 2 and increment by 4.
+  const moduleNumbers: string[] = [];
+  for (let i = 2; i <= 54; i += 4) {
+      moduleNumbers.push(`${i}`.padStart(2, '0'));
+  }
   
   // Per user request, the streets (columns) for every group are numbered 1 through 6.
   const streetNumbers = Array.from({ length: 6 }, (_, i) => `${i + 1}`);
@@ -18,7 +20,7 @@ export function generateInitialGrid(): Slot[] {
   let idCounter = 1;
 
   for (const moduleNum of moduleNumbers) {
-    const groupKey = `A05${moduleNum}`; // This creates 'A0501', 'A0534', etc.
+    const groupKey = `A05${moduleNum}`; // This creates 'A0502', 'A0506', etc.
     
     for (const streetNum of streetNumbers) {
       for (const height of heights) {
