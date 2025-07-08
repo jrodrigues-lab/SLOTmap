@@ -18,6 +18,7 @@ const headerMapping: { [key: string]: keyof Slot | 'cargoTypeMapped' } = {
     'posição': 'label',
     'unit nbr': 'containerId',
     'container': 'containerId',
+    'contêiner': 'containerId',
     'navio': 'shipName',
     'bloco': 'block',
     'modulo': 'module',
@@ -27,6 +28,7 @@ const headerMapping: { [key: string]: keyof Slot | 'cargoTypeMapped' } = {
     'reqs pow': 'cargoTypeMapped',
     'reqs power': 'cargoTypeMapped',
     'power required': 'cargoTypeMapped',
+    'power': 'cargoTypeMapped',
 };
 
 export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
@@ -89,51 +91,53 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         }
         
         if (colMapping.containerId === undefined) {
-             throw new Error("Não foi possível encontrar uma coluna de contêiner ('Unit Nbr' ou similar) na planilha.");
+             throw new Error("Não foi possível encontrar uma coluna de contêiner ('Unit Nbr' ou 'Container') na planilha.");
         }
 
         const slots: Slot[] = dataRows.map((row, index) => {
             const containerId = String(row[colMapping.containerId!] ?? '').trim();
-            
-            // If there's no container ID for this row, skip it as it's not an occupied slot.
             if (!containerId) return null;
 
             let label = String(row[colMapping.label!] ?? '').trim();
-            
-            let block = String(row[colMapping.block!] ?? '');
-            let module = String(row[colMapping.module!] ?? '');
-            let street = String(row[colMapping.street!] ?? '');
-            let height = String(row[colMapping.height!] ?? '');
+            let block = String(row[colMapping.block!] ?? '').trim();
+            let module = String(row[colMapping.module!] ?? '').trim();
+            let street = String(row[colMapping.street!] ?? '').trim();
+            let height = String(row[colMapping.height!] ?? '').trim();
 
-            // If other details are missing, try to parse from containerId
-            if (containerId && (!block || !module || !street || !height)) {
-                try {
-                    // Assuming format like A05102A (Block:A05, Street:1, Module:02, Height:A)
-                    if (containerId.length === 7) {
+            if (!block || !module || !street || !height) {
+                if (label) {
+                    const parts = label.split('-');
+                    if (parts.length === 4) {
+                        block = parts[0];
+                        street = parts[1];
+                        module = parts[2];
+                        height = parts[3];
+                    }
+                }
+            }
+
+            if (!block || !module || !street || !height) {
+                if (containerId.length === 7) {
+                    try {
                         block = containerId.slice(0, 3);
                         street = containerId.slice(3, 4);
                         module = containerId.slice(4, 6);
                         height = containerId.slice(6, 7);
-                    }
-                } catch (e) {
-                     // Could not parse, continue with what we have.
+                    } catch (e) { /* Ignore parsing errors */ }
                 }
             }
-            
-            // Construct a descriptive label if parts are available
-            if (block && street && module && height) {
-                label = `${block}-${street}-${module}-${height}`;
-            } else {
-                // Cannot form a valid label to match the grid layout, so we skip it.
-                return null;
+
+            if (!block || !street || !module || !height) {
+                return null; // Cannot determine position, skip.
             }
 
-            const isAvailable = false; // By definition, if it's in the sheet with a container, it's not available.
+            const canonicalLabel = `${block}-${street}-${module}-${height}`;
+            const isAvailable = false;
 
             let cargoType: 'reefer' | 'dry' = 'dry';
             if (colMapping.cargoTypeMapped !== undefined) {
-                const powerValue = String(row[colMapping.cargoTypeMapped] || '').trim();
-                if (powerValue === '1' || powerValue.toLowerCase() === 'true') {
+                const powerValue = String(row[colMapping.cargoTypeMapped] || '').trim().toLowerCase();
+                if (powerValue === '1' || powerValue === 'true' || powerValue === 'yes') {
                     cargoType = 'reefer';
                 }
             }
@@ -141,21 +145,21 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             const shipName = colMapping.shipName !== undefined ? String(row[colMapping.shipName] ?? '').trim() : undefined;
 
             return {
-                id: `slot-upload-${index}-${label}`,
-                label: label,
+                id: `slot-upload-${index}-${canonicalLabel}`,
+                label: canonicalLabel,
                 available: isAvailable,
                 containerId: containerId,
                 cargoType: cargoType,
                 shipName: shipName,
-                block: block || 'N/A',
-                module: module || 'N/A',
-                street: street || 'N/A',
-                height: height || 'N/A',
+                block: block,
+                module: module,
+                street: street,
+                height: height,
             };
         }).filter((slot): slot is Slot => slot !== null);
         
-        if (slots.length === 0 && jsonData.length > 1) {
-          throw new Error("Nenhuma posição válida foi encontrada nos dados da planilha. Verifique se o arquivo e os cabeçalhos estão corretos.");
+        if (slots.length === 0 && dataRows.length > 0) {
+          throw new Error("Nenhuma posição válida foi encontrada nos dados da planilha. Verifique se as colunas ('Posicao', 'Container', etc.) estão corretas e se os valores correspondem ao layout do pátio.");
         }
 
         onDataUpload(slots);
@@ -220,7 +224,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 </p>
             )}
             <p className="text-xs text-muted-foreground mt-2 text-center">
-                A planilha deve conter os 'Unit Nbr' das posições ocupadas.
+                A planilha deve conter os 'Container' das posições ocupadas.
             </p>
         </CardContent>
     </Card>
