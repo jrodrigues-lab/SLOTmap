@@ -13,20 +13,34 @@ interface ExcelUploaderProps {
 }
 
 const headerMapping: { [key: string]: keyof Slot | 'cargoTypeMapped' } = {
+    // position
     'position': 'label',
     'posicao': 'label',
     'posição': 'label',
+    'posicão': 'label', // common typo
+
+    // container
     'unit nbr': 'containerId',
     'container': 'containerId',
     'contêiner': 'containerId',
+    'conteiner': 'containerId', // common typo
+
+    // ship
     'navio': 'shipName',
+    'ship': 'shipName',
     'ob visita': 'shipName',
+    'ob. visita': 'shipName',
     'ob actual visita': 'shipName',
+    'ob. actual visita': 'shipName',
     'ob atual visita': 'shipName',
+    'ob. atual visita': 'shipName',
+    
+    // power
     'reqs pow': 'cargoTypeMapped',
     'reqs power': 'cargoTypeMapped',
     'power required': 'cargoTypeMapped',
     'power': 'cargoTypeMapped',
+    'reefer': 'cargoTypeMapped',
 };
 
 export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {

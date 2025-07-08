@@ -62,44 +62,43 @@ export default function Home() {
   }
 
   const handleDataUpload = (uploadedSlots: Slot[]) => {
-    // Generate a fresh grid state. This is important to clear previous uploads.
-    let newSlots = generateInitialGrid();
-    
-    let foundSlotsCount = 0;
+    const uploadedSlotsMap = new Map<string, Slot>();
+    for (const slot of uploadedSlots) {
+        if (slot.label) {
+            uploadedSlotsMap.set(slot.label, slot);
+        }
+    }
+
     const shipsFound = new Set<string>();
-
-    // For each slot from the uploaded file...
-    for (const uploadedSlot of uploadedSlots) {
-        // Find the index of the corresponding slot in our new grid.
-        const slotIndex = newSlots.findIndex(s => s.label === uploadedSlot.label);
-
-        // If it exists, update it.
-        if (slotIndex !== -1) {
-            foundSlotsCount++;
+    
+    const newSlots = generateInitialGrid().map(gridSlot => {
+        if (uploadedSlotsMap.has(gridSlot.label)) {
+            const uploadedSlot = uploadedSlotsMap.get(gridSlot.label)!;
             
             if (uploadedSlot.shipName) {
                 shipsFound.add(uploadedSlot.shipName);
             }
 
-            const isMisplaced = newSlots[slotIndex].block.startsWith('A05') && newSlots[slotIndex].height === 'E';
+            const isMisplaced = gridSlot.block.startsWith('A05') && gridSlot.height === 'E';
 
-            // Replace the old slot data with the new, updated data.
-            newSlots[slotIndex] = {
-                ...newSlots[slotIndex], // Keep original id, block, street, etc.
+            return {
+                ...gridSlot,
                 available: false,
                 containerId: uploadedSlot.containerId,
                 cargoType: uploadedSlot.cargoType,
-                shipName: uploadedSlot.shipName, // The crucial part
+                shipName: uploadedSlot.shipName,
                 isMisplaced: isMisplaced,
             };
         }
-    }
+        return gridSlot;
+    });
 
     setSlots(newSlots);
     setSelectedShip(null);
 
     const shipCount = shipsFound.size;
-
+    const foundSlotsCount = uploadedSlotsMap.size;
+    
     if (uploadedSlots.length > 0 && foundSlotsCount === 0) {
        toast({
         variant: "destructive",
