@@ -76,70 +76,83 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             const containerId = String(row[colMapping.containerId!] ?? '').trim();
             if (!containerId) return null;
 
-            let slotData: Partial<Slot> = {};
+            let slotDetails: { block?: string, street?: string, module?: string, height?: string } = {};
 
-            // Strategy 1: Parse from 'Posicao' column (most reliable)
+            // Strategy 1: Attempt to parse from a single 'Posicao' column. This is the most reliable method.
             if (colMapping.label !== undefined) {
                 const positionString = String(row[colMapping.label] ?? '').trim();
-                const parts = positionString.split('-');
-                if (parts.length === 4) {
-                    const [block, street, module, height] = parts;
-                    if (block && street && module && height) {
-                        slotData.block = block.toUpperCase();
-                        slotData.street = street;
-                        slotData.module = module.padStart(2, '0');
-                        slotData.height = height.toUpperCase();
-                        slotData.label = `${slotData.block}-${slotData.street}-${slotData.module}-${slotData.height}`;
+                if (positionString) {
+                    const cleanedPosition = positionString.replace(/-/g, ''); // A05-31-01-A -> A053101A
+
+                    // Format: A053101A (Block:A05, Street:31, Module:01, Height:A) -> length 9
+                    if (cleanedPosition.length === 9) {
+                        slotDetails = {
+                            block: cleanedPosition.substring(0, 3),
+                            street: cleanedPosition.substring(3, 5),
+                            module: cleanedPosition.substring(5, 7),
+                            height: cleanedPosition.substring(8, 9),
+                        };
+                    // Format: A05311A (Block:A05, Street:31, Module:1, Height:A) -> length 8
+                    } else if (cleanedPosition.length === 8) {
+                         slotDetails = {
+                            block: cleanedPosition.substring(0, 3),
+                            street: cleanedPosition.substring(3, 5),
+                            module: cleanedPosition.substring(5, 6),
+                            height: cleanedPosition.substring(7, 8),
+                        };
                     }
                 }
             }
 
-            // Strategy 2: Parse from individual columns if label wasn't found/parsed
-            if (!slotData.label) {
-                const block = colMapping.block !== undefined ? String(row[colMapping.block] ?? '').trim() : '';
-                const street = colMapping.street !== undefined ? String(row[colMapping.street] ?? '').trim() : '';
-                const module = colMapping.module !== undefined ? String(row[colMapping.module] ?? '').trim() : '';
-                const height = colMapping.height !== undefined ? String(row[colMapping.height] ?? '').trim() : '';
-                
+            // Strategy 2: Fallback to individual columns if the 'Posicao' column is missing or failed to parse.
+            if (!slotDetails.block) {
+                const block = colMapping.block !== undefined ? String(row[colMapping.block] ?? '').trim() : undefined;
+                const street = colMapping.street !== undefined ? String(row[colMapping.street] ?? '').trim() : undefined;
+                const module = colMapping.module !== undefined ? String(row[colMapping.module] ?? '').trim() : undefined;
+                const height = colMapping.height !== undefined ? String(row[colMapping.height] ?? '').trim() : undefined;
+
                 if (block && street && module && height) {
-                    slotData.block = block.toUpperCase();
-                    slotData.street = street;
-                    slotData.module = module.padStart(2, '0');
-                    slotData.height = height.toUpperCase();
-                    slotData.label = `${slotData.block}-${slotData.street}-${slotData.module}-${slotData.height}`;
+                    slotDetails = { block, street, module, height };
                 }
+            }
+
+            // If we have valid position details, assemble the final slot object.
+            if (slotDetails.block && slotDetails.street && slotDetails.module && slotDetails.height) {
+                const finalBlock = slotDetails.block.toUpperCase();
+                const finalStreet = slotDetails.street;
+                const finalModule = slotDetails.module.padStart(2, '0');
+                const finalHeight = slotDetails.height.toUpperCase();
+                const finalLabel = `${finalBlock}-${finalStreet}-${finalModule}-${finalHeight}`;
+
+                let cargoType: 'reefer' | 'dry' = 'dry';
+                if (colMapping.cargoTypeMapped !== undefined) {
+                    const powerValue = String(row[colMapping.cargoTypeMapped] || '').trim().toLowerCase();
+                    if (powerValue === '1' || powerValue === 'true' || powerValue === 'yes') {
+                        cargoType = 'reefer';
+                    }
+                }
+
+                const shipName = colMapping.shipName !== undefined ? String(row[colMapping.shipName] ?? '').trim() : undefined;
+
+                return {
+                    id: `slot-upload-${index}-${finalLabel}`,
+                    label: finalLabel,
+                    available: false,
+                    containerId: containerId,
+                    cargoType: cargoType,
+                    shipName: shipName || undefined,
+                    block: finalBlock,
+                    street: finalStreet,
+                    module: finalModule,
+                    height: finalHeight,
+                };
             }
             
-            if (!slotData.label) {
-                return null;
-            }
-
-            let cargoType: 'reefer' | 'dry' = 'dry';
-            if (colMapping.cargoTypeMapped !== undefined) {
-                const powerValue = String(row[colMapping.cargoTypeMapped] || '').trim().toLowerCase();
-                if (powerValue === '1' || powerValue === 'true' || powerValue === 'yes') {
-                    cargoType = 'reefer';
-                }
-            }
-
-            const shipName = colMapping.shipName !== undefined ? String(row[colMapping.shipName] ?? '').trim() : undefined;
-
-            return {
-                id: `slot-upload-${index}-${slotData.label}`,
-                label: slotData.label,
-                available: false,
-                containerId: containerId,
-                cargoType: cargoType,
-                shipName: shipName || undefined,
-                block: slotData.block!,
-                street: slotData.street!,
-                module: slotData.module!,
-                height: slotData.height!,
-            };
+            return null; // Return null if no valid position could be determined for this row.
         }).filter((slot): slot is Slot => slot !== null);
         
         if (slots.length === 0 && dataRows.length > 0) {
-          throw new Error("Nenhuma posição válida foi encontrada nos dados da planilha. Verifique se as colunas ('Posicao', 'Container', etc.) estão corretas e se os valores correspondem ao layout do pátio.");
+          throw new Error("Não foi possível processar o arquivo. Nenhuma posição válida foi encontrada nos dados da planilha. Verifique se as colunas ('Posicao', 'Container', etc.) estão corretas e se os valores correspondem ao layout do pátio.");
         }
 
         onDataUpload(slots);
