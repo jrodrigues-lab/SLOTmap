@@ -71,9 +71,6 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         if (colMapping.containerId === undefined) {
              throw new Error("Não foi possível encontrar uma coluna de contêiner ('Unit Nbr', 'Container', etc.) na planilha.");
         }
-        if (colMapping.label === undefined && (colMapping.block === undefined || colMapping.street === undefined || colMapping.module === undefined || colMapping.height === undefined)) {
-            throw new Error("A planilha precisa de uma coluna 'Position' ou as colunas 'Bloco', 'Rua', 'Módulo' e 'Altura' para identificar as posições.");
-        }
 
         const slots: Slot[] = dataRows.map((row, index) => {
             const containerId = String(row[colMapping.containerId!] ?? '').trim();
@@ -84,6 +81,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             // Strategy 1: Use the 'Posicao' column if it exists and is formatted correctly. This is more robust.
             if (colMapping.label !== undefined) {
                 const positionString = String(row[colMapping.label] ?? '').trim();
+                // A05-31-01-A
                 const parts = positionString.split('-');
                 if (parts.length === 4) {
                     const [pBlock, pStreet, pModule, pHeight] = parts;
