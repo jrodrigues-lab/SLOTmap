@@ -62,40 +62,42 @@ export default function Home() {
   }
 
   const handleDataUpload = (uploadedSlots: Slot[]) => {
-    const newGrid = generateInitialGrid();
-    const gridMap = new Map<string, Slot>(newGrid.map(slot => [slot.label, slot]));
-
+    // Generate a fresh grid state. This is important to clear previous uploads.
+    let newSlots = generateInitialGrid();
+    
     let foundSlotsCount = 0;
     const shipsFound = new Set<string>();
 
+    // For each slot from the uploaded file...
     for (const uploadedSlot of uploadedSlots) {
-      if (gridMap.has(uploadedSlot.label)) {
-        foundSlotsCount++;
-        
-        const gridSlot = gridMap.get(uploadedSlot.label)!;
-        
-        const isMisplaced = !gridSlot.available && gridSlot.block.startsWith('A05') && gridSlot.height === 'E';
-        
-        gridMap.set(uploadedSlot.label, {
-            ...gridSlot,
-            available: false,
-            containerId: uploadedSlot.containerId,
-            cargoType: uploadedSlot.cargoType,
-            shipName: uploadedSlot.shipName,
-            isMisplaced: isMisplaced,
-        });
+        // Find the index of the corresponding slot in our new grid.
+        const slotIndex = newSlots.findIndex(s => s.label === uploadedSlot.label);
 
-        if (uploadedSlot.shipName) {
-            shipsFound.add(uploadedSlot.shipName);
+        // If it exists, update it.
+        if (slotIndex !== -1) {
+            foundSlotsCount++;
+            
+            if (uploadedSlot.shipName) {
+                shipsFound.add(uploadedSlot.shipName);
+            }
+
+            const isMisplaced = newSlots[slotIndex].block.startsWith('A05') && newSlots[slotIndex].height === 'E';
+
+            // Replace the old slot data with the new, updated data.
+            newSlots[slotIndex] = {
+                ...newSlots[slotIndex], // Keep original id, block, street, etc.
+                available: false,
+                containerId: uploadedSlot.containerId,
+                cargoType: uploadedSlot.cargoType,
+                shipName: uploadedSlot.shipName, // The crucial part
+                isMisplaced: isMisplaced,
+            };
         }
-      }
     }
 
-    const updatedSlots = Array.from(gridMap.values());
-    
-    setSlots(updatedSlots);
+    setSlots(newSlots);
     setSelectedShip(null);
-    
+
     const shipCount = shipsFound.size;
 
     if (uploadedSlots.length > 0 && foundSlotsCount === 0) {
