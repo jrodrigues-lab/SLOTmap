@@ -11,11 +11,10 @@ import { Label } from "@/components/ui/label";
 interface SlotGridProps {
   slots: Slot[];
   onToggleSlot: (slotId: string) => void;
-  onSelectSlot: (slot: Slot) => void;
-  selectedSlotId?: string;
+  highlightedSlotIds?: string[];
 }
 
-export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSlotId }: SlotGridProps) {
+export default function SlotGrid({ slots, onToggleSlot, highlightedSlotIds }: SlotGridProps) {
   const [filter, setFilter] = useState<'all' | 'reefer' | 'dry' | 'available'>('all');
 
   const filteredSlots = slots.filter(slot => {
@@ -73,7 +72,7 @@ export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSl
       <CardHeader>
         <CardTitle className="font-headline">Mapa de Posições do Pátio</CardTitle>
         <CardDescription>
-          Clique em uma posição para ver os detalhes ou clique duas vezes para alterar a disponibilidade. Posições azuis estão ocupadas.
+          Clique duas vezes em uma posição para alterar a disponibilidade. Posições azuis estão ocupadas.
         </CardDescription>
         <div className="pt-4 border-t mt-4">
             <RadioGroup 
@@ -156,9 +155,8 @@ export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSl
                             <div key={slot.id} className="border-r border-b border-border">
                               <SlotComponent
                                 slot={slot}
-                                onClick={() => onSelectSlot(slot)}
                                 onDoubleClick={() => onToggleSlot(slot.id)}
-                                isSelected={slot.id === selectedSlotId}
+                                isSelected={!!highlightedSlotIds?.includes(slot.id)}
                                 isHidden={isHidden}
                               />
                             </div>

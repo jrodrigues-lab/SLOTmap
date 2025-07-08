@@ -4,18 +4,16 @@ import { Snowflake, Box } from "lucide-react";
 
 interface SlotProps {
   slot: Slot;
-  onClick: () => void;
   onDoubleClick: () => void;
   isSelected: boolean;
   isHidden?: boolean;
 }
 
-export default function SlotComponent({ slot, onClick, onDoubleClick, isSelected, isHidden }: SlotProps) {
+export default function SlotComponent({ slot, onDoubleClick, isSelected, isHidden }: SlotProps) {
   const Icon = slot.cargoType === 'reefer' ? Snowflake : Box;
   
   return (
     <button
-      onClick={onClick}
       onDoubleClick={onDoubleClick}
       aria-pressed={!slot.available}
       aria-label={`Posição ${slot.label}`}

@@ -1,17 +1,17 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import type { Slot } from '@/types';
 import SlotGrid from '@/components/slot-grid';
 import SuggestionTool from '@/components/suggestion-tool';
-import SlotDetails from '@/components/slot-details';
+import ShipSelector from '@/components/slot-details';
 import ExcelUploader from '@/components/excel-uploader';
 import { generateInitialGrid } from '@/data/layout';
 import { useToast } from '@/hooks/use-toast';
 
 export default function Home() {
   const [slots, setSlots] = useState<Slot[]>(generateInitialGrid());
-  const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
+  const [selectedShip, setSelectedShip] = useState<string | null>(null);
   const { toast } = useToast();
 
   const handleToggleSlot = (slotId: string) => {
@@ -27,9 +27,6 @@ export default function Home() {
             shipName: newAvailable ? undefined : slot.shipName
           };
           
-          if (selectedSlot?.id === slotId) {
-            setSelectedSlot(updatedSlot);
-          }
           return updatedSlot;
         }
         return slot;
@@ -49,11 +46,12 @@ export default function Home() {
         }
       })
     );
+    setSelectedShip(null);
   };
   
-  const handleSelectSlot = (slot: Slot) => {
-    setSelectedSlot(slot);
-  };
+  const handleSelectShip = (shipName: string | null) => {
+    setSelectedShip(shipName);
+  }
 
   const handleDataUpload = (uploadedSlots: Slot[]) => {
     const initialGrid = generateInitialGrid(); // Start with a clean, complete grid.
@@ -84,6 +82,7 @@ export default function Home() {
     });
 
     setSlots(updatedGrid);
+    setSelectedShip(null);
 
     if (uploadedSlots.length > 0 && foundSlotsCount === 0) {
        toast({
@@ -97,14 +96,12 @@ export default function Home() {
         description: `${foundSlotsCount} posições foram atualizadas a partir da planilha.`,
       });
     }
-
-    if (updatedGrid.length > 0) {
-      const firstOccupied = updatedGrid.find(s => !s.available);
-      setSelectedSlot(firstOccupied || updatedGrid[0]);
-    } else {
-      setSelectedSlot(null);
-    }
   };
+
+  const highlightedSlotIds = useMemo(() => {
+    if (!selectedShip) return [];
+    return slots.filter(s => s.shipName === selectedShip).map(s => s.id);
+  }, [selectedShip, slots]);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -121,8 +118,8 @@ export default function Home() {
       <main className="flex-grow container mx-auto p-4 md:p-0">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           <div className="lg:col-span-2 space-y-8">
-            <SlotGrid slots={slots} onToggleSlot={handleToggleSlot} onSelectSlot={handleSelectSlot} selectedSlotId={selectedSlot?.id} />
-            {selectedSlot && <SlotDetails slot={selectedSlot} />}
+            <SlotGrid slots={slots} onToggleSlot={handleToggleSlot} highlightedSlotIds={highlightedSlotIds} />
+            <ShipSelector slots={slots} selectedShip={selectedShip} onSelectShip={handleSelectShip} />
           </div>
           <div className="lg:col-span-1 space-y-8">
             <ExcelUploader onDataUpload={handleDataUpload} />
