@@ -13,7 +13,7 @@ interface ExcelUploaderProps {
 }
 
 const headerMapping: { [key: string]: keyof Slot | 'cargoTypeMapped' } = {
-    // position (normalized: lowercase, no spaces/dots)
+    // position (normalized: lowercase, no spaces/dots/etc)
     'position': 'label',
     'posicao': 'label',
     'posição': 'label',
@@ -66,7 +66,8 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             throw new Error("A planilha está vazia ou contém apenas o cabeçalho.");
         }
         
-        const headerRow = jsonData[0].map(h => String(h || '').toLowerCase().trim().replace(/[\s.]/g, ''));
+        // Robust normalization: remove all non-alphanumeric characters.
+        const headerRow = jsonData[0].map(h => String(h || '').toLowerCase().trim().replace(/[^a-z0-9]/gi, ''));
         const dataRows = jsonData.slice(1);
 
         const colMapping: { [key in keyof Partial<Slot> | 'cargoTypeMapped']?: number } = {};
