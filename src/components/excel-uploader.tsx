@@ -108,12 +108,12 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             // If other details are missing, try to parse from containerId
             if (containerId && (!block || !module || !street || !height)) {
                 try {
-                    // Assuming format like A053803C (Block:A05, Street:38, Module:03, Height:C)
-                    if (containerId.length >= 8) {
-                        height = containerId.slice(-1);
-                        module = containerId.slice(-3, -1);
-                        street = containerId.slice(-5, -3);
-                        block = containerId.slice(0, -5);
+                    // Assuming format like A05102A (Block:A05, Street:1, Module:02, Height:A)
+                    if (containerId.length === 7) {
+                        block = containerId.slice(0, 3);
+                        street = containerId.slice(3, 4);
+                        module = containerId.slice(4, 6);
+                        height = containerId.slice(6, 7);
                     }
                 } catch (e) {
                      // Could not parse, continue with what we have.
