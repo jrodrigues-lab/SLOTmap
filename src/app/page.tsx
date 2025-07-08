@@ -1,17 +1,15 @@
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import type { Slot } from '@/types';
 import SlotGrid from '@/components/slot-grid';
 import SuggestionTool from '@/components/suggestion-tool';
-import ShipSelector from '@/components/slot-details';
 import ExcelUploader from '@/components/excel-uploader';
 import { generateInitialGrid } from '@/data/layout';
 import { useToast } from '@/hooks/use-toast';
 
 export default function Home() {
   const [slots, setSlots] = useState<Slot[]>(generateInitialGrid());
-  const [selectedShip, setSelectedShip] = useState<string | null>(null);
   const { toast } = useToast();
 
   const handleToggleSlot = (slotId: string) => {
@@ -54,22 +52,15 @@ export default function Home() {
         }
       })
     );
-    setSelectedShip(null);
   };
   
-  const handleSelectShip = (shipName: string | null) => {
-    setSelectedShip(shipName);
-  }
-
   const handleDataUpload = (uploadedSlots: Slot[]) => {
     const baseGrid = generateInitialGrid();
     const shipsFound = new Set<string>();
     let updatedCount = 0;
 
-    const uploadedSlotsMap = new Map(uploadedSlots.map(s => [s.label, s]));
-
     const finalSlots = baseGrid.map(gridSlot => {
-      const uploadedSlot = uploadedSlotsMap.get(gridSlot.label);
+      const uploadedSlot = uploadedSlots.find(s => s.label === gridSlot.label);
       if (uploadedSlot) {
         updatedCount++;
         if (uploadedSlot.shipName) {
@@ -89,7 +80,6 @@ export default function Home() {
     });
 
     setSlots(finalSlots);
-    setSelectedShip(null);
 
     const shipCount = shipsFound.size;
     
@@ -107,11 +97,6 @@ export default function Home() {
     }
   };
 
-  const highlightedSlotIds = useMemo(() => {
-    if (!selectedShip) return [];
-    return slots.filter(s => s.shipName === selectedShip).map(s => s.id);
-  }, [selectedShip, slots]);
-
   return (
     <div className="flex flex-col min-h-screen">
       <header className="py-6">
@@ -127,8 +112,7 @@ export default function Home() {
       <main className="flex-grow container mx-auto p-4 md:p-0">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           <div className="lg:col-span-2 space-y-8">
-            <SlotGrid slots={slots} onToggleSlot={handleToggleSlot} highlightedSlotIds={highlightedSlotIds} />
-            <ShipSelector slots={slots} selectedShip={selectedShip} onSelectShip={handleSelectShip} />
+            <SlotGrid slots={slots} onToggleSlot={handleToggleSlot} />
           </div>
           <div className="lg:col-span-1 space-y-8">
             <ExcelUploader onDataUpload={handleDataUpload} />

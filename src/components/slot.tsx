@@ -5,11 +5,10 @@ import { Snowflake, Box, AlertTriangle } from "lucide-react";
 interface SlotProps {
   slot: Slot;
   onDoubleClick: () => void;
-  isSelected: boolean;
   isHidden?: boolean;
 }
 
-export default function SlotComponent({ slot, onDoubleClick, isSelected, isHidden }: SlotProps) {
+export default function SlotComponent({ slot, onDoubleClick, isHidden }: SlotProps) {
   const Icon = slot.isMisplaced
     ? AlertTriangle
     : slot.cargoType === 'reefer' ? Snowflake : Box;
@@ -28,7 +27,6 @@ export default function SlotComponent({ slot, onDoubleClick, isSelected, isHidde
           "bg-primary text-primary-foreground": !slot.available && !slot.isMisplaced && slot.cargoType === 'reefer',
           "bg-secondary text-secondary-foreground": !slot.available && !slot.isMisplaced && slot.cargoType === 'dry',
         },
-        isSelected && "ring-2 ring-accent ring-offset-1 z-10",
         isHidden && "opacity-20 pointer-events-none",
       )}
     >

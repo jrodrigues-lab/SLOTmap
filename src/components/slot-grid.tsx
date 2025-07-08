@@ -11,10 +11,9 @@ import { Label } from "@/components/ui/label";
 interface SlotGridProps {
   slots: Slot[];
   onToggleSlot: (slotId: string) => void;
-  highlightedSlotIds?: string[];
 }
 
-export default function SlotGrid({ slots, onToggleSlot, highlightedSlotIds }: SlotGridProps) {
+export default function SlotGrid({ slots, onToggleSlot }: SlotGridProps) {
   const [filter, setFilter] = useState<'all' | 'reefer' | 'dry' | 'available'>('all');
 
   const filteredSlots = slots.filter(slot => {
@@ -147,7 +146,6 @@ export default function SlotGrid({ slots, onToggleSlot, highlightedSlotIds }: Sl
                               <SlotComponent
                                 slot={slot}
                                 onDoubleClick={() => onToggleSlot(slot.id)}
-                                isSelected={!!highlightedSlotIds?.includes(slot.id)}
                                 isHidden={isHidden}
                               />
                             </div>
