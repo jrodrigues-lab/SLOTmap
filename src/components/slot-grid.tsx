@@ -4,16 +4,17 @@ import React, { useState } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import SlotComponent from "@/components/slot";
 import type { Slot } from "@/types";
-import { HardDriveUpload, Filter } from "lucide-react";
+import { HardDriveUpload, Filter, X } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 
 interface SlotGridProps {
   slots: Slot[];
   onToggleSlot: (slotId: string, event: React.MouseEvent) => void;
+  onBlockStreet: (blockId: string, street: string) => void;
 }
 
-export default function SlotGrid({ slots, onToggleSlot }: SlotGridProps) {
+export default function SlotGrid({ slots, onToggleSlot, onBlockStreet }: SlotGridProps) {
   const [filter, setFilter] = useState<'all' | 'reefer' | 'dry' | 'available' | 'blocked'>('all');
 
   const filteredSlots = slots.filter(slot => {
@@ -63,7 +64,7 @@ export default function SlotGrid({ slots, onToggleSlot }: SlotGridProps) {
       <CardHeader>
         <CardTitle className="font-headline">Mapa de Posições do Pátio</CardTitle>
         <CardDescription>
-          Clique duas vezes para ocupar/liberar. Shift + Duplo Clique para bloquear/desbloquear uma posição.
+          Clique duas vezes para ocupar/liberar. Shift + Duplo Clique para bloquear/desbloquear. Use 'X' para bloquear uma rua inteira.
         </CardDescription>
         <div className="pt-4 border-t mt-4">
             <RadioGroup 
@@ -126,23 +127,39 @@ export default function SlotGrid({ slots, onToggleSlot }: SlotGridProps) {
                       gridTemplateColumns: `auto repeat(${streetsInGroup.length}, minmax(0, auto))`,
                     }}
                   >
+                    {/* Row for block buttons */}
                     <div className="bg-card border-r border-b border-border" />
                     {streetsInGroup.map(street => (
-                      <div key={street} className="h-5 w-5 p-1 text-center font-bold text-[10px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                      <div key={`btn-header-${street}`} className="h-6 w-8 flex items-center justify-center bg-card border-r border-b border-border">
+                        <button
+                          onClick={() => onBlockStreet(groupKey, street)}
+                          className="bg-destructive text-destructive-foreground rounded-full h-4 w-4 flex items-center justify-center text-xs hover:bg-destructive/80 transition-colors"
+                          aria-label={`Bloquear rua ${street} no módulo ${groupKey}`}
+                          title={`Bloquear rua ${street}`}
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))}
+                    
+                    {/* Row for street numbers */}
+                    <div className="bg-card border-r border-b border-border" />
+                    {streetsInGroup.map(street => (
+                      <div key={`street-header-${street}`} className="h-6 w-8 p-1 text-center font-bold text-[10px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                         {street}
                       </div>
                     ))}
 
                     {heightsInGroup.map(h => (
                       <React.Fragment key={h}>
-                        <div className="h-5 w-5 p-1 text-center font-bold text-[10px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                        <div className="h-8 w-8 p-1 text-center font-bold text-[10px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                           {h}
                         </div>
                         {streetsInGroup.map(street => {
                           const slot = groupSlotsMap.get(`${street}-${h}`);
                           
                           if (!slot) {
-                            return <div key={`${street}-${h}`} className="bg-muted/20 h-5 w-5 border-r border-b border-border" />;
+                            return <div key={`${street}-${h}`} className="bg-muted/20 h-8 w-8 border-r border-b border-border" />;
                           }
 
                           const isHidden = !filteredSlots.some(fs => fs.id === slot.id);
