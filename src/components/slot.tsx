@@ -21,7 +21,7 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden }: SlotPro
       aria-pressed={!slot.available}
       aria-label={`Posição ${slot.label}${slot.isBlocked ? ' (Bloqueada)' : slot.isMisplaced ? ' (Fora de Posição)' : ''}`}
       className={cn(
-        "relative h-4 w-4 transition-colors duration-200 flex items-center justify-center",
+        "relative h-3.5 w-3.5 transition-colors duration-200 flex items-center justify-center",
         "focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-accent focus:z-10",
         {
           "bg-warning text-warning-foreground": !!slot.isBlocked,
@@ -34,7 +34,7 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden }: SlotPro
       )}
     >
       {(!slot.available || slot.isBlocked) && (
-        <Icon className="h-3 w-3 opacity-80" />
+        <Icon className="h-2.5 w-2.5 opacity-80" />
       )}
     </button>
   );
