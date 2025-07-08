@@ -62,32 +62,41 @@ export default function Home() {
   }
 
   const handleDataUpload = (uploadedSlots: Slot[]) => {
-    const initialGrid = generateInitialGrid();
-    
+    const newGrid = generateInitialGrid();
+    const gridMap = new Map<string, Slot>(newGrid.map(slot => [slot.label, slot]));
+
     let foundSlotsCount = 0;
-    const updatedGrid = initialGrid.map(gridSlot => {
-      const uploadedSlot = uploadedSlots.find(us => us.label === gridSlot.label);
-      
-      if (uploadedSlot) {
+    const shipsFound = new Set<string>();
+
+    for (const uploadedSlot of uploadedSlots) {
+      if (gridMap.has(uploadedSlot.label)) {
         foundSlotsCount++;
-        const isMisplaced = gridSlot.block.startsWith('A05') && gridSlot.height === 'E';
-        return {
-          ...gridSlot,
-          available: false,
-          containerId: uploadedSlot.containerId,
-          cargoType: uploadedSlot.cargoType,
-          shipName: uploadedSlot.shipName,
-          isMisplaced: isMisplaced,
-        };
+        
+        const gridSlot = gridMap.get(uploadedSlot.label)!;
+        
+        const isMisplaced = !gridSlot.available && gridSlot.block.startsWith('A05') && gridSlot.height === 'E';
+        
+        gridMap.set(uploadedSlot.label, {
+            ...gridSlot,
+            available: false,
+            containerId: uploadedSlot.containerId,
+            cargoType: uploadedSlot.cargoType,
+            shipName: uploadedSlot.shipName,
+            isMisplaced: isMisplaced,
+        });
+
+        if (uploadedSlot.shipName) {
+            shipsFound.add(uploadedSlot.shipName);
+        }
       }
-      return gridSlot;
-    });
+    }
+
+    const updatedSlots = Array.from(gridMap.values());
     
-    setSlots(updatedGrid);
+    setSlots(updatedSlots);
     setSelectedShip(null);
     
-    const shipNamesFound = new Set(updatedGrid.filter(s => s.shipName && s.shipName.trim() !== "").map(s => s.shipName));
-    const shipCount = shipNamesFound.size;
+    const shipCount = shipsFound.size;
 
     if (uploadedSlots.length > 0 && foundSlotsCount === 0) {
        toast({
