@@ -20,11 +20,15 @@ export default function Home() {
         if (slot.id === slotId) {
           const newAvailable = !slot.available;
           const newContainerId = newAvailable ? undefined : `C${Math.floor(Math.random() * 900) + 100}${slot.label}`;
+          
+          const isMisplaced = !newAvailable && slot.block.startsWith('A05') && slot.height === 'E';
+
           const updatedSlot = { 
             ...slot, 
             available: newAvailable, 
             containerId: newContainerId,
-            shipName: newAvailable ? undefined : slot.shipName
+            shipName: newAvailable ? undefined : slot.shipName,
+            isMisplaced: newAvailable ? undefined : isMisplaced,
           };
           
           return updatedSlot;
@@ -38,11 +42,15 @@ export default function Home() {
     setSlots(prevSlots =>
       prevSlots.map(slot => {
         const isSuggestedAvailable = suggestedLabels.includes(slot.label);
+        const isNowOccupied = !isSuggestedAvailable;
+        const isMisplaced = isNowOccupied && slot.block.startsWith('A05') && slot.height === 'E';
+
         return {
           ...slot,
           available: isSuggestedAvailable,
           containerId: !isSuggestedAvailable ? slot.containerId || `C${Math.floor(Math.random() * 900) + 100}${slot.label}` : undefined,
           shipName: !isSuggestedAvailable ? slot.shipName : undefined,
+          isMisplaced: isSuggestedAvailable ? undefined : isMisplaced,
         }
       })
     );
@@ -68,6 +76,9 @@ export default function Home() {
       const uploadedSlot = uploadedSlotsMap.get(gridSlot.label);
       if (uploadedSlot) {
         foundSlotsCount++;
+        
+        const isMisplaced = uploadedSlot.block.startsWith('A05') && uploadedSlot.height === 'E';
+
         // This slot is in the uploaded file, so it's occupied.
         return {
           ...gridSlot, // Keep id, block, street, etc. from the master layout
@@ -75,6 +86,7 @@ export default function Home() {
           containerId: uploadedSlot.containerId,
           cargoType: uploadedSlot.cargoType,
           shipName: uploadedSlot.shipName,
+          isMisplaced: isMisplaced,
         };
       }
       // This slot is not in the upload file, so it's available.

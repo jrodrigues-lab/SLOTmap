@@ -9,4 +9,5 @@ export interface Slot {
   containerId?: string;
   cargoType?: 'reefer' | 'dry';
   shipName?: string;
+  isMisplaced?: boolean;
 }
