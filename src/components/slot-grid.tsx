@@ -126,7 +126,7 @@ export default function SlotGrid({ slots, onToggleSlot, onBlockStreet }: SlotGri
                     {/* Row for block buttons */}
                     <div className="bg-card border-r border-b border-border" />
                     {streetsInGroup.map(street => (
-                      <div key={`btn-header-${street}`} className="h-5 w-5 flex items-center justify-center bg-card border-r border-b border-border">
+                      <div key={`btn-header-${street}`} className="h-4 w-4 flex items-center justify-center bg-card border-r border-b border-border">
                         <button
                           onClick={() => onBlockStreet(groupKey, street)}
                           className="bg-destructive text-destructive-foreground rounded-full h-3 w-3 flex items-center justify-center text-xs hover:bg-destructive/80 transition-colors"
@@ -141,21 +141,21 @@ export default function SlotGrid({ slots, onToggleSlot, onBlockStreet }: SlotGri
                     {/* Row for street numbers */}
                     <div className="bg-card border-r border-b border-border" />
                     {streetsInGroup.map(street => (
-                      <div key={`street-header-${street}`} className="h-5 w-5 p-1 text-center font-bold text-[8px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                      <div key={`street-header-${street}`} className="h-4 w-4 p-1 text-center font-bold text-[8px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                         {street}
                       </div>
                     ))}
 
                     {heightsInGroup.map(h => (
                       <React.Fragment key={h}>
-                        <div className="h-5 w-5 p-1 text-center font-bold text-[8px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                        <div className="h-4 w-4 p-1 text-center font-bold text-[8px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                           {h}
                         </div>
                         {streetsInGroup.map(street => {
                           const slot = groupSlotsMap.get(`${street}-${h}`);
                           
                           if (!slot) {
-                            return <div key={`${street}-${h}`} className="bg-muted/20 h-5 w-5 border-r border-b border-border" />;
+                            return <div key={`${street}-${h}`} className="bg-muted/20 h-4 w-4 border-r border-b border-border" />;
                           }
 
                           const isHidden = !filteredSlots.some(fs => fs.id === slot.id);
