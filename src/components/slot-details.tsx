@@ -41,7 +41,7 @@ export default function ShipSelector({ slots, selectedShip, onSelectShip }: Ship
                 </SelectTrigger>
                 <SelectContent>
                     {shipNames.length === 0 ? (
-                      <SelectItem value="" disabled>Nenhum navio no pátio</SelectItem>
+                      <SelectItem value="no-ships" disabled>Nenhum navio no pátio</SelectItem>
                     ) : (
                       shipNames.map(ship => (
                         <SelectItem key={ship} value={ship}>{ship}</SelectItem>
