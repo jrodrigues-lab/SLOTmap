@@ -106,7 +106,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             let cargoType: 'reefer' | 'dry' = 'dry';
             if (colMapping.cargoTypeMapped !== undefined) {
                 const powerValue = String(row[colMapping.cargoTypeMapped] || '').trim().toLowerCase();
-                if (powerValue === '1' || powerValue === 'true' || powerValue === 'yes') {
+                if (powerValue === '1' || powerValue === 'true' || powerValue === 'yes' || powerValue === 'sim' || powerValue === 's') {
                     cargoType = 'reefer';
                 }
             }
