@@ -126,10 +126,10 @@ export default function SlotGrid({ slots, onToggleSlot, onBlockStreet }: SlotGri
                     {/* Row for block buttons */}
                     <div className="bg-card border-r border-b border-border" />
                     {streetsInGroup.map(street => (
-                      <div key={`btn-header-${street}`} className="h-3.5 w-3.5 flex items-center justify-center bg-card border-r border-b border-border">
+                      <div key={`btn-header-${street}`} className="h-2.5 w-2.5 flex items-center justify-center bg-card border-r border-b border-border">
                         <button
                           onClick={() => onBlockStreet(groupKey, street)}
-                          className="bg-destructive text-destructive-foreground rounded-full h-2.5 w-2.5 flex items-center justify-center text-xs hover:bg-destructive/80 transition-colors"
+                          className="bg-destructive text-destructive-foreground rounded-full h-2 w-2 flex items-center justify-center text-xs hover:bg-destructive/80 transition-colors"
                           aria-label={`Bloquear rua ${street} no módulo ${groupKey}`}
                           title={`Bloquear rua ${street}`}
                         >
@@ -141,21 +141,21 @@ export default function SlotGrid({ slots, onToggleSlot, onBlockStreet }: SlotGri
                     {/* Row for street numbers */}
                     <div className="bg-card border-r border-b border-border" />
                     {streetsInGroup.map(street => (
-                      <div key={`street-header-${street}`} className="h-3.5 w-3.5 p-1 text-center font-bold text-[8px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                      <div key={`street-header-${street}`} className="h-2.5 w-2.5 text-center font-bold text-[7px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                         {street}
                       </div>
                     ))}
 
                     {heightsInGroup.map(h => (
                       <React.Fragment key={h}>
-                        <div className="h-3.5 w-3.5 p-1 text-center font-bold text-[8px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                        <div className="h-2.5 w-2.5 text-center font-bold text-[7px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                           {h}
                         </div>
                         {streetsInGroup.map(street => {
                           const slot = groupSlotsMap.get(`${street}-${h}`);
                           
                           if (!slot) {
-                            return <div key={`${street}-${h}`} className="bg-muted/20 h-3.5 w-3.5 border-r border-b border-border" />;
+                            return <div key={`${street}-${h}`} className="bg-muted/20 h-2.5 w-2.5 border-r border-b border-border" />;
                           }
 
                           const isHidden = !filteredSlots.some(fs => fs.id === slot.id);
