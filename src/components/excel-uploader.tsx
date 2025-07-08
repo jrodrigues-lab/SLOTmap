@@ -76,36 +76,42 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             const containerId = String(row[colMapping.containerId!] ?? '').trim();
             if (!containerId) return null;
 
-            let canonicalLabel: string | null = null;
+            let slotData: Partial<Slot> = {};
 
-            // Strategy 1: Use the 'Posicao' column if it exists and is formatted correctly. This is more robust.
+            // Strategy 1: Parse from 'Posicao' column (most reliable)
             if (colMapping.label !== undefined) {
                 const positionString = String(row[colMapping.label] ?? '').trim();
-                // A05-31-01-A
                 const parts = positionString.split('-');
                 if (parts.length === 4) {
-                    const [pBlock, pStreet, pModule, pHeight] = parts;
-                    // Validate parts before creating label
-                    if (pBlock && pStreet && pModule && pHeight && /^[A-Z0-9]+$/i.test(pBlock) && /^\d+$/.test(pStreet) && /^\d+$/.test(pModule) && /^[A-Z]$/i.test(pHeight)) {
-                         canonicalLabel = `${pBlock.toUpperCase()}-${pStreet}-${pModule.padStart(2, '0')}-${pHeight.toUpperCase()}`;
+                    const [block, street, module, height] = parts;
+                    if (block && street && module && height) {
+                        slotData.block = block.toUpperCase();
+                        slotData.street = street;
+                        slotData.module = module.padStart(2, '0');
+                        slotData.height = height.toUpperCase();
+                        slotData.label = `${slotData.block}-${slotData.street}-${slotData.module}-${slotData.height}`;
                     }
                 }
             }
 
-            // Strategy 2: If 'Posicao' column fails, build from individual columns.
-            if (!canonicalLabel) {
+            // Strategy 2: Parse from individual columns if label wasn't found/parsed
+            if (!slotData.label) {
                 const block = colMapping.block !== undefined ? String(row[colMapping.block] ?? '').trim() : '';
                 const street = colMapping.street !== undefined ? String(row[colMapping.street] ?? '').trim() : '';
                 const module = colMapping.module !== undefined ? String(row[colMapping.module] ?? '').trim() : '';
                 const height = colMapping.height !== undefined ? String(row[colMapping.height] ?? '').trim() : '';
                 
                 if (block && street && module && height) {
-                    canonicalLabel = `${block.toUpperCase()}-${street}-${module.padStart(2, '0')}-${height.toUpperCase()}`;
+                    slotData.block = block.toUpperCase();
+                    slotData.street = street;
+                    slotData.module = module.padStart(2, '0');
+                    slotData.height = height.toUpperCase();
+                    slotData.label = `${slotData.block}-${slotData.street}-${slotData.module}-${slotData.height}`;
                 }
             }
-
-            if (!canonicalLabel) {
-                return null; 
+            
+            if (!slotData.label) {
+                return null;
             }
 
             let cargoType: 'reefer' | 'dry' = 'dry';
@@ -117,19 +123,18 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             }
 
             const shipName = colMapping.shipName !== undefined ? String(row[colMapping.shipName] ?? '').trim() : undefined;
-            const labelParts = canonicalLabel.split('-');
 
             return {
-                id: `slot-upload-${index}-${canonicalLabel}`,
-                label: canonicalLabel,
+                id: `slot-upload-${index}-${slotData.label}`,
+                label: slotData.label,
                 available: false,
                 containerId: containerId,
                 cargoType: cargoType,
                 shipName: shipName || undefined,
-                block: labelParts[0],
-                street: labelParts[1],
-                module: labelParts[2],
-                height: labelParts[3],
+                block: slotData.block!,
+                street: slotData.street!,
+                module: slotData.module!,
+                height: slotData.height!,
             };
         }).filter((slot): slot is Slot => slot !== null);
         
