@@ -45,11 +45,7 @@ export default function SlotGrid({ slots, onToggleSlot, onBlockStreet }: SlotGri
       return acc;
     }, {} as { [key: string]: Slot[] });
 
-    const sortedGroupKeys = Object.keys(groupedByBlock).sort((a, b) => {
-        const moduleA = parseInt(a.substring(3), 10);
-        const moduleB = parseInt(b.substring(3), 10);
-        return moduleA - moduleB;
-    });
+    const sortedGroupKeys = Object.keys(groupedByBlock).sort((a, b) => a.localeCompare(b));
 
     if (sortedGroupKeys.length === 0) return null;
 
