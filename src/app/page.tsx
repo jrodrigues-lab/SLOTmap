@@ -5,6 +5,7 @@ import type { Slot } from '@/types';
 import SlotGrid from '@/components/slot-grid';
 import SuggestionTool from '@/components/suggestion-tool';
 import ExcelUploader from '@/components/excel-uploader';
+import YardStats from '@/components/yard-stats';
 import { generateInitialGrid } from '@/data/layout';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -51,14 +52,14 @@ export default function Home() {
           
           const newAvailable = !slot.available;
           const newContainerId = newAvailable ? undefined : `C${Math.floor(Math.random() * 900) + 100}${slot.label}`;
-          const isMisplaced = !newAvailable && slot.block.startsWith('A05') && slot.height === 'E';
 
           const updatedSlot = { 
             ...slot, 
             available: newAvailable, 
             containerId: newContainerId,
             shipName: newAvailable ? undefined : slot.shipName,
-            isMisplaced: newAvailable ? undefined : isMisplaced,
+            isMisplaced: undefined, // Cannot determine if misplaced on manual toggle
+            cargoType: newAvailable ? undefined : 'dry', // Assume dry for manual toggle
           };
           
           return updatedSlot;
@@ -101,14 +102,14 @@ export default function Home() {
         }
 
         const isNowOccupied = !isSuggestedAvailable;
-        const isMisplaced = isNowOccupied && slot.block.startsWith('A05') && slot.height === 'E';
-
+        
         return {
           ...slot,
           available: isSuggestedAvailable,
-          containerId: !isSuggestedAvailable ? slot.containerId || `C${Math.floor(Math.random() * 900) + 100}${slot.label}` : undefined,
-          shipName: !isSuggestedAvailable ? slot.shipName : undefined,
-          isMisplaced: isSuggestedAvailable ? undefined : isMisplaced,
+          containerId: isNowOccupied ? (slot.containerId || `C${Math.floor(Math.random() * 900) + 100}${slot.label}`) : undefined,
+          shipName: isNowOccupied ? slot.shipName : undefined,
+          cargoType: isNowOccupied ? (slot.cargoType || 'dry') : undefined,
+          isMisplaced: undefined, // Cannot determine if misplaced from suggestion
           isBlocked: isSuggestedAvailable ? false : slot.isBlocked,
         }
       })
@@ -133,7 +134,7 @@ export default function Home() {
       const uploadedSlot = uploadedSlots.find(s => s.label === gridSlot.label);
       if (uploadedSlot) {
         updatedCount++;
-        const isMisplaced = gridSlot.block.startsWith('A05') && gridSlot.height === 'E';
+        const isMisplaced = uploadedSlot.cargoType === 'reefer' && gridSlot.block.startsWith('A05') && gridSlot.height === 'E';
         return {
           ...gridSlot,
           available: false,
@@ -198,6 +199,7 @@ export default function Home() {
               <SlotGrid slots={slots} onToggleSlot={handleToggleSlot} onBlockStreet={handleBlockStreet} />
             </div>
             <div className="lg:col-span-1 space-y-8">
+              <YardStats slots={slots} />
               <ExcelUploader onDataUpload={handleDataUpload} />
               <SuggestionTool slots={slots} onApplySuggestion={handleApplySuggestion} />
             </div>
