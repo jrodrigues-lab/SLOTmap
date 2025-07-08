@@ -30,8 +30,11 @@ const headerMapping: { [key: string]: keyof Slot | 'cargoTypeMapped' } = {
     'ship': 'shipName',
     'ob visita': 'shipName',
     'ob. visita': 'shipName',
+    'ob.visita': 'shipName',
+    'obactual visita': 'shipName',
     'ob actual visita': 'shipName',
     'ob. actual visita': 'shipName',
+    'ob.actual.visita': 'shipName',
     'ob atual visita': 'shipName',
     'ob. atual visita': 'shipName',
     

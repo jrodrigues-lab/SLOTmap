@@ -62,27 +62,22 @@ export default function Home() {
   }
 
   const handleDataUpload = (uploadedSlots: Slot[]) => {
-    const newSlots = generateInitialGrid();
+    const baseGrid = generateInitialGrid();
     const shipsFound = new Set<string>();
     let updatedCount = 0;
 
-    for (const uploadedSlot of uploadedSlots) {
-      if (!uploadedSlot.label) continue;
-      
-      const slotIndex = newSlots.findIndex(s => s.label === uploadedSlot.label);
+    const uploadedSlotsMap = new Map(uploadedSlots.map(s => [s.label, s]));
 
-      if (slotIndex !== -1) {
+    const finalSlots = baseGrid.map(gridSlot => {
+      const uploadedSlot = uploadedSlotsMap.get(gridSlot.label);
+      if (uploadedSlot) {
         updatedCount++;
-        const targetSlot = newSlots[slotIndex];
-
         if (uploadedSlot.shipName) {
           shipsFound.add(uploadedSlot.shipName);
         }
-        
-        const isMisplaced = targetSlot.block.startsWith('A05') && targetSlot.height === 'E';
-        
-        newSlots[slotIndex] = {
-          ...targetSlot,
+        const isMisplaced = gridSlot.block.startsWith('A05') && gridSlot.height === 'E';
+        return {
+          ...gridSlot,
           available: false,
           containerId: uploadedSlot.containerId,
           cargoType: uploadedSlot.cargoType,
@@ -90,9 +85,10 @@ export default function Home() {
           isMisplaced: isMisplaced,
         };
       }
-    }
+      return gridSlot;
+    });
 
-    setSlots(newSlots);
+    setSlots(finalSlots);
     setSelectedShip(null);
 
     const shipCount = shipsFound.size;
