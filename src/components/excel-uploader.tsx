@@ -13,35 +13,29 @@ interface ExcelUploaderProps {
 }
 
 const headerMapping: { [key: string]: keyof Slot | 'cargoTypeMapped' } = {
-    // position
+    // position (normalized: lowercase, no spaces/dots)
     'position': 'label',
     'posicao': 'label',
     'posição': 'label',
-    'posicão': 'label', // common typo
+    'posicão': 'label',
 
-    // container
-    'unit nbr': 'containerId',
+    // container (normalized)
+    'unitnbr': 'containerId',
     'container': 'containerId',
     'contêiner': 'containerId',
-    'conteiner': 'containerId', // common typo
+    'conteiner': 'containerId',
 
-    // ship
+    // ship (normalized)
     'navio': 'shipName',
     'ship': 'shipName',
-    'ob visita': 'shipName',
-    'ob. visita': 'shipName',
-    'ob.visita': 'shipName',
-    'obactual visita': 'shipName',
-    'ob actual visita': 'shipName',
-    'ob. actual visita': 'shipName',
-    'ob.actual.visita': 'shipName',
-    'ob atual visita': 'shipName',
-    'ob. atual visita': 'shipName',
+    'obvisita': 'shipName',
+    'obactualvisita': 'shipName',
+    'obatualvisita': 'shipName',
     
-    // power
-    'reqs pow': 'cargoTypeMapped',
-    'reqs power': 'cargoTypeMapped',
-    'power required': 'cargoTypeMapped',
+    // power (normalized)
+    'reqspow': 'cargoTypeMapped',
+    'reqspower': 'cargoTypeMapped',
+    'powerrequired': 'cargoTypeMapped',
     'power': 'cargoTypeMapped',
     'reefer': 'cargoTypeMapped',
 };
@@ -72,7 +66,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             throw new Error("A planilha está vazia ou contém apenas o cabeçalho.");
         }
         
-        const headerRow = jsonData[0].map(h => String(h || '').toLowerCase().trim());
+        const headerRow = jsonData[0].map(h => String(h || '').toLowerCase().trim().replace(/[\s.]/g, ''));
         const dataRows = jsonData.slice(1);
 
         const colMapping: { [key in keyof Partial<Slot> | 'cargoTypeMapped']?: number } = {};
