@@ -75,54 +75,34 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             throw new Error("A planilha precisa de uma coluna 'Position' ou as colunas 'Bloco', 'Rua', 'Módulo' e 'Altura' para identificar as posições.");
         }
 
-
         const slots: Slot[] = dataRows.map((row, index) => {
             const containerId = String(row[colMapping.containerId!] ?? '').trim();
             if (!containerId) return null;
 
             let canonicalLabel: string | null = null;
 
-            // Strategy 1: Use dedicated columns if they all exist
-            const block = colMapping.block !== undefined ? String(row[colMapping.block] ?? '').trim() : '';
-            const street = colMapping.street !== undefined ? String(row[colMapping.street] ?? '').trim() : '';
-            const module = colMapping.module !== undefined ? String(row[colMapping.module] ?? '').trim() : '';
-            const height = colMapping.height !== undefined ? String(row[colMapping.height] ?? '').trim() : '';
-
-            if (block && street && module && height) {
-                const paddedModule = module.padStart(2, '0');
-                canonicalLabel = `${block}-${street}-${paddedModule}-${height}`;
+            // Strategy 1: Use the 'Posicao' column if it exists and is formatted correctly. This is more robust.
+            if (colMapping.label !== undefined) {
+                const positionString = String(row[colMapping.label] ?? '').trim();
+                const parts = positionString.split('-');
+                if (parts.length === 4) {
+                    const [pBlock, pStreet, pModule, pHeight] = parts;
+                    // Validate parts before creating label
+                    if (pBlock && pStreet && pModule && pHeight && /^[A-Z0-9]+$/i.test(pBlock) && /^\d+$/.test(pStreet) && /^\d+$/.test(pModule) && /^[A-Z]$/i.test(pHeight)) {
+                         canonicalLabel = `${pBlock.toUpperCase()}-${pStreet}-${pModule.padStart(2, '0')}-${pHeight.toUpperCase()}`;
+                    }
+                }
             }
 
-            // Strategy 2: If dedicated columns failed, parse the 'position' column
-            if (!canonicalLabel && colMapping.label !== undefined) {
-                let positionString = String(row[colMapping.label] ?? '').trim();
-                if (positionString) {
-                    const strippedPosition = positionString.replace(/[^A-Z0-9]/gi, ''); // Clean non-alphanumeric chars
-                    let pBlock, pStreet, pModule, pHeight;
-        
-                    // Try to parse format like A05102A (Block=3, Street=1, Module=2, Height=1)
-                    if (strippedPosition.length === 7) {
-                        pBlock = strippedPosition.substring(0, 3);
-                        pStreet = strippedPosition.substring(3, 4);
-                        pModule = strippedPosition.substring(4, 6);
-                        pHeight = strippedPosition.substring(6, 7);
-                    } 
-                    // Try to parse format like A0512A (Block=3, Street=1, Module=1, Height=1)
-                    else if (strippedPosition.length === 6) {
-                        pBlock = strippedPosition.substring(0, 3);
-                        pStreet = strippedPosition.substring(3, 4);
-                        pModule = strippedPosition.substring(4, 5);
-                        pHeight = strippedPosition.substring(5, 6);
-                    }
-        
-                    if (pBlock && pStreet && pModule && pHeight) {
-                        try {
-                            // Final validation that parts look correct before creating the label
-                            if (/^A\d{2}$/i.test(pBlock) && /^\d+$/.test(pStreet) && /^\d+$/.test(pModule) && /^[A-Z]$/i.test(pHeight)) {
-                                canonicalLabel = `${pBlock.toUpperCase()}-${pStreet}-${pModule.padStart(2, '0')}-${pHeight.toUpperCase()}`;
-                            }
-                        } catch(e) { /* ignore */ }
-                    }
+            // Strategy 2: If 'Posicao' column fails, build from individual columns.
+            if (!canonicalLabel) {
+                const block = colMapping.block !== undefined ? String(row[colMapping.block] ?? '').trim() : '';
+                const street = colMapping.street !== undefined ? String(row[colMapping.street] ?? '').trim() : '';
+                const module = colMapping.module !== undefined ? String(row[colMapping.module] ?? '').trim() : '';
+                const height = colMapping.height !== undefined ? String(row[colMapping.height] ?? '').trim() : '';
+                
+                if (block && street && module && height) {
+                    canonicalLabel = `${block.toUpperCase()}-${street}-${module.padStart(2, '0')}-${height.toUpperCase()}`;
                 }
             }
 
@@ -139,6 +119,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             }
 
             const shipName = colMapping.shipName !== undefined ? String(row[colMapping.shipName] ?? '').trim() : undefined;
+            const labelParts = canonicalLabel.split('-');
 
             return {
                 id: `slot-upload-${index}-${canonicalLabel}`,
@@ -147,10 +128,10 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 containerId: containerId,
                 cargoType: cargoType,
                 shipName: shipName || undefined,
-                block: canonicalLabel.split('-')[0],
-                street: canonicalLabel.split('-')[1],
-                module: canonicalLabel.split('-')[2],
-                height: canonicalLabel.split('-')[3],
+                block: labelParts[0],
+                street: labelParts[1],
+                module: labelParts[2],
+                height: labelParts[3],
             };
         }).filter((slot): slot is Slot => slot !== null);
         
