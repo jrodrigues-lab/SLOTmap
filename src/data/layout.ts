@@ -4,34 +4,42 @@ import type { Slot } from '@/types';
 // This represents the entire yard. The Excel upload will then fill in the occupied slots from this master list.
 export function generateInitialGrid(): Slot[] {
   const slots: Slot[] = [];
-  const blocks = ['A05'];
-  // Wider range to accommodate various user data formats (e.g., streets "30" through "35")
-  const streets = Array.from({ length: 6 }, (_, i) => `${30 + i}`);
-  // Wider range to accommodate various user data formats (e.g., modules "01" through "22")
-  const modules = Array.from({ length: 22 }, (_, i) => `${1 + i}`.padStart(2, '0'));
+  
+  // The group key is composed of a prefix 'A05' and a two-digit module number.
+  // e.g., A0501, A0502, ..., A0554
+  const moduleNumbers = Array.from({ length: 54 }, (_, i) => `${i + 1}`.padStart(2, '0'));
+  
+  // Per user request, the streets (columns) for every group are numbered 1 through 6.
+  const streetNumbers = Array.from({ length: 6 }, (_, i) => `${i + 1}`);
+  
+  // Heights (rows) are letters A through E.
   const heights = ['A', 'B', 'C', 'D', 'E'];
 
   let idCounter = 1;
 
-  for (const block of blocks) {
-    for (const street of streets) {
-      for (const module of modules) {
-        for (const height of heights) {
-          // The label format must exactly match the one generated in the ExcelUploader
-          const label = `${block}-${street}-${module}-${height}`;
-          slots.push({
-            id: `slot-layout-${idCounter++}`,
-            label,
-            available: true,
-            block,
-            street,
-            module,
-            height,
-            containerId: undefined,
-            cargoType: undefined,
-            shipName: undefined,
-          });
-        }
+  for (const moduleNum of moduleNumbers) {
+    const groupKey = `A05${moduleNum}`; // This creates 'A0501', 'A0534', etc.
+    
+    for (const streetNum of streetNumbers) {
+      for (const height of heights) {
+        
+        // The slot label is a concatenation of the parts, used for matching with uploaded data.
+        // e.g., A053403D
+        const streetPadded = streetNum.padStart(2, '0');
+        const label = `${groupKey}${streetPadded}${height}`;
+        
+        slots.push({
+          id: `slot-layout-${idCounter++}`,
+          label,
+          available: true,
+          block: groupKey,      // Used for grouping in the grid view.
+          street: streetNum,    // Used for column headers in the grid view.
+          module: moduleNum,    // Stored for consistency.
+          height: height,       // Used for row headers in the grid view.
+          containerId: undefined,
+          cargoType: undefined,
+          shipName: undefined,
+        });
       }
     }
   }
