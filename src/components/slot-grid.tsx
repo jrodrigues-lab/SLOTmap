@@ -36,11 +36,11 @@ export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSl
     if (slots.length === 0) return null;
 
     const heights = [...new Set(slots.map(s => s.height))].filter(h => h && h !== 'N/A').sort((a,b) => b.localeCompare(a));
-    const modules = [...new Set(slots.map(s => s.module))].filter(m => m && m !== 'N/A').sort();
+    const streets = [...new Set(slots.map(s => s.street))].filter(st => st && st !== 'N/A').sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
-    const groupedByBlockStreet = slots.reduce((acc, slot) => {
-      if (!slot.block || slot.block === 'N/A' || !slot.street || slot.street === 'N/A') return acc;
-      const key = `${slot.block}-${slot.street}`;
+    const groupedByBlockModule = slots.reduce((acc, slot) => {
+      if (!slot.block || slot.block === 'N/A' || !slot.module || slot.module === 'N/A') return acc;
+      const key = `${slot.block}-${slot.module}`;
       if (!acc[key]) {
         acc[key] = [];
       }
@@ -48,11 +48,21 @@ export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSl
       return acc;
     }, {} as { [key: string]: Slot[] });
 
-    const sortedGroupKeys = Object.keys(groupedByBlockStreet).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    const sortedGroupKeys = Object.keys(groupedByBlockModule).sort((a, b) => {
+        const [blockA, moduleA] = a.split('-');
+        const [blockB, moduleB] = b.split('-');
+        
+        const blockCompare = blockA.localeCompare(blockB, undefined, { numeric: true });
+        if (blockCompare !== 0) {
+            return blockCompare;
+        }
 
-    if (sortedGroupKeys.length === 0 || heights.length === 0 || modules.length === 0) return null;
+        return parseInt(moduleA, 10) - parseInt(moduleB, 10);
+    });
 
-    return { heights, modules, groupedByBlockStreet, sortedGroupKeys };
+    if (sortedGroupKeys.length === 0 || heights.length === 0 || streets.length === 0) return null;
+
+    return { heights, streets, groupedByBlockModule, sortedGroupKeys };
   }
 
   const gridData = getGridData();
@@ -108,36 +118,36 @@ export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSl
         ) : (
           <div className="flex items-start gap-x-4 gap-y-8 p-2 flex-wrap lg:flex-nowrap">
             {gridData.sortedGroupKeys.map(groupKey => {
-              const groupSlots = gridData.groupedByBlockStreet[groupKey];
-              const groupSlotsMap = new Map(groupSlots.map(s => [`${s.module}-${s.height}`, s]));
+              const groupSlots = gridData.groupedByBlockModule[groupKey];
+              const groupSlotsMap = new Map(groupSlots.map(s => [`${s.street}-${s.height}`, s]));
 
               return (
                 <div key={groupKey} className="flex-shrink-0">
                   <div 
                     className="grid bg-border border-l border-t border-border"
                     style={{
-                      gridTemplateColumns: `auto repeat(${gridData.modules.length}, minmax(0, auto))`,
+                      gridTemplateColumns: `auto repeat(${gridData.streets.length}, minmax(0, auto))`,
                     }}
                   >
                     {/* Headers */}
                     <div className="bg-card border-r border-b border-border"></div>
-                    {gridData.modules.map(m => (
-                      <div key={m} className="h-6 w-8 p-1 text-center font-bold text-xs bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
-                        {parseInt(m, 10)}
+                    {gridData.streets.map(st => (
+                      <div key={st} className="h-5 w-5 p-1 text-center font-bold text-[10px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                        {st}
                       </div>
                     ))}
 
                     {/* Rows */}
                     {gridData.heights.map(h => (
                       <React.Fragment key={h}>
-                        <div className="h-8 w-6 p-1 text-center font-bold text-xs bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                        <div className="h-5 w-5 p-1 text-center font-bold text-[10px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                           {h}
                         </div>
-                        {gridData.modules.map(m => {
-                          const slot = groupSlotsMap.get(`${m}-${h}`);
+                        {gridData.streets.map(st => {
+                          const slot = groupSlotsMap.get(`${st}-${h}`);
                           
                           if (!slot) {
-                            return <div key={`${m}-${h}`} className="bg-muted/20 h-8 w-8 border-r border-b border-border" />;
+                            return <div key={`${st}-${h}`} className="bg-muted/20 h-5 w-5 border-r border-b border-border" />;
                           }
 
                           const isHidden = !filteredSlots.some(fs => fs.id === slot.id);
@@ -157,7 +167,7 @@ export default function SlotGrid({ slots, onToggleSlot, onSelectSlot, selectedSl
                       </React.Fragment>
                     ))}
                   </div>
-                  <div className="text-center bg-foreground text-background p-1 rounded-b-md font-mono text-sm">{groupKey}</div>
+                  <div className="text-center bg-foreground text-background p-1 rounded-b-md font-mono text-xs">{groupKey}</div>
                 </div>
               );
             })}
