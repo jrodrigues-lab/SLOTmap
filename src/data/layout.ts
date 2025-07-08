@@ -4,7 +4,7 @@ import type { Slot } from '@/types';
 // This represents the entire yard. The Excel upload will then fill in the occupied slots from this master list.
 export function generateInitialGrid(): Slot[] {
   const slots: Slot[] = [];
-  const blocks = ['A05']; // Reduced from ['A05', 'A06'] to show only 6 street groups.
+  const blocks = ['A05']; // Only use block A05 to generate 6 street groups.
   // The user's example data (e.g., A05-31-01-A) implies streets are numbered like this.
   const streets = Array.from({ length: 6 }, (_, i) => `${30 + i}`); // 30-35
   // And modules are numbered sequentially.
