@@ -83,10 +83,10 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             let canonicalLabel: string | null = null;
 
             // Strategy 1: Use dedicated columns if they all exist
-            const block = String(row[colMapping.block!] ?? '').trim();
-            const street = String(row[colMapping.street!] ?? '').trim();
-            const module = String(row[colMapping.module!] ?? '').trim();
-            const height = String(row[colMapping.height!] ?? '').trim();
+            const block = colMapping.block !== undefined ? String(row[colMapping.block] ?? '').trim() : '';
+            const street = colMapping.street !== undefined ? String(row[colMapping.street] ?? '').trim() : '';
+            const module = colMapping.module !== undefined ? String(row[colMapping.module] ?? '').trim() : '';
+            const height = colMapping.height !== undefined ? String(row[colMapping.height] ?? '').trim() : '';
 
             if (block && street && module && height) {
                 const paddedModule = module.padStart(2, '0');
@@ -97,16 +97,31 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             if (!canonicalLabel && colMapping.label !== undefined) {
                 let positionString = String(row[colMapping.label] ?? '').trim();
                 if (positionString) {
-                    positionString = positionString.replace(/-/g, '');
-                    
-                    if (positionString.length === 7) {
+                    const strippedPosition = positionString.replace(/[^A-Z0-9]/gi, ''); // Clean non-alphanumeric chars
+                    let pBlock, pStreet, pModule, pHeight;
+        
+                    // Try to parse format like A05102A (Block=3, Street=1, Module=2, Height=1)
+                    if (strippedPosition.length === 7) {
+                        pBlock = strippedPosition.substring(0, 3);
+                        pStreet = strippedPosition.substring(3, 4);
+                        pModule = strippedPosition.substring(4, 6);
+                        pHeight = strippedPosition.substring(6, 7);
+                    } 
+                    // Try to parse format like A0512A (Block=3, Street=1, Module=1, Height=1)
+                    else if (strippedPosition.length === 6) {
+                        pBlock = strippedPosition.substring(0, 3);
+                        pStreet = strippedPosition.substring(3, 4);
+                        pModule = strippedPosition.substring(4, 5);
+                        pHeight = strippedPosition.substring(5, 6);
+                    }
+        
+                    if (pBlock && pStreet && pModule && pHeight) {
                         try {
-                            const pBlock = positionString.substring(0, 3);
-                            const pStreet = positionString.substring(3, 4);
-                            const pModule = positionString.substring(4, 6);
-                            const pHeight = positionString.substring(6, 7);
-                            canonicalLabel = `${pBlock}-${pStreet}-${pModule}-${pHeight}`;
-                        } catch (e) { /* ignore parsing errors */ }
+                            // Final validation that parts look correct before creating the label
+                            if (/^A\d{2}$/i.test(pBlock) && /^\d+$/.test(pStreet) && /^\d+$/.test(pModule) && /^[A-Z]$/i.test(pHeight)) {
+                                canonicalLabel = `${pBlock.toUpperCase()}-${pStreet}-${pModule.padStart(2, '0')}-${pHeight.toUpperCase()}`;
+                            }
+                        } catch(e) { /* ignore */ }
                     }
                 }
             }
