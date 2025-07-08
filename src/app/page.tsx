@@ -62,44 +62,42 @@ export default function Home() {
   }
 
   const handleDataUpload = (uploadedSlots: Slot[]) => {
-    const uploadedSlotsMap = new Map<string, Slot>();
-    for (const slot of uploadedSlots) {
-        if (slot.label) {
-            uploadedSlotsMap.set(slot.label, slot);
-        }
-    }
-
+    const newSlots = generateInitialGrid();
     const shipsFound = new Set<string>();
-    
-    const newSlots = generateInitialGrid().map(gridSlot => {
-        if (uploadedSlotsMap.has(gridSlot.label)) {
-            const uploadedSlot = uploadedSlotsMap.get(gridSlot.label)!;
-            
-            if (uploadedSlot.shipName) {
-                shipsFound.add(uploadedSlot.shipName);
-            }
+    let updatedCount = 0;
 
-            const isMisplaced = gridSlot.block.startsWith('A05') && gridSlot.height === 'E';
+    for (const uploadedSlot of uploadedSlots) {
+      if (!uploadedSlot.label) continue;
+      
+      const slotIndex = newSlots.findIndex(s => s.label === uploadedSlot.label);
 
-            return {
-                ...gridSlot,
-                available: false,
-                containerId: uploadedSlot.containerId,
-                cargoType: uploadedSlot.cargoType,
-                shipName: uploadedSlot.shipName,
-                isMisplaced: isMisplaced,
-            };
+      if (slotIndex !== -1) {
+        updatedCount++;
+        const targetSlot = newSlots[slotIndex];
+
+        if (uploadedSlot.shipName) {
+          shipsFound.add(uploadedSlot.shipName);
         }
-        return gridSlot;
-    });
+        
+        const isMisplaced = targetSlot.block.startsWith('A05') && targetSlot.height === 'E';
+        
+        newSlots[slotIndex] = {
+          ...targetSlot,
+          available: false,
+          containerId: uploadedSlot.containerId,
+          cargoType: uploadedSlot.cargoType,
+          shipName: uploadedSlot.shipName,
+          isMisplaced: isMisplaced,
+        };
+      }
+    }
 
     setSlots(newSlots);
     setSelectedShip(null);
 
     const shipCount = shipsFound.size;
-    const foundSlotsCount = uploadedSlotsMap.size;
     
-    if (uploadedSlots.length > 0 && foundSlotsCount === 0) {
+    if (uploadedSlots.length > 0 && updatedCount === 0) {
        toast({
         variant: "destructive",
         title: "Nenhuma Posição Correspondente",
@@ -108,7 +106,7 @@ export default function Home() {
     } else {
        toast({
         title: "Sucesso!",
-        description: `${foundSlotsCount} posições atualizadas. Encontrados ${shipCount} navios distintos.`,
+        description: `${updatedCount} posições atualizadas. Encontrados ${shipCount} navios distintos.`,
       });
     }
   };
