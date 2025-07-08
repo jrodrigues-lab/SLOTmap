@@ -77,7 +77,7 @@ export default function Home() {
       if (uploadedSlot) {
         foundSlotsCount++;
         
-        const isMisplaced = uploadedSlot.block.startsWith('A05') && uploadedSlot.height === 'E';
+        const isMisplaced = gridSlot.block.startsWith('A05') && gridSlot.height === 'E';
 
         // This slot is in the uploaded file, so it's occupied.
         return {
