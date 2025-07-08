@@ -34,11 +34,6 @@ export default function SlotGrid({ slots, onToggleSlot, highlightedSlotIds }: Sl
   const getGridData = () => {
     if (slots.length === 0) return null;
 
-    // Rows are Heights
-    const heights = [...new Set(slots.map(s => s.height))].filter(h => h && h !== 'N/A').sort((a, b) => b.localeCompare(a));
-    // Columns are Streets
-    const streets = [...new Set(slots.map(s => s.street))].filter(st => st && st !== 'N/A').sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-
     // We group slots by Block and Module
     const groupedByBlockModule = slots.reduce((acc, slot) => {
       if (!slot.block || slot.block === 'N/A' || !slot.module || slot.module === 'N/A') return acc;
@@ -49,6 +44,9 @@ export default function SlotGrid({ slots, onToggleSlot, highlightedSlotIds }: Sl
       acc[key].push(slot);
       return acc;
     }, {} as { [key: string]: Slot[] });
+
+    const allStreets = [...new Set(slots.map(s => s.street))].filter(st => st && st !== 'N/A').sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    const allHeights = [...new Set(slots.map(s => s.height))].filter(h => h && h !== 'N/A').sort((a, b) => b.localeCompare(a));
 
     // Sort the groups by Block then Module number
     const sortedGroupKeys = Object.keys(groupedByBlockModule).sort((a, b) => {
@@ -63,9 +61,9 @@ export default function SlotGrid({ slots, onToggleSlot, highlightedSlotIds }: Sl
         return parseInt(moduleA, 10) - parseInt(moduleB, 10);
     });
 
-    if (sortedGroupKeys.length === 0 || heights.length === 0 || streets.length === 0) return null;
+    if (sortedGroupKeys.length === 0 || allStreets.length === 0 || allHeights.length === 0) return null;
 
-    return { heights, streets, groupedByBlockModule, sortedGroupKeys };
+    return { heights: allHeights, streets: allStreets, groupedByBlockModule, sortedGroupKeys };
   }
 
   const gridData = getGridData();
@@ -125,32 +123,33 @@ export default function SlotGrid({ slots, onToggleSlot, highlightedSlotIds }: Sl
               // The map is now street-height -> slot
               const groupSlotsMap = new Map(groupSlots.map(s => [`${s.street}-${s.height}`, s]));
 
+              const streetsInGroup = [...new Set(groupSlots.map(s => s.street))].sort((a,b) => a.localeCompare(b, undefined, { numeric: true }));
+              const heightsInGroup = [...new Set(groupSlots.map(s => s.height))].sort((a,b) => b.localeCompare(a));
+
               return (
                 <div key={groupKey} className="flex-shrink-0">
                   <div 
                     className="grid bg-border border-l border-t border-border"
                     style={{
-                      // Columns are now based on the number of streets
-                      gridTemplateColumns: `auto repeat(${gridData.streets.length}, minmax(0, auto))`,
+                      gridTemplateColumns: `auto repeat(${streetsInGroup.length}, minmax(0, auto))`,
                     }}
                   >
                     {/* Top-left empty cell */}
                     <div className="bg-card border-r border-b border-border" />
                     {/* Headers: Streets */}
-                    {gridData.streets.map(street => (
+                    {streetsInGroup.map(street => (
                       <div key={street} className="h-5 w-5 p-1 text-center font-bold text-[10px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                         {street}
                       </div>
                     ))}
 
                     {/* Rows: Heights */}
-                    {gridData.heights.map(h => (
+                    {heightsInGroup.map(h => (
                       <React.Fragment key={h}>
                         <div className="h-5 w-5 p-1 text-center font-bold text-[10px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                           {h}
                         </div>
-                        {gridData.streets.map(street => {
-                          // Find slot by street and height
+                        {streetsInGroup.map(street => {
                           const slot = groupSlotsMap.get(`${street}-${h}`);
                           
                           if (!slot) {
@@ -174,7 +173,7 @@ export default function SlotGrid({ slots, onToggleSlot, highlightedSlotIds }: Sl
                     ))}
                   </div>
                   {/* The bottom label is the group key: Block-Module */}
-                  <div className="text-center bg-foreground text-background p-1 rounded-b-md font-mono text-xs">{groupKey}</div>
+                  <div className="text-center bg-foreground text-background p-1 rounded-b-md font-mono text-xs">{groupKey.replace('-', '')}</div>
                 </div>
               );
             })}

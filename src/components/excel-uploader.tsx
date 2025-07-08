@@ -83,33 +83,34 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             if (colMapping.label !== undefined) {
                 const positionString = String(row[colMapping.label] ?? '').trim();
                 if (positionString) {
-                    const parts = positionString.split('-').map(p => p.trim());
-                    // Expecting [Block, Street, Module, Height]
-                    if (parts.length === 4) {
-                        const [block, street, module, height] = parts;
-                        if (block && street && module && height) {
-                            slotDetails = { block, street, module, height };
-                            // We construct the standardized label right away to ensure it matches the layout generation.
-                            parsedLabel = `${block.toUpperCase()}-${street}-${module.padStart(2, '0')}-${height.toUpperCase()}`;
+                    let block, street, module, height;
+                    
+                    const cleanedPosition = positionString.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+                    
+                    // Standard format is 8 characters like A053403D
+                    if (cleanedPosition.length === 8) {
+                        block = cleanedPosition.substring(0, 3);
+                        street = cleanedPosition.substring(3, 5);
+                        module = cleanedPosition.substring(5, 7);
+                        height = cleanedPosition.substring(7, 8);
+                    } 
+                    // Fallback for hyphenated formats like A05-31-1-A
+                    else if (positionString.includes('-')) {
+                        const parts = positionString.split('-').map(p => p.trim());
+                        if (parts.length === 4) {
+                            [block, street, module, height] = parts;
                         }
-                    } else {
-                        // Fallback for formats without hyphens like A053102A
-                        const cleanedPosition = positionString.replace(/[^a-zA-Z0-9]/g, '');
-                        // A05 (3) + 31 (2) + 02 (2) + A (1) = 8 chars
-                        if (cleanedPosition.length === 8) {
-                           slotDetails = {
-                                block: cleanedPosition.substring(0, 3),
-                                street: cleanedPosition.substring(3, 5),
-                                module: cleanedPosition.substring(5, 7),
-                                height: cleanedPosition.substring(7, 8),
-                           };
-                           parsedLabel = `${slotDetails.block.toUpperCase()}-${slotDetails.street}-${slotDetails.module.padStart(2, '0')}-${slotDetails.height.toUpperCase()}`;
-                        }
+                    }
+
+                    if (block && street && module && height) {
+                        slotDetails = { block, street, module, height };
+                        // We construct the standardized label right away to ensure it matches the layout generation.
+                        parsedLabel = `${block.toUpperCase()}-${street}-${module.padStart(2, '0')}-${height.toUpperCase()}`;
                     }
                 }
             }
-
-            // Strategy 2: Fallback to individual columns if the 'Posicao' column is missing or failed to parse.
+            
+            // Strategy 2: Fallback to individual columns if 'Posicao' column fails or is missing.
             if (!parsedLabel) {
                 const block = colMapping.block !== undefined ? String(row[colMapping.block] ?? '').trim() : undefined;
                 const street = colMapping.street !== undefined ? String(row[colMapping.street] ?? '').trim() : undefined;
