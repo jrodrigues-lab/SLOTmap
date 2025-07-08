@@ -95,6 +95,9 @@ export default function Home() {
 
     setSlots(updatedGrid);
     setSelectedShip(null);
+    
+    const shipNamesFound = new Set(updatedGrid.filter(s => s.shipName && s.shipName.trim() !== "").map(s => s.shipName));
+    const shipCount = shipNamesFound.size;
 
     if (uploadedSlots.length > 0 && foundSlotsCount === 0) {
        toast({
@@ -105,7 +108,7 @@ export default function Home() {
     } else {
        toast({
         title: "Sucesso!",
-        description: `${foundSlotsCount} posições foram atualizadas a partir da planilha.`,
+        description: `${foundSlotsCount} posições atualizadas. Encontrados ${shipCount} navios distintos.`,
       });
     }
   };

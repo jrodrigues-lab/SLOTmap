@@ -21,6 +21,7 @@ const headerMapping: { [key: string]: keyof Slot | 'cargoTypeMapped' } = {
     'contêiner': 'containerId',
     'navio': 'shipName',
     'ob actual visita': 'shipName',
+    'ob atual visita': 'shipName',
     'reqs pow': 'cargoTypeMapped',
     'reqs power': 'cargoTypeMapped',
     'power required': 'cargoTypeMapped',
