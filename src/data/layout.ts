@@ -14,8 +14,8 @@ export function generateInitialGrid(): Slot[] {
   // Per user request, the streets (columns) for every group are numbered 1 through 6.
   const streetNumbers = Array.from({ length: 6 }, (_, i) => `${i + 1}`);
   
-  // Heights (rows) are letters A through E.
-  const heights = ['A', 'B', 'C', 'D', 'E'];
+  // Heights (rows) are letters A through D. 'E' is blocked as per user request.
+  const heights = ['A', 'B', 'C', 'D'];
 
   let idCounter = 1;
 
