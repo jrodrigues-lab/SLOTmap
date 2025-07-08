@@ -53,86 +53,67 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         
         const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false }) as any[][];
 
-        if (jsonData.length === 0) {
-            throw new Error("A planilha está vazia.");
+        if (jsonData.length <= 1) {
+            throw new Error("A planilha está vazia ou contém apenas o cabeçalho.");
         }
         
-        let headerRow = jsonData[0].map(h => String(h || '').toLowerCase().trim());
-        let dataRows = jsonData.slice(1);
-
-        const knownHeaders = Object.keys(headerMapping);
-        const isHeaderRow = headerRow.some(h => knownHeaders.includes(h));
-        
-        if (!isHeaderRow) {
-          dataRows = jsonData; // The first row is data, not a header
-          headerRow = []; // No headers
-        }
+        const headerRow = jsonData[0].map(h => String(h || '').toLowerCase().trim());
+        const dataRows = jsonData.slice(1);
 
         const colMapping: { [key in keyof Partial<Slot> | 'cargoTypeMapped']?: number } = {};
-        
-        if (isHeaderRow) {
-            headerRow.forEach((header, index) => {
-                const slotKey = headerMapping[header];
-                if (slotKey) {
-                    (colMapping as any)[slotKey] = index;
-                }
-            });
-        } else {
-            // No headers, try to find the container column by content
-            const firstDataRow = dataRows[0];
-            const potentialContainerIndex = firstDataRow.findIndex(cell => {
-                const value = String(cell || '').trim();
-                // Simple heuristic: container IDs are usually alphanumeric and > 5 chars
-                return value.length > 5 && /[a-zA-Z]/.test(value) && /[0-9]/.test(value);
-            });
-            if (potentialContainerIndex !== -1) {
-                colMapping.containerId = potentialContainerIndex;
+        headerRow.forEach((header, index) => {
+            const slotKey = headerMapping[header];
+            if (slotKey) {
+                (colMapping as any)[slotKey] = index;
             }
-        }
+        });
         
         if (colMapping.containerId === undefined) {
-             throw new Error("Não foi possível encontrar uma coluna de contêiner ('Unit Nbr' ou 'Container') na planilha.");
+             throw new Error("Não foi possível encontrar uma coluna de contêiner ('Unit Nbr', 'Container', etc.) na planilha.");
         }
+        if (colMapping.label === undefined && (colMapping.block === undefined || colMapping.street === undefined || colMapping.module === undefined || colMapping.height === undefined)) {
+            throw new Error("A planilha precisa de uma coluna 'Position' ou as colunas 'Bloco', 'Rua', 'Módulo' e 'Altura' para identificar as posições.");
+        }
+
 
         const slots: Slot[] = dataRows.map((row, index) => {
             const containerId = String(row[colMapping.containerId!] ?? '').trim();
             if (!containerId) return null;
 
-            let label = String(row[colMapping.label!] ?? '').trim();
-            let block = String(row[colMapping.block!] ?? '').trim();
-            let module = String(row[colMapping.module!] ?? '').trim();
-            let street = String(row[colMapping.street!] ?? '').trim();
-            let height = String(row[colMapping.height!] ?? '').trim();
+            let canonicalLabel: string | null = null;
 
-            if (!block || !module || !street || !height) {
-                if (label) {
-                    const parts = label.split('-');
-                    if (parts.length === 4) {
-                        block = parts[0];
-                        street = parts[1];
-                        module = parts[2];
-                        height = parts[3];
+            // Strategy 1: Use dedicated columns if they all exist
+            const block = String(row[colMapping.block!] ?? '').trim();
+            const street = String(row[colMapping.street!] ?? '').trim();
+            const module = String(row[colMapping.module!] ?? '').trim();
+            const height = String(row[colMapping.height!] ?? '').trim();
+
+            if (block && street && module && height) {
+                const paddedModule = module.padStart(2, '0');
+                canonicalLabel = `${block}-${street}-${paddedModule}-${height}`;
+            }
+
+            // Strategy 2: If dedicated columns failed, parse the 'position' column
+            if (!canonicalLabel && colMapping.label !== undefined) {
+                let positionString = String(row[colMapping.label] ?? '').trim();
+                if (positionString) {
+                    positionString = positionString.replace(/-/g, '');
+                    
+                    if (positionString.length === 7) {
+                        try {
+                            const pBlock = positionString.substring(0, 3);
+                            const pStreet = positionString.substring(3, 4);
+                            const pModule = positionString.substring(4, 6);
+                            const pHeight = positionString.substring(6, 7);
+                            canonicalLabel = `${pBlock}-${pStreet}-${pModule}-${pHeight}`;
+                        } catch (e) { /* ignore parsing errors */ }
                     }
                 }
             }
 
-            if (!block || !module || !street || !height) {
-                if (containerId.length === 7) {
-                    try {
-                        block = containerId.slice(0, 3);
-                        street = containerId.slice(3, 4);
-                        module = containerId.slice(4, 6);
-                        height = containerId.slice(6, 7);
-                    } catch (e) { /* Ignore parsing errors */ }
-                }
+            if (!canonicalLabel) {
+                return null; 
             }
-
-            if (!block || !street || !module || !height) {
-                return null; // Cannot determine position, skip.
-            }
-
-            const canonicalLabel = `${block}-${street}-${module}-${height}`;
-            const isAvailable = false;
 
             let cargoType: 'reefer' | 'dry' = 'dry';
             if (colMapping.cargoTypeMapped !== undefined) {
@@ -147,14 +128,14 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             return {
                 id: `slot-upload-${index}-${canonicalLabel}`,
                 label: canonicalLabel,
-                available: isAvailable,
+                available: false,
                 containerId: containerId,
                 cargoType: cargoType,
-                shipName: shipName,
-                block: block,
-                module: module,
-                street: street,
-                height: height,
+                shipName: shipName || undefined,
+                block: canonicalLabel.split('-')[0],
+                street: canonicalLabel.split('-')[1],
+                module: canonicalLabel.split('-')[2],
+                height: canonicalLabel.split('-')[3],
             };
         }).filter((slot): slot is Slot => slot !== null);
         
@@ -224,7 +205,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 </p>
             )}
             <p className="text-xs text-muted-foreground mt-2 text-center">
-                A planilha deve conter os 'Container' das posições ocupadas.
+                A planilha deve conter 'Posicao' e 'Container' das posições ocupadas.
             </p>
         </CardContent>
     </Card>
