@@ -25,7 +25,7 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden }: SlotPro
           "bg-card hover:bg-muted/50": slot.available,
           "bg-destructive text-destructive-foreground": !!slot.isMisplaced,
           "bg-primary text-primary-foreground": !slot.available && !slot.isMisplaced && slot.cargoType === 'reefer',
-          "bg-secondary text-secondary-foreground": !slot.available && !slot.isMisplaced && slot.cargoType === 'dry',
+          "bg-info text-info-foreground": !slot.available && !slot.isMisplaced && slot.cargoType === 'dry',
         },
         isHidden && "opacity-20 pointer-events-none",
       )}
@@ -36,7 +36,7 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden }: SlotPro
           {
             "text-destructive-foreground/80": !!slot.isMisplaced,
             "text-primary-foreground/80": !slot.isMisplaced && slot.cargoType === 'reefer',
-            "text-secondary-foreground/80": !slot.isMisplaced && slot.cargoType === 'dry',
+            "text-info-foreground/80": !slot.isMisplaced && slot.cargoType === 'dry',
           }
         )} />
       )}
