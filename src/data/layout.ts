@@ -5,8 +5,8 @@ import type { Slot } from '@/types';
 export function generateInitialGrid(): Slot[] {
   const slots: Slot[] = [];
   const blocks = ['A05']; // Only use block A05 to generate 6 street groups.
-  // The user's example data (e.g., A05-31-01-A) implies streets are numbered like this.
-  const streets = Array.from({ length: 6 }, (_, i) => `${30 + i}`); // 30-35
+  // The user wants streets numbered 1 through 6.
+  const streets = Array.from({ length: 6 }, (_, i) => `${1 + i}`); // 1-6
   const modules = Array.from({ length: 6 }, (_, i) => `${2 + (i * 4)}`.padStart(2, '0'));
   const heights = ['A', 'B', 'C', 'D', 'E'];
 
