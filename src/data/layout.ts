@@ -39,18 +39,19 @@ export function generateInitialGrid(): Slot[] {
     }
   };
 
-  // Configuration for A02 blocks. Assuming modules 01 through 05.
-  createSlotsForBlock('A02', { start: 1, end: 5, step: 1 }, 6, ['A', 'B', 'C', 'D', 'E']);
-  createSlotsForBlock('A03', { start: 1, end: 5, step: 1 }, 6, ['A', 'B', 'C', 'D', 'E']);
-  createSlotsForBlock('A04', { start: 1, end: 5, step: 1 }, 6, ['A', 'B', 'C', 'D', 'E']);
+  // Standard configuration for all blocks: start at module 2, end at 54, increment by 4.
+  const moduleConfig = { start: 2, end: 54, step: 4 };
+  const heights = ['A', 'B', 'C', 'D', 'E'];
+  const streetCount = 6;
 
-  // Configuration for A05 blocks
-  createSlotsForBlock('A05', { start: 2, end: 54, step: 4 }, 6, ['A', 'B', 'C', 'D', 'E']);
-
-  createSlotsForBlock('A06', { start: 1, end: 5, step: 1 }, 6, ['A', 'B', 'C', 'D', 'E']);
-  createSlotsForBlock('A07', { start: 1, end: 5, step: 1 }, 6, ['A', 'B', 'C', 'D', 'E']);
-  createSlotsForBlock('A08', { start: 1, end: 5, step: 1 }, 6, ['A', 'B', 'C', 'D', 'E']);
-  createSlotsForBlock('A09', { start: 1, end: 5, step: 1 }, 6, ['A', 'B', 'C', 'D', 'E']);
+  createSlotsForBlock('A02', moduleConfig, streetCount, heights);
+  createSlotsForBlock('A03', moduleConfig, streetCount, heights);
+  createSlotsForBlock('A04', moduleConfig, streetCount, heights);
+  createSlotsForBlock('A05', moduleConfig, streetCount, heights);
+  createSlotsForBlock('A06', moduleConfig, streetCount, heights);
+  createSlotsForBlock('A07', moduleConfig, streetCount, heights);
+  createSlotsForBlock('A08', moduleConfig, streetCount, heights);
+  createSlotsForBlock('A09', moduleConfig, streetCount, heights);
 
   return slots;
 }
