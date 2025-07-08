@@ -21,13 +21,13 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden }: SlotPro
       aria-pressed={!slot.available}
       aria-label={`Posição ${slot.label}${slot.isBlocked ? ' (Bloqueada)' : slot.isMisplaced ? ' (Fora de Posição)' : ''}`}
       className={cn(
-        "relative h-6 w-6 transition-colors duration-200 flex items-center justify-center p-1",
+        "relative h-5 w-5 transition-colors duration-200 flex items-center justify-center p-1",
         "focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-accent focus:z-10",
         {
           "bg-warning text-warning-foreground": !!slot.isBlocked,
           "bg-destructive text-destructive-foreground": !slot.isBlocked && !!slot.isMisplaced,
           "bg-primary text-primary-foreground": !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.cargoType === 'reefer',
-          "bg-info text-info-foreground": !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.cargoType === 'dry',
+          "bg-green-600 text-white": !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.cargoType === 'dry',
           "bg-card hover:bg-muted/50": slot.available,
         },
         isHidden && "opacity-20 pointer-events-none",
