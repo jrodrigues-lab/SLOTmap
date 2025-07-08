@@ -6,7 +6,7 @@ export function generateInitialGrid(): Slot[] {
   const slots: Slot[] = [];
   const blocks = ['A05', 'A06'];
   const streets = Array.from({ length: 11 }, (_, i) => `${30 + i}`); // 30-40
-  const modules = Array.from({ length: 6 }, (_, i) => `${i + 1}`.padStart(2, '0')); // 01-06
+  const modules = Array.from({ length: 6 }, (_, i) => `${2 + i * 4}`.padStart(2, '0')); // 02, 06, 10, 14, ...
   const heights = ['A', 'B', 'C', 'D', 'E'];
 
   let idCounter = 1;
