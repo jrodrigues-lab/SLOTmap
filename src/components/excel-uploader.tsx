@@ -77,35 +77,40 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             if (!containerId) return null;
 
             let slotDetails: { block?: string, street?: string, module?: string, height?: string } = {};
+            let parsedLabel: string | undefined;
 
             // Strategy 1: Attempt to parse from a single 'Posicao' column. This is the most reliable method.
             if (colMapping.label !== undefined) {
                 const positionString = String(row[colMapping.label] ?? '').trim();
                 if (positionString) {
-                    const cleanedPosition = positionString.replace(/-/g, ''); // A05-31-01-A -> A053101A
-
-                    // Format: A053101A (Block:A05, Street:31, Module:01, Height:A) -> length 9
-                    if (cleanedPosition.length === 9) {
-                        slotDetails = {
-                            block: cleanedPosition.substring(0, 3),
-                            street: cleanedPosition.substring(3, 5),
-                            module: cleanedPosition.substring(5, 7),
-                            height: cleanedPosition.substring(8, 9),
-                        };
-                    // Format: A05311A (Block:A05, Street:31, Module:1, Height:A) -> length 8
-                    } else if (cleanedPosition.length === 8) {
-                         slotDetails = {
-                            block: cleanedPosition.substring(0, 3),
-                            street: cleanedPosition.substring(3, 5),
-                            module: cleanedPosition.substring(5, 6),
-                            height: cleanedPosition.substring(7, 8),
-                        };
+                    const parts = positionString.split('-').map(p => p.trim());
+                    // Expecting [Block, Street, Module, Height]
+                    if (parts.length === 4) {
+                        const [block, street, module, height] = parts;
+                        if (block && street && module && height) {
+                            slotDetails = { block, street, module, height };
+                            // We construct the standardized label right away to ensure it matches the layout generation.
+                            parsedLabel = `${block.toUpperCase()}-${street}-${module.padStart(2, '0')}-${height.toUpperCase()}`;
+                        }
+                    } else {
+                        // Fallback for formats without hyphens like A053102A
+                        const cleanedPosition = positionString.replace(/[^a-zA-Z0-9]/g, '');
+                        // A05 (3) + 31 (2) + 02 (2) + A (1) = 8 chars
+                        if (cleanedPosition.length === 8) {
+                           slotDetails = {
+                                block: cleanedPosition.substring(0, 3),
+                                street: cleanedPosition.substring(3, 5),
+                                module: cleanedPosition.substring(5, 7),
+                                height: cleanedPosition.substring(7, 8),
+                           };
+                           parsedLabel = `${slotDetails.block.toUpperCase()}-${slotDetails.street}-${slotDetails.module.padStart(2, '0')}-${slotDetails.height.toUpperCase()}`;
+                        }
                     }
                 }
             }
 
             // Strategy 2: Fallback to individual columns if the 'Posicao' column is missing or failed to parse.
-            if (!slotDetails.block) {
+            if (!parsedLabel) {
                 const block = colMapping.block !== undefined ? String(row[colMapping.block] ?? '').trim() : undefined;
                 const street = colMapping.street !== undefined ? String(row[colMapping.street] ?? '').trim() : undefined;
                 const module = colMapping.module !== undefined ? String(row[colMapping.module] ?? '').trim() : undefined;
@@ -113,17 +118,12 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
 
                 if (block && street && module && height) {
                     slotDetails = { block, street, module, height };
+                    parsedLabel = `${block.toUpperCase()}-${street}-${module.padStart(2, '0')}-${height.toUpperCase()}`;
                 }
             }
-
-            // If we have valid position details, assemble the final slot object.
-            if (slotDetails.block && slotDetails.street && slotDetails.module && slotDetails.height) {
-                const finalBlock = slotDetails.block.toUpperCase();
-                const finalStreet = slotDetails.street;
-                const finalModule = slotDetails.module.padStart(2, '0');
-                const finalHeight = slotDetails.height.toUpperCase();
-                const finalLabel = `${finalBlock}-${finalStreet}-${finalModule}-${finalHeight}`;
-
+            
+            // If we have a valid, parsed label, assemble the final slot object.
+            if (parsedLabel && slotDetails.block) {
                 let cargoType: 'reefer' | 'dry' = 'dry';
                 if (colMapping.cargoTypeMapped !== undefined) {
                     const powerValue = String(row[colMapping.cargoTypeMapped] || '').trim().toLowerCase();
@@ -135,16 +135,16 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 const shipName = colMapping.shipName !== undefined ? String(row[colMapping.shipName] ?? '').trim() : undefined;
 
                 return {
-                    id: `slot-upload-${index}-${finalLabel}`,
-                    label: finalLabel,
+                    id: `slot-upload-${index}-${parsedLabel}`,
+                    label: parsedLabel, // Use the standardized label for matching
                     available: false,
                     containerId: containerId,
                     cargoType: cargoType,
                     shipName: shipName || undefined,
-                    block: finalBlock,
-                    street: finalStreet,
-                    module: finalModule,
-                    height: finalHeight,
+                    block: slotDetails.block,
+                    street: slotDetails.street!,
+                    module: slotDetails.module!,
+                    height: slotDetails.height!,
                 };
             }
             
