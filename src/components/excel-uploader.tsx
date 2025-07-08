@@ -20,11 +20,6 @@ const headerMapping: { [key: string]: keyof Slot | 'cargoTypeMapped' } = {
     'container': 'containerId',
     'contêiner': 'containerId',
     'navio': 'shipName',
-    'bloco': 'block',
-    'modulo': 'module',
-    'módulo': 'module',
-    'rua': 'street',
-    'altura': 'height',
     'reqs pow': 'cargoTypeMapped',
     'reqs power': 'cargoTypeMapped',
     'power required': 'cargoTypeMapped',
@@ -68,6 +63,9 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             }
         });
         
+        if (colMapping.label === undefined) {
+             throw new Error("Não foi possível encontrar uma coluna de posição ('Posicao', 'Posição', etc.) na planilha.");
+        }
         if (colMapping.containerId === undefined) {
              throw new Error("Não foi possível encontrar uma coluna de contêiner ('Unit Nbr', 'Container', etc.) na planilha.");
         }
@@ -76,86 +74,45 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             const containerId = String(row[colMapping.containerId!] ?? '').trim();
             if (!containerId) return null;
 
-            let slotDetails: { block?: string, street?: string, module?: string, height?: string } = {};
-            let parsedLabel: string | undefined;
+            const positionString = String(row[colMapping.label!] ?? '').trim();
+            if (!positionString) return null;
 
-            // Strategy 1: Attempt to parse from a single 'Posicao' column. This is the most reliable method.
-            if (colMapping.label !== undefined) {
-                const positionString = String(row[colMapping.label] ?? '').trim();
-                if (positionString) {
-                    let block, street, module, height;
-                    
-                    const cleanedPosition = positionString.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-                    
-                    // Standard format is 8 characters like A053403D
-                    if (cleanedPosition.length === 8) {
-                        block = cleanedPosition.substring(0, 3);
-                        street = cleanedPosition.substring(3, 5);
-                        module = cleanedPosition.substring(5, 7);
-                        height = cleanedPosition.substring(7, 8);
-                    } 
-                    // Fallback for hyphenated formats like A05-31-1-A
-                    else if (positionString.includes('-')) {
-                        const parts = positionString.split('-').map(p => p.trim());
-                        if (parts.length === 4) {
-                            [block, street, module, height] = parts;
-                        }
-                    }
+            const cleanedPosition = positionString.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+            
+            if (cleanedPosition.length !== 8) return null;
 
-                    if (block && street && module && height) {
-                        slotDetails = { block, street, module, height };
-                        // We construct the standardized label right away to ensure it matches the layout generation.
-                        parsedLabel = `${block.toUpperCase()}-${street}-${module.padStart(2, '0')}-${height.toUpperCase()}`;
-                    }
+            const block = cleanedPosition.substring(0, 5);
+            const street = cleanedPosition.substring(5, 7);
+            const height = cleanedPosition.substring(7, 8);
+            const module = block.substring(3, 5);
+            
+            const parsedLabel = `${block}${street}${height}`;
+
+            let cargoType: 'reefer' | 'dry' = 'dry';
+            if (colMapping.cargoTypeMapped !== undefined) {
+                const powerValue = String(row[colMapping.cargoTypeMapped] || '').trim().toLowerCase();
+                if (powerValue === '1' || powerValue === 'true' || powerValue === 'yes') {
+                    cargoType = 'reefer';
                 }
             }
-            
-            // Strategy 2: Fallback to individual columns if 'Posicao' column fails or is missing.
-            if (!parsedLabel) {
-                const block = colMapping.block !== undefined ? String(row[colMapping.block] ?? '').trim() : undefined;
-                const street = colMapping.street !== undefined ? String(row[colMapping.street] ?? '').trim() : undefined;
-                const module = colMapping.module !== undefined ? String(row[colMapping.module] ?? '').trim() : undefined;
-                const height = colMapping.height !== undefined ? String(row[colMapping.height] ?? '').trim() : undefined;
 
-                if (block && street && module && height) {
-                    slotDetails = { block, street, module, height };
-                    parsedLabel = `${block.toUpperCase()}-${street}-${module.padStart(2, '0')}-${height.toUpperCase()}`;
-                }
-            }
-            
-            // If we have a valid, parsed label, assemble the final slot object.
-            if (parsedLabel && slotDetails.block) {
-                let cargoType: 'reefer' | 'dry' = 'dry';
-                if (colMapping.cargoTypeMapped !== undefined) {
-                    const powerValue = String(row[colMapping.cargoTypeMapped] || '').trim().toLowerCase();
-                    if (powerValue === '1' || powerValue === 'true' || powerValue === 'yes') {
-                        cargoType = 'reefer';
-                    }
-                }
+            const shipName = colMapping.shipName !== undefined ? String(row[colMapping.shipName] ?? '').trim() : undefined;
 
-                const shipName = colMapping.shipName !== undefined ? String(row[colMapping.shipName] ?? '').trim() : undefined;
-
-                return {
-                    id: `slot-upload-${index}-${parsedLabel}`,
-                    label: parsedLabel, // Use the standardized label for matching
-                    available: false,
-                    containerId: containerId,
-                    cargoType: cargoType,
-                    shipName: shipName || undefined,
-                    block: slotDetails.block,
-                    street: slotDetails.street!,
-                    module: slotDetails.module!,
-                    height: slotDetails.height!,
-                };
-            }
+            return {
+                id: `slot-upload-${index}`,
+                label: parsedLabel,
+                available: false,
+                containerId: containerId,
+                cargoType: cargoType,
+                shipName: shipName || undefined,
+                block: block,
+                street: parseInt(street, 10).toString(),
+                module: module,
+                height: height,
+            };
             
-            return null; // Return null if no valid position could be determined for this row.
         }).filter((slot): slot is Slot => slot !== null);
         
-        if (slots.length === 0 && dataRows.length > 0) {
-          throw new Error("Não foi possível processar o arquivo. Nenhuma posição válida foi encontrada nos dados da planilha. Verifique se as colunas ('Posicao', 'Container', etc.) estão corretas e se os valores correspondem ao layout do pátio.");
-        }
-
         onDataUpload(slots);
         setUploadDate(new Date());
 
