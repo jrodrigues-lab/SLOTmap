@@ -62,26 +62,17 @@ export default function Home() {
   }
 
   const handleDataUpload = (uploadedSlots: Slot[]) => {
-    const initialGrid = generateInitialGrid(); // Start with a clean, complete grid.
-
-    const uploadedSlotsMap = new Map<string, Slot>();
-    uploadedSlots.forEach(slot => {
-      if (slot.label) {
-        uploadedSlotsMap.set(slot.label, slot);
-      }
-    });
-
+    const initialGrid = generateInitialGrid();
+    
     let foundSlotsCount = 0;
     const updatedGrid = initialGrid.map(gridSlot => {
-      const uploadedSlot = uploadedSlotsMap.get(gridSlot.label);
+      const uploadedSlot = uploadedSlots.find(us => us.label === gridSlot.label);
+      
       if (uploadedSlot) {
         foundSlotsCount++;
-        
         const isMisplaced = gridSlot.block.startsWith('A05') && gridSlot.height === 'E';
-
-        // This slot is in the uploaded file, so it's occupied.
         return {
-          ...gridSlot, // Keep id, block, street, etc. from the master layout
+          ...gridSlot,
           available: false,
           containerId: uploadedSlot.containerId,
           cargoType: uploadedSlot.cargoType,
@@ -89,10 +80,9 @@ export default function Home() {
           isMisplaced: isMisplaced,
         };
       }
-      // This slot is not in the upload file, so it's available.
       return gridSlot;
     });
-
+    
     setSlots(updatedGrid);
     setSelectedShip(null);
     
