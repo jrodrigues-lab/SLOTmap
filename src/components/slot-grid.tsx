@@ -10,11 +10,11 @@ import { Label } from "@/components/ui/label";
 
 interface SlotGridProps {
   slots: Slot[];
-  onToggleSlot: (slotId: string) => void;
+  onToggleSlot: (slotId: string, event: React.MouseEvent) => void;
 }
 
 export default function SlotGrid({ slots, onToggleSlot }: SlotGridProps) {
-  const [filter, setFilter] = useState<'all' | 'reefer' | 'dry' | 'available'>('all');
+  const [filter, setFilter] = useState<'all' | 'reefer' | 'dry' | 'available' | 'blocked'>('all');
 
   const filteredSlots = slots.filter(slot => {
     switch (filter) {
@@ -24,6 +24,8 @@ export default function SlotGrid({ slots, onToggleSlot }: SlotGridProps) {
             return !slot.available && slot.cargoType === 'dry';
         case 'available':
             return slot.available;
+        case 'blocked':
+            return !!slot.isBlocked;
         case 'all':
         default:
             return true;
@@ -61,12 +63,12 @@ export default function SlotGrid({ slots, onToggleSlot }: SlotGridProps) {
       <CardHeader>
         <CardTitle className="font-headline">Mapa de Posições do Pátio</CardTitle>
         <CardDescription>
-          Clique duas vezes em uma posição para alterar a disponibilidade. Posições azuis estão ocupadas.
+          Clique duas vezes para ocupar/liberar. Shift + Duplo Clique para bloquear/desbloquear uma posição.
         </CardDescription>
         <div className="pt-4 border-t mt-4">
             <RadioGroup 
                 value={filter}
-                onValueChange={(value) => setFilter(value as 'all' | 'reefer' | 'dry' | 'available')} 
+                onValueChange={(value) => setFilter(value as 'all' | 'reefer' | 'dry' | 'available' | 'blocked')} 
                 className="flex items-center gap-2 sm:gap-4 flex-wrap"
             >
                 <Label className="flex items-center gap-2 font-semibold text-sm mr-2 shrink-0">
@@ -88,6 +90,10 @@ export default function SlotGrid({ slots, onToggleSlot }: SlotGridProps) {
                 <div className="flex items-center space-x-2">
                     <RadioGroupItem value="dry" id="filter-dry" />
                     <Label htmlFor="filter-dry" className="font-normal cursor-pointer">Apenas Carga Seca</Label>
+                </div>
+                 <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="blocked" id="filter-blocked" />
+                    <Label htmlFor="filter-blocked" className="font-normal cursor-pointer">Bloqueadas</Label>
                 </div>
             </RadioGroup>
         </div>
@@ -145,7 +151,7 @@ export default function SlotGrid({ slots, onToggleSlot }: SlotGridProps) {
                             <div key={slot.id} className="border-r border-b border-border">
                               <SlotComponent
                                 slot={slot}
-                                onDoubleClick={() => onToggleSlot(slot.id)}
+                                onDoubleClick={(e) => onToggleSlot(slot.id, e)}
                                 isHidden={isHidden}
                               />
                             </div>

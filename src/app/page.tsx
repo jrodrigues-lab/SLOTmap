@@ -12,13 +12,39 @@ export default function Home() {
   const [slots, setSlots] = useState<Slot[]>(generateInitialGrid());
   const { toast } = useToast();
 
-  const handleToggleSlot = (slotId: string) => {
+  const handleToggleSlot = (slotId: string, event: React.MouseEvent) => {
     setSlots(prevSlots =>
       prevSlots.map(slot => {
         if (slot.id === slotId) {
+          // Shift-click toggles the blocked state
+          if (event.shiftKey) {
+            const newBlocked = !slot.isBlocked;
+            // When blocking, the slot becomes unavailable and empty.
+            // When unblocking, it becomes available and empty.
+            return {
+              ...slot,
+              isBlocked: newBlocked,
+              available: !newBlocked,
+              containerId: undefined,
+              shipName: undefined,
+              cargoType: undefined,
+              isMisplaced: undefined,
+            };
+          }
+
+          // Normal double-click toggles availability
+          // Cannot toggle a blocked slot's availability without unblocking it first
+          if (slot.isBlocked) {
+            toast({
+              variant: "destructive",
+              title: "Posição Bloqueada",
+              description: "Você precisa desbloquear esta posição (Shift + Duplo Clique) antes de alterar a disponibilidade.",
+            });
+            return slot;
+          }
+          
           const newAvailable = !slot.available;
           const newContainerId = newAvailable ? undefined : `C${Math.floor(Math.random() * 900) + 100}${slot.label}`;
-          
           const isMisplaced = !newAvailable && slot.block.startsWith('A05') && slot.height === 'E';
 
           const updatedSlot = { 
@@ -40,6 +66,12 @@ export default function Home() {
     setSlots(prevSlots =>
       prevSlots.map(slot => {
         const isSuggestedAvailable = suggestedLabels.includes(slot.label);
+
+        // Cannot make a blocked slot available via suggestion
+        if (slot.isBlocked && isSuggestedAvailable) {
+          return slot;
+        }
+
         const isNowOccupied = !isSuggestedAvailable;
         const isMisplaced = isNowOccupied && slot.block.startsWith('A05') && slot.height === 'E';
 
@@ -49,6 +81,7 @@ export default function Home() {
           containerId: !isSuggestedAvailable ? slot.containerId || `C${Math.floor(Math.random() * 900) + 100}${slot.label}` : undefined,
           shipName: !isSuggestedAvailable ? slot.shipName : undefined,
           isMisplaced: isSuggestedAvailable ? undefined : isMisplaced,
+          isBlocked: isSuggestedAvailable ? false : slot.isBlocked,
         }
       })
     );
@@ -56,16 +89,12 @@ export default function Home() {
   
   const handleDataUpload = (uploadedSlots: Slot[]) => {
     const baseGrid = generateInitialGrid();
-    const shipsFound = new Set<string>();
     let updatedCount = 0;
 
     const finalSlots = baseGrid.map(gridSlot => {
       const uploadedSlot = uploadedSlots.find(s => s.label === gridSlot.label);
       if (uploadedSlot) {
         updatedCount++;
-        if (uploadedSlot.shipName) {
-          shipsFound.add(uploadedSlot.shipName);
-        }
         const isMisplaced = gridSlot.block.startsWith('A05') && gridSlot.height === 'E';
         return {
           ...gridSlot,
@@ -80,8 +109,6 @@ export default function Home() {
     });
 
     setSlots(finalSlots);
-
-    const shipCount = shipsFound.size;
     
     if (uploadedSlots.length > 0 && updatedCount === 0) {
        toast({
@@ -92,7 +119,7 @@ export default function Home() {
     } else {
        toast({
         title: "Sucesso!",
-        description: `${updatedCount} posições atualizadas. Encontrados ${shipCount} navios distintos.`,
+        description: `${updatedCount} posições atualizadas.`,
       });
     }
   };

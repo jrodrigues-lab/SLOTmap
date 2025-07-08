@@ -1,15 +1,17 @@
 import { cn } from "@/lib/utils";
 import type { Slot } from "@/types";
-import { Snowflake, Box, AlertTriangle } from "lucide-react";
+import { Snowflake, Box, AlertTriangle, Ban } from "lucide-react";
 
 interface SlotProps {
   slot: Slot;
-  onDoubleClick: () => void;
+  onDoubleClick: (event: React.MouseEvent) => void;
   isHidden?: boolean;
 }
 
 export default function SlotComponent({ slot, onDoubleClick, isHidden }: SlotProps) {
-  const Icon = slot.isMisplaced
+  const Icon = slot.isBlocked
+    ? Ban
+    : slot.isMisplaced
     ? AlertTriangle
     : slot.cargoType === 'reefer' ? Snowflake : Box;
   
@@ -17,28 +19,22 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden }: SlotPro
     <button
       onDoubleClick={onDoubleClick}
       aria-pressed={!slot.available}
-      aria-label={`Posição ${slot.label}${slot.isMisplaced ? ' (Fora de Posição)' : ''}`}
+      aria-label={`Posição ${slot.label}${slot.isBlocked ? ' (Bloqueada)' : slot.isMisplaced ? ' (Fora de Posição)' : ''}`}
       className={cn(
         "relative h-8 w-8 transition-colors duration-200 flex items-center justify-center p-1",
         "focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-accent focus:z-10",
         {
+          "bg-warning text-warning-foreground": !!slot.isBlocked,
+          "bg-destructive text-destructive-foreground": !slot.isBlocked && !!slot.isMisplaced,
+          "bg-primary text-primary-foreground": !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.cargoType === 'reefer',
+          "bg-info text-info-foreground": !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.cargoType === 'dry',
           "bg-card hover:bg-muted/50": slot.available,
-          "bg-destructive text-destructive-foreground": !!slot.isMisplaced,
-          "bg-primary text-primary-foreground": !slot.available && !slot.isMisplaced && slot.cargoType === 'reefer',
-          "bg-info text-info-foreground": !slot.available && !slot.isMisplaced && slot.cargoType === 'dry',
         },
         isHidden && "opacity-20 pointer-events-none",
       )}
     >
-      {!slot.available && (
-        <Icon className={cn(
-          "h-4 w-4",
-          {
-            "text-destructive-foreground/80": !!slot.isMisplaced,
-            "text-primary-foreground/80": !slot.isMisplaced && slot.cargoType === 'reefer',
-            "text-info-foreground/80": !slot.isMisplaced && slot.cargoType === 'dry',
-          }
-        )} />
+      {(!slot.available || slot.isBlocked) && (
+        <Icon className="h-4 w-4 opacity-80" />
       )}
     </button>
   );
