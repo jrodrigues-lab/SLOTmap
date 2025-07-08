@@ -5,8 +5,10 @@ import type { Slot } from '@/types';
 export function generateInitialGrid(): Slot[] {
   const slots: Slot[] = [];
   const blocks = ['A05', 'A06'];
-  const streets = Array.from({ length: 6 }, (_, i) => `${1 + i}`); // 1-6
-  const modules = Array.from({ length: 6 }, (_, i) => `${2 + i * 4}`.padStart(2, '0')); // 02, 06, 10, 14, ...
+  // The user's example data (e.g., A05-31-01-A) implies streets are numbered like this.
+  const streets = Array.from({ length: 6 }, (_, i) => `${30 + i}`); // 30-35
+  // And modules are numbered sequentially.
+  const modules = Array.from({ length: 12 }, (_, i) => `${1 + i}`.padStart(2, '0')); // 01-12
   const heights = ['A', 'B', 'C', 'D', 'E'];
 
   let idCounter = 1;
