@@ -134,8 +134,9 @@ export default function SlotGrid({ slots, onToggleSlot, highlightedSlotIds }: Sl
                       gridTemplateColumns: `auto repeat(${gridData.streets.length}, minmax(0, auto))`,
                     }}
                   >
+                    {/* Top-left empty cell */}
+                    <div className="bg-card border-r border-b border-border" />
                     {/* Headers: Streets */}
-                    <div className="bg-card border-r border-b border-border p-1 text-center font-bold text-[10px] flex items-center justify-center text-muted-foreground">RUA</div>
                     {gridData.streets.map(street => (
                       <div key={street} className="h-5 w-5 p-1 text-center font-bold text-[10px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                         {street}
