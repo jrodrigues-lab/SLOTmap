@@ -75,9 +75,12 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
             <RadioGroup 
                 value={filter}
                 onValueChange={(value) => {
-                    setFilter(value as 'all' | 'blocked');
+                    const newFilter = value as 'all' | 'blocked';
+                    setFilter(newFilter);
                     // Clear ship filter when a status filter is selected
-                    if (shipFilter) setShipFilter('');
+                    if (newFilter !== 'all' && shipFilter) {
+                        setShipFilter('');
+                    }
                 }}
                 className="flex items-center gap-2 sm:gap-4 flex-wrap"
             >
