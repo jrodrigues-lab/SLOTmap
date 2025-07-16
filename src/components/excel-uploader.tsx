@@ -20,14 +20,12 @@ const headerKeywords: { [key in keyof Pick<Slot, 'label' | 'containerId' | 'ship
 
 const findColumnIndex = (headers: string[], keywords: string[]): number | undefined => {
   const normalizedHeaders = headers.map(h => String(h || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
-  
   for (const keyword of keywords) {
     const index = normalizedHeaders.findIndex(header => header.includes(keyword));
     if (index !== -1) {
       return index;
     }
   }
-  
   return undefined;
 };
 
@@ -77,38 +75,27 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             if (!row || row.length === 0 || row.every(cell => cell === null || cell === '')) return null;
             
             const containerId = String(row[colMapping.containerId!] ?? '').trim();
-            if (!containerId) return null;
-
             const positionString = String(row[colMapping.label!] ?? '').trim();
-            if (!positionString) return null;
 
-            const cleanedPosition = positionString.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-            
-            // Expected format like: A020201A -> Block(A02) Module(02) Street(01) Height(A)
-            if (cleanedPosition.length !== 8) return null;
+            if (!containerId || !positionString) return null;
 
-            const block = cleanedPosition.substring(0, 5); // e.g., A0202
-            const street = cleanedPosition.substring(5, 7); // e.g., 01
-            const height = cleanedPosition.substring(7, 8); // e.g., A
-            const module = cleanedPosition.substring(3, 5); // e.g., 02
-            
-            const parsedLabel = `${block}${street}${height}`;
-            
-            let cargoType: 'reefer' | 'dry' = 'dry';
+            const parsedLabel = positionString.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+            if (!parsedLabel) return null;
             
             const shipNameValue = colMapping.shipName !== undefined ? String(row[colMapping.shipName] ?? '').trim() : undefined;
 
             return {
                 id: `slot-upload-${index}`,
                 label: parsedLabel,
-                available: false,
                 containerId: containerId,
-                cargoType: cargoType,
                 shipName: shipNameValue && shipNameValue.length > 0 ? shipNameValue : undefined,
-                block: block,
-                street: parseInt(street, 10).toString(),
-                module: module,
-                height: height,
+                // These values will be populated from the base grid on merge
+                available: false,
+                block: '',
+                street: '',
+                module: '',
+                height: '',
+                cargoType: 'dry',
             };
             
         }).filter((slot): slot is Slot => slot !== null);
@@ -143,7 +130,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
 
     reader.readAsArrayBuffer(file);
   };
-
+  
   const handleButtonClick = () => {
     fileInputRef.current?.click();
   };

@@ -128,7 +128,7 @@ export default function Home() {
   const applyUpload = (uploadedSlots: Slot[], slotsToKeepBlocked: Slot[]) => {
     const baseGrid = generateInitialGrid();
     let updatedCount = 0;
-
+    const uploadedSlotsMap = new Map(uploadedSlots.map(s => [s.label, s]));
     const blockedLabels = new Set(slotsToKeepBlocked.map(s => s.label));
 
     const finalSlots = baseGrid.map(gridSlot => {
@@ -140,7 +140,7 @@ export default function Home() {
         };
       }
       
-      const uploadedSlot = uploadedSlots.find(s => s.label === gridSlot.label);
+      const uploadedSlot = uploadedSlotsMap.get(gridSlot.label);
       if (uploadedSlot) {
         updatedCount++;
         const isMisplaced = uploadedSlot.cargoType === 'reefer' && gridSlot.block.startsWith('A05') && gridSlot.height === 'E';
