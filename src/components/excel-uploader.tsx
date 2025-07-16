@@ -84,7 +84,8 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
 
             const cleanedPosition = positionString.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
             
-            if (cleanedPosition.length !== 8) return null;
+            // Flexibilização da validação do comprimento da posição
+            if (cleanedPosition.length < 8) return null;
 
             const block = cleanedPosition.substring(0, 5);
             const street = cleanedPosition.substring(5, 7);
