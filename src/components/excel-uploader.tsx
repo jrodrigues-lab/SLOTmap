@@ -8,24 +8,18 @@ import type { Slot } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 
-const headerKeywords: { [key in keyof Slot]: string[] } = {
+interface ExcelUploaderProps {
+  onDataUpload: (slots: Slot[]) => void;
+}
+
+const headerKeywords: { [key in keyof Pick<Slot, 'label' | 'containerId' | 'shipName'>]: string[] } = {
   label: ['posicao'],
   containerId: ['container'],
-  shipName: ['navio'],
-  // a seguir as propriedades que nao sao lidas da planilha
-  id: [],
-  available: [],
-  block: [],
-  module: [],
-  street: [],
-  height: [],
-  cargoType: [],
-  isMisplaced: [],
-  isBlocked: [],
+  shipName: ['navio', 'ship', 'visita', 'vessel', 'actualvisit', 'obactualvist'],
 };
 
 const findColumnIndex = (headers: string[], keywords: string[]): number | undefined => {
-  const normalizedHeaders = headers.map(h => String(h || '').toLowerCase().trim());
+  const normalizedHeaders = headers.map(h => String(h || '').toLowerCase().replace(/\s+/g, ''));
   
   for (const keyword of keywords) {
     const index = normalizedHeaders.indexOf(keyword);
@@ -80,7 +74,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         }
 
         const slots: Slot[] = dataRows.map((row, index) => {
-            if (row.length === 0) return null; // Skip completely empty rows
+            if (row.length === 0 || row.every(cell => cell === null || cell === '')) return null;
             
             const containerId = String(row[colMapping.containerId!] ?? '').trim();
             if (!containerId) return null;
@@ -180,7 +174,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 </p>
             )}
             <p className="text-xs text-muted-foreground mt-2 text-center">
-                A planilha deve conter 'posicao', 'container' e 'navio' como cabeçalho das colunas.
+                A planilha deve conter colunas para 'posicao', 'container' e 'navio'.
             </p>
         </CardContent>
     </Card>
