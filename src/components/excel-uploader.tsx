@@ -19,7 +19,7 @@ const headerKeywords: { [key in keyof Pick<Slot, 'label' | 'containerId' | 'ship
 };
 
 const findColumnIndex = (headers: string[], keywords: string[]): number | undefined => {
-  const normalizedHeaders = headers.map(h => String(h || '').toLowerCase().trim());
+  const normalizedHeaders = headers.map(h => String(h || '').toLowerCase().replace(/\s+/g, ''));
   
   for (const keyword of keywords) {
     const index = normalizedHeaders.findIndex(header => header.includes(keyword));
@@ -74,7 +74,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         }
 
         const slots: Slot[] = dataRows.map((row, index) => {
-            if (row.length === 0 || row.every(cell => cell === null || cell === '')) return null;
+            if (!row || row.length === 0 || row.every(cell => cell === null || cell === '')) return null;
             
             const containerId = String(row[colMapping.containerId!] ?? '').trim();
             if (!containerId) return null;
