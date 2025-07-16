@@ -22,33 +22,36 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   const [shipFilter, setShipFilter] = useState('');
 
   const filteredSlots = slots.filter(slot => {
-    let baseFilterPassed = false;
+    // If a ship is selected, the primary filter is the ship itself.
+    if (shipFilter) {
+      return !slot.available && slot.shipName === shipFilter;
+    }
+
+    // Otherwise, apply the status filter.
     switch (filter) {
         case 'reefer':
-            baseFilterPassed = !slot.available && slot.cargoType === 'reefer';
-            break;
+            return !slot.available && slot.cargoType === 'reefer';
         case 'dry':
-            baseFilterPassed = !slot.available && slot.cargoType === 'dry';
-            break;
+            return !slot.available && slot.cargoType === 'dry';
         case 'available':
-            baseFilterPassed = slot.available;
-            break;
+            return slot.available;
         case 'blocked':
-            baseFilterPassed = !!slot.isBlocked;
-            break;
+            return !!slot.isBlocked;
         case 'all':
         default:
-            baseFilterPassed = true;
-            break;
+            return true;
     }
-
-    if (shipFilter) {
-      const shipMatch = !slot.available && slot.shipName === shipFilter;
-      return baseFilterPassed && shipMatch;
-    }
-
-    return baseFilterPassed;
   });
+  
+  const handleShipFilterChange = (value: string) => {
+    const newShipFilter = value === 'all' ? '' : value;
+    setShipFilter(newShipFilter);
+    // When filtering by ship, reset the status filter to 'all' to avoid confusion
+    if (newShipFilter) {
+      setFilter('all');
+    }
+  };
+
 
   const getGridData = () => {
     if (slots.length === 0) return null;
@@ -82,7 +85,11 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
         <div className="pt-4 border-t mt-4 space-y-4">
             <RadioGroup 
                 value={filter}
-                onValueChange={(value) => setFilter(value as 'all' | 'reefer' | 'dry' | 'available' | 'blocked')} 
+                onValueChange={(value) => {
+                    setFilter(value as 'all' | 'reefer' | 'dry' | 'available' | 'blocked');
+                    // Clear ship filter when a status filter is selected
+                    if (shipFilter) setShipFilter('');
+                }}
                 className="flex items-center gap-2 sm:gap-4 flex-wrap"
             >
                 <Label className="flex items-center gap-2 font-semibold text-sm mr-2 shrink-0">
@@ -117,7 +124,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               </Label>
               <Select
                 value={shipFilter}
-                onValueChange={(value) => setShipFilter(value === 'all' ? '' : value)}
+                onValueChange={handleShipFilterChange}
                 disabled={uniqueShips.length === 0}
               >
                 <SelectTrigger className="w-full sm:w-[280px]">
@@ -195,8 +202,9 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                           if (!slot) {
                             return <div key={`${street}-${h}`} className="bg-muted/20 h-2.5 w-2.5 border-r border-b border-border" />;
                           }
-
-                          const isHidden = !filteredSlots.some(fs => fs.id === slot.id);
+                          
+                          // When a filter is active (ship or status), hide slots that don't match.
+                          const isHidden = (filter !== 'all' || shipFilter) && !filteredSlots.some(fs => fs.id === slot.id);
 
                           return (
                             <div key={slot.id} className="border-r border-b border-border">
