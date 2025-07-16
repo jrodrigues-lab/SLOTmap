@@ -18,11 +18,13 @@ const headerKeywords: { [key in keyof Pick<Slot, 'label' | 'containerId' | 'ship
   shipName: ['navio', 'ship', 'visita', 'vessel', 'actualvisit', 'obactualvist'],
 };
 
+// This function now finds the column index by checking if the header *includes* a keyword.
+// This is more flexible than exact matching after normalization.
 const findColumnIndex = (headers: string[], keywords: string[]): number | undefined => {
-  const normalizedHeaders = headers.map(h => String(h || '').toLowerCase().replace(/\s+/g, ''));
+  const normalizedHeaders = headers.map(h => String(h || '').toLowerCase());
   
   for (const keyword of keywords) {
-    const index = normalizedHeaders.indexOf(keyword);
+    const index = normalizedHeaders.findIndex(header => header.includes(keyword));
     if (index !== -1) {
       return index;
     }
@@ -174,7 +176,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 </p>
             )}
             <p className="text-xs text-muted-foreground mt-2 text-center">
-                A planilha deve conter colunas para 'posicao', 'container' e 'navio'.
+                A planilha deve conter colunas para 'posicao', 'container' e 'navio' (ou variações).
             </p>
         </CardContent>
     </Card>
