@@ -4,9 +4,10 @@ import React, { useState } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import SlotComponent from "@/components/slot";
 import type { Slot } from "@/types";
-import { HardDriveUpload, Filter, X } from "lucide-react";
+import { HardDriveUpload, Filter, X, Search, Ship } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
+import { Input } from "./ui/input";
 
 interface SlotGridProps {
   slots: Slot[];
@@ -16,21 +17,35 @@ interface SlotGridProps {
 
 export default function SlotGrid({ slots, onToggleSlot, onBlockStreet }: SlotGridProps) {
   const [filter, setFilter] = useState<'all' | 'reefer' | 'dry' | 'available' | 'blocked'>('all');
+  const [shipFilter, setShipFilter] = useState('');
 
   const filteredSlots = slots.filter(slot => {
+    let baseFilterPassed = false;
     switch (filter) {
         case 'reefer':
-            return !slot.available && slot.cargoType === 'reefer';
+            baseFilterPassed = !slot.available && slot.cargoType === 'reefer';
+            break;
         case 'dry':
-            return !slot.available && slot.cargoType === 'dry';
+            baseFilterPassed = !slot.available && slot.cargoType === 'dry';
+            break;
         case 'available':
-            return slot.available;
+            baseFilterPassed = slot.available;
+            break;
         case 'blocked':
-            return !!slot.isBlocked;
+            baseFilterPassed = !!slot.isBlocked;
+            break;
         case 'all':
         default:
-            return true;
+            baseFilterPassed = true;
+            break;
     }
+
+    if (shipFilter) {
+      const shipMatch = !slot.available && slot.shipName?.toLowerCase().includes(shipFilter.toLowerCase());
+      return baseFilterPassed && shipMatch;
+    }
+
+    return baseFilterPassed;
   });
 
   const getGridData = () => {
@@ -62,7 +77,7 @@ export default function SlotGrid({ slots, onToggleSlot, onBlockStreet }: SlotGri
         <CardDescription>
           Clique duas vezes para ocupar/liberar. Shift + Duplo Clique para bloquear/desbloquear. Use 'X' para bloquear uma rua inteira.
         </CardDescription>
-        <div className="pt-4 border-t mt-4">
+        <div className="pt-4 border-t mt-4 space-y-4">
             <RadioGroup 
                 value={filter}
                 onValueChange={(value) => setFilter(value as 'all' | 'reefer' | 'dry' | 'available' | 'blocked')} 
@@ -93,6 +108,15 @@ export default function SlotGrid({ slots, onToggleSlot, onBlockStreet }: SlotGri
                     <Label htmlFor="filter-blocked" className="font-normal cursor-pointer">Bloqueadas</Label>
                 </div>
             </RadioGroup>
+            <div className="relative">
+              <Ship className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Filtrar por navio..."
+                value={shipFilter}
+                onChange={(e) => setShipFilter(e.target.value)}
+                className="pl-9"
+              />
+            </div>
         </div>
       </CardHeader>
       <CardContent className="overflow-x-auto">
@@ -173,7 +197,7 @@ export default function SlotGrid({ slots, onToggleSlot, onBlockStreet }: SlotGri
                       </React.Fragment>
                     ))}
                   </div>
-                  <div className="text-center bg-foreground text-background p-1 rounded-b-md font-mono text-xs">{groupKey}</div>
+                  <div className="text-center bg-foreground text-background p-1 rounded-b-md font-mono text-[9px]">{groupKey}</div>
                 </div>
               );
             })}

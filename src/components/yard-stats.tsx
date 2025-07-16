@@ -1,108 +1,139 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo } from "react";
 import type { Slot } from "@/types";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "./ui/card";
-import { Warehouse, Boxes, Plug, Ban, CheckCircle, Search } from "lucide-react";
-import { Input } from "./ui/input";
+import { Warehouse, Boxes, Plug, Ban, CheckCircle } from "lucide-react";
 
 interface YardStatsProps {
   slots: Slot[];
 }
 
 export default function YardStats({ slots }: YardStatsProps) {
-  const [moduleFilter, setModuleFilter] = useState('');
+
+  const stats = useMemo(() => {
+    if (!slots || slots.length === 0) {
+      return {
+        occupiedSlots: 0,
+        blockedSlots: 0,
+        availableCount: 0,
+        availableForReefer: 0,
+        availableByBlock: {},
+        totalSlots: 0,
+      };
+    }
+    
+    const occupiedSlots = slots.filter(s => !s.available).length;
+    const blockedSlots = slots.filter(s => s.isBlocked).length;
+    
+    const trulyAvailableSlots = slots.filter(s => s.available && !s.isBlocked);
+    const availableCount = trulyAvailableSlots.length;
+  
+    const availableForReefer = trulyAvailableSlots.filter(
+      s => !(s.block.startsWith("A05") && s.height === "E")
+    ).length;
+
+    const availableByBlock = trulyAvailableSlots.reduce((acc, slot) => {
+      const blockKey = slot.block.substring(0, 3); // Group by A02, A03, etc.
+      if (!acc[blockKey]) {
+        acc[blockKey] = 0;
+      }
+      acc[blockKey]++;
+      return acc;
+    }, {} as {[key: string]: number});
+  
+    return {
+      occupiedSlots,
+      blockedSlots,
+      availableCount,
+      availableForReefer,
+      availableByBlock,
+      totalSlots: slots.length,
+    }
+  }, [slots]);
+
+  const sortedBlocks = Object.keys(stats.availableByBlock).sort();
+
 
   if (!slots || slots.length === 0) {
-    return null;
+    return (
+      <Card className="shadow-lg">
+        <CardHeader>
+          <CardTitle className="font-headline flex items-center gap-2">
+            <Warehouse className="text-primary" />
+            Resumo do Pátio
+          </CardTitle>
+          <CardDescription>
+            Visão geral das estatísticas do pátio.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="text-center text-sm text-muted-foreground p-4 border-2 border-dashed rounded-lg">
+            Carregue uma planilha para ver os dados.
+          </div>
+        </CardContent>
+      </Card>
+    )
   }
-
-  const effectiveSlots = moduleFilter
-    ? slots.filter(s => s.block.toUpperCase().startsWith(moduleFilter.toUpperCase()))
-    : slots;
-
-  const totalInScope = effectiveSlots.length;
-  const occupiedSlots = effectiveSlots.filter(s => !s.available).length;
-  const blockedSlots = effectiveSlots.filter(s => s.isBlocked).length;
-  
-  const trulyAvailableSlots = effectiveSlots.filter(s => s.available && !s.isBlocked);
-  const availableCount = trulyAvailableSlots.length;
-
-  const availableForReefer = trulyAvailableSlots.filter(
-    s => !(s.block.startsWith("A05") && s.height === "E")
-  ).length;
-
-  const titleText = moduleFilter && totalInScope > 0 ? `Resumo do Módulo ${moduleFilter.toUpperCase()}` : "Resumo do Pátio";
 
   return (
     <Card className="shadow-lg">
       <CardHeader>
         <CardTitle className="font-headline flex items-center gap-2">
           <Warehouse className="text-primary" />
-          {titleText}
+          Resumo do Pátio
         </CardTitle>
         <CardDescription>
-          {moduleFilter && totalInScope > 0
-            ? `Estatísticas do módulo selecionado.` 
-            : `Filtre por módulo ou veja as estatísticas gerais.`
-          }
+          Visão geral das estatísticas do pátio.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="space-y-2 mb-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                  id="module-filter"
-                  placeholder="Filtrar por módulo (ex: A0514)"
-                  value={moduleFilter}
-                  onChange={(e) => setModuleFilter(e.target.value)}
-                  className="pl-9"
-              />
+        <div className="grid grid-cols-2 gap-4 text-sm mb-6">
+          <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg">
+            <CheckCircle className="h-5 w-5 text-green-600 shrink-0" />
+            <div>
+              <p className="font-bold text-lg">{stats.availableCount}</p>
+              <p className="text-muted-foreground text-xs sm:text-sm">Posições Livres</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg">
+            <Boxes className="h-5 w-5 text-blue-600 shrink-0" />
+            <div>
+              <p className="font-bold text-lg">{stats.occupiedSlots}</p>
+              <p className="text-muted-foreground text-xs sm:text-sm">Ocupadas</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg">
+            <Plug className="h-5 w-5 text-cyan-500 shrink-0" />
+            <div>
+              <p className="font-bold text-lg">{stats.availableForReefer}</p>
+              <p className="text-muted-foreground text-xs sm:text-sm">Vagas para Reefer</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg">
+            <Ban className="h-5 w-5 text-yellow-600 shrink-0" />
+            <div>
+              <p className="font-bold text-lg">{stats.blockedSlots}</p>
+              <p className="text-muted-foreground text-xs sm:text-sm">Bloqueadas</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+            <h4 className="font-semibold text-foreground mb-2">Vagas Livres por Bloco</h4>
+            <div className="space-y-2 text-sm">
+                {sortedBlocks.map(block => (
+                    <div key={block} className="flex justify-between items-center bg-muted/30 p-2 rounded-md">
+                        <span className="font-mono text-muted-foreground">{block}</span>
+                        <span className="font-semibold text-foreground">{stats.availableByBlock[block]} vagas</span>
+                    </div>
+                ))}
             </div>
         </div>
 
-        {totalInScope > 0 ? (
-          <>
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg">
-                <CheckCircle className="h-5 w-5 text-green-600 shrink-0" />
-                <div>
-                  <p className="font-bold text-lg">{availableCount}</p>
-                  <p className="text-muted-foreground text-xs sm:text-sm">Posições Livres</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg">
-                <Boxes className="h-5 w-5 text-blue-600 shrink-0" />
-                <div>
-                  <p className="font-bold text-lg">{occupiedSlots}</p>
-                  <p className="text-muted-foreground text-xs sm:text-sm">Ocupadas</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg">
-                <Plug className="h-5 w-5 text-cyan-500 shrink-0" />
-                <div>
-                  <p className="font-bold text-lg">{availableForReefer}</p>
-                  <p className="text-muted-foreground text-xs sm:text-sm">Vagas para Reefer</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg">
-                <Ban className="h-5 w-5 text-yellow-600 shrink-0" />
-                <div>
-                  <p className="font-bold text-lg">{blockedSlots}</p>
-                  <p className="text-muted-foreground text-xs sm:text-sm">Bloqueadas</p>
-                </div>
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground mt-4 text-center">
-                Total de posições na seleção: {totalInScope}
-            </p>
-          </>
-        ) : (
-          <div className="text-center text-sm text-muted-foreground p-4 border-2 border-dashed rounded-lg">
-            {moduleFilter ? `Nenhum módulo encontrado para "${moduleFilter}".` : 'Carregue uma planilha para ver os dados.'}
-          </div>
-        )}
+        <p className="text-xs text-muted-foreground mt-4 text-center">
+            Total de posições no pátio: {stats.totalSlots}
+        </p>
         
       </CardContent>
     </Card>
