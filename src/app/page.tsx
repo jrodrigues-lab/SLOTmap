@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import type { Slot } from '@/types';
 import SlotGrid from '@/components/slot-grid';
 import SuggestionTool from '@/components/suggestion-tool';
@@ -18,11 +18,16 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Button } from '@/components/ui/button';
 
 export default function Home() {
   const [slots, setSlots] = useState<Slot[]>(generateInitialGrid());
   const { toast } = useToast();
   const [pendingUpload, setPendingUpload] = useState<{ uploadedSlots: Slot[]; currentlyBlockedSlots: Slot[] } | null>(null);
+  const [keepBlockedSelection, setKeepBlockedSelection] = useState<Set<string>>(new Set());
 
   const handleToggleSlot = (slotId: string, event: React.MouseEvent) => {
     setSlots(prevSlots =>
@@ -153,6 +158,7 @@ export default function Home() {
 
     setSlots(finalSlots);
     setPendingUpload(null);
+    setKeepBlockedSelection(new Set());
 
     if (uploadedSlots.length > 0 && updatedCount === 0) {
        toast({
@@ -172,16 +178,35 @@ export default function Home() {
     const currentlyBlockedSlots = slots.filter(s => s.isBlocked);
     if (currentlyBlockedSlots.length > 0) {
       setPendingUpload({ uploadedSlots, currentlyBlockedSlots });
+      // Pre-select all currently blocked slots
+      setKeepBlockedSelection(new Set(currentlyBlockedSlots.map(s => s.id)));
     } else {
       applyUpload(uploadedSlots, []);
     }
   };
   
-  const handleConfirmUpload = (keepBlocks: boolean) => {
+  const handleConfirmUpload = () => {
     if (!pendingUpload) return;
     const { uploadedSlots, currentlyBlockedSlots } = pendingUpload;
-    applyUpload(uploadedSlots, keepBlocks ? currentlyBlockedSlots : []);
+    const slotsToKeep = currentlyBlockedSlots.filter(s => keepBlockedSelection.has(s.id));
+    applyUpload(uploadedSlots, slotsToKeep);
   };
+
+  const handleBlockedSelectionChange = (slotId: string, checked: boolean) => {
+    setKeepBlockedSelection(prev => {
+      const newSelection = new Set(prev);
+      if (checked) {
+        newSelection.add(slotId);
+      } else {
+        newSelection.delete(slotId);
+      }
+      return newSelection;
+    });
+  };
+
+  const sortedBlockedSlots = useMemo(() => {
+    return pendingUpload?.currentlyBlockedSlots.sort((a,b) => a.label.localeCompare(b.label)) || [];
+  }, [pendingUpload]);
 
 
   return (
@@ -217,19 +242,52 @@ export default function Home() {
       </div>
 
       <AlertDialog open={pendingUpload !== null} onOpenChange={() => setPendingUpload(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle>Manter Posições Bloqueadas?</AlertDialogTitle>
             <AlertDialogDescription>
-              Você carregou uma nova planilha de ocupação, mas existem posições bloqueadas no mapa atual. Deseja manter essas posições bloqueadas?
+              Selecione as posições que você deseja MANTER bloqueadas após o carregamento da planilha.
             </AlertDialogDescription>
           </AlertDialogHeader>
+          
+          <ScrollArea className="border rounded-md p-4 max-h-[300px]">
+            <div className="space-y-2">
+              {sortedBlockedSlots.map(slot => (
+                <div key={slot.id} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`keep-block-${slot.id}`}
+                    checked={keepBlockedSelection.has(slot.id)}
+                    onCheckedChange={(checked) => handleBlockedSelectionChange(slot.id, !!checked)}
+                  />
+                  <Label htmlFor={`keep-block-${slot.id}`} className="font-mono text-sm">
+                    {slot.label}
+                  </Label>
+                </div>
+              ))}
+            </div>
+          </ScrollArea>
+
+          <div className="flex justify-between mt-2">
+             <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => setKeepBlockedSelection(new Set(sortedBlockedSlots.map(s => s.id)))}
+              >
+                Manter Todos
+              </Button>
+               <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setKeepBlockedSelection(new Set())}
+              >
+                Limpar Todos
+              </Button>
+          </div>
+
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => handleConfirmUpload(false)}>
-              Não, limpar tudo
-            </AlertDialogCancel>
-            <AlertDialogAction onClick={() => handleConfirmUpload(true)}>
-              Sim, manter bloqueios
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmUpload}>
+              Confirmar e Carregar
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
