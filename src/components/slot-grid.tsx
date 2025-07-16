@@ -18,7 +18,7 @@ interface SlotGridProps {
 }
 
 export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStreet }: SlotGridProps) {
-  const [filter, setFilter] = useState<'all' | 'reefer' | 'dry' | 'available' | 'blocked'>('all');
+  const [filter, setFilter] = useState<'all' | 'blocked'>('all');
   const [shipFilter, setShipFilter] = useState('');
 
   const filteredSlots = slots.filter(slot => {
@@ -29,12 +29,6 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
 
     // Otherwise, apply the status filter.
     switch (filter) {
-        case 'reefer':
-            return !slot.available && slot.cargoType === 'reefer';
-        case 'dry':
-            return !slot.available && slot.cargoType === 'dry';
-        case 'available':
-            return slot.available;
         case 'blocked':
             return !!slot.isBlocked;
         case 'all':
@@ -86,7 +80,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
             <RadioGroup 
                 value={filter}
                 onValueChange={(value) => {
-                    setFilter(value as 'all' | 'reefer' | 'dry' | 'available' | 'blocked');
+                    setFilter(value as 'all' | 'blocked');
                     // Clear ship filter when a status filter is selected
                     if (shipFilter) setShipFilter('');
                 }}
@@ -99,18 +93,6 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                 <div className="flex items-center space-x-2">
                     <RadioGroupItem value="all" id="filter-all" />
                     <Label htmlFor="filter-all" className="font-normal cursor-pointer">Todos</Label>
-                </div>
-                 <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="available" id="filter-available" />
-                    <Label htmlFor="filter-available" className="font-normal cursor-pointer">Vazias</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="reefer" id="filter-reefer" />
-                    <Label htmlFor="filter-reefer" className="font-normal cursor-pointer">Apenas Reefer</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="dry" id="filter-dry" />
-                    <Label htmlFor="filter-dry" className="font-normal cursor-pointer">Apenas Carga Seca</Label>
                 </div>
                  <div className="flex items-center space-x-2">
                     <RadioGroupItem value="blocked" id="filter-blocked" />
