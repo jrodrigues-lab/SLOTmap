@@ -13,35 +13,50 @@ interface ExcelUploaderProps {
 }
 
 const headerKeywords: { [key in keyof Slot | 'cargoTypeMapped']: string[] } = {
-  label: ['posic', 'position', 'local'], // posic catches posição, posicao etc.
+  label: ['posic', 'position', 'local'], 
   containerId: ['unit', 'container', 'contêiner', 'conteiner'],
   shipName: ['navio', 'ship', 'visita', 'vessel', 'actualvisit', 'obactualvist'],
   cargoTypeMapped: ['reefer', 'power', 'reqspow'],
 };
 
-// Function to find the best column index for a given field
+// Function to find the best column index for a given field based on exact keyword matching
 const findColumnIndex = (headers: string[], keywords: string[]): number | undefined => {
-  let bestMatch: { index: number; priority: number } | undefined;
+  let bestMatch: { index: number } | undefined;
 
   headers.forEach((header, index) => {
-    const normalizedHeader = header.toLowerCase().replace(/[^a-z0-9]/gi, '');
-    
+    // Normalize header by converting to lowercase and removing non-alphanumeric characters
+    const normalizedHeader = String(header || '').toLowerCase().replace(/[^a-z0-9]/gi, '');
+    if (!normalizedHeader) return;
+
     for (const keyword of keywords) {
+      // Prioritize exact matches to avoid ambiguity
       if (normalizedHeader === keyword) {
-        // Exact match has highest priority
-        if (!bestMatch || bestMatch.priority < 2) {
-          bestMatch = { index, priority: 2 };
-        }
+        bestMatch = { index };
+        return; // Exit loop once an exact match is found
       }
-      if (normalizedHeader.includes(keyword) && (!bestMatch || bestMatch.priority < 1)) {
-        // Partial match has lower priority
-        bestMatch = { index, priority: 1 };
+    }
+  });
+
+  if (bestMatch) {
+    return bestMatch.index;
+  }
+  
+  // Fallback to partial match if no exact match is found
+  headers.forEach((header, index) => {
+    const normalizedHeader = String(header || '').toLowerCase().replace(/[^a-z0-9]/gi, '');
+     if (!normalizedHeader) return;
+
+    for (const keyword of keywords) {
+      if (normalizedHeader.includes(keyword)) {
+        if (!bestMatch) {
+          bestMatch = { index };
+        }
       }
     }
   });
 
   return bestMatch?.index;
-}
+};
 
 
 export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
