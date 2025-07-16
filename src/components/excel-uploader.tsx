@@ -14,12 +14,12 @@ interface ExcelUploaderProps {
 
 const headerKeywords: { [key in keyof Pick<Slot, 'label' | 'containerId' | 'shipName'>]: string[] } = {
   label: ['posicao', 'position'],
-  containerId: ['container'],
+  containerId: ['container', 'conteiner', 'unidade'],
   shipName: ['navio', 'ship', 'visita', 'vessel', 'actualvisit', 'obactualvist'],
 };
 
 const findColumnIndex = (headers: string[], keywords: string[]): number | undefined => {
-  const normalizedHeaders = headers.map(h => String(h || '').toLowerCase().replace(/\s+/g, ''));
+  const normalizedHeaders = headers.map(h => String(h || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
   
   for (const keyword of keywords) {
     const index = normalizedHeaders.findIndex(header => header.includes(keyword));
@@ -70,7 +70,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
              throw new Error("Não foi possível encontrar uma coluna de posição ('posicao' ou 'position') na planilha.");
         }
         if (colMapping.containerId === undefined) {
-             throw new Error("Não foi possível encontrar uma coluna de contêiner ('container') na planilha.");
+             throw new Error("Não foi possível encontrar uma coluna de contêiner ('container', 'conteiner', ou 'unidade') na planilha.");
         }
 
         const slots: Slot[] = dataRows.map((row, index) => {
