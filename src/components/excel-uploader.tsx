@@ -18,8 +18,6 @@ const headerKeywords: { [key in keyof Pick<Slot, 'label' | 'containerId' | 'ship
   shipName: ['navio', 'ship', 'visita', 'vessel', 'actualvisit', 'obactualvist'],
 };
 
-// This function now finds the column index by checking if the header *includes* a keyword.
-// This is more flexible than exact matching after normalization.
 const findColumnIndex = (headers: string[], keywords: string[]): number | undefined => {
   const normalizedHeaders = headers.map(h => String(h || '').toLowerCase());
   
@@ -69,7 +67,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         };
         
         if (colMapping.label === undefined) {
-             throw new Error("Não foi possível encontrar uma coluna de posição ('posicao') na planilha.");
+             throw new Error("Não foi possível encontrar uma coluna de posição ('posicao' ou 'position') na planilha.");
         }
         if (colMapping.containerId === undefined) {
              throw new Error("Não foi possível encontrar uma coluna de contêiner ('container') na planilha.");
