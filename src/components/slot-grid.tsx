@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import SlotComponent from "@/components/slot";
 import type { Slot } from "@/types";
-import { HardDriveUpload, Filter, X, Search, Ship } from "lucide-react";
+import { HardDriveUpload, Filter, X, Ship } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { Input } from "./ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
 
 interface SlotGridProps {
   slots: Slot[];
@@ -18,6 +19,16 @@ interface SlotGridProps {
 export default function SlotGrid({ slots, onToggleSlot, onBlockStreet }: SlotGridProps) {
   const [filter, setFilter] = useState<'all' | 'reefer' | 'dry' | 'available' | 'blocked'>('all');
   const [shipFilter, setShipFilter] = useState('');
+
+  const uniqueShips = useMemo(() => {
+    const ships = new Set<string>();
+    slots.forEach(slot => {
+      if (slot.shipName) {
+        ships.add(slot.shipName);
+      }
+    });
+    return Array.from(ships).sort();
+  }, [slots]);
 
   const filteredSlots = slots.filter(slot => {
     let baseFilterPassed = false;
@@ -41,7 +52,7 @@ export default function SlotGrid({ slots, onToggleSlot, onBlockStreet }: SlotGri
     }
 
     if (shipFilter) {
-      const shipMatch = !slot.available && slot.shipName?.toLowerCase().includes(shipFilter.toLowerCase());
+      const shipMatch = !slot.available && slot.shipName === shipFilter;
       return baseFilterPassed && shipMatch;
     }
 
@@ -85,7 +96,7 @@ export default function SlotGrid({ slots, onToggleSlot, onBlockStreet }: SlotGri
             >
                 <Label className="flex items-center gap-2 font-semibold text-sm mr-2 shrink-0">
                     <Filter className="h-4 w-4" />
-                    Filtrar:
+                    Filtrar por Status:
                 </Label>
                 <div className="flex items-center space-x-2">
                     <RadioGroupItem value="all" id="filter-all" />
@@ -108,14 +119,26 @@ export default function SlotGrid({ slots, onToggleSlot, onBlockStreet }: SlotGri
                     <Label htmlFor="filter-blocked" className="font-normal cursor-pointer">Bloqueadas</Label>
                 </div>
             </RadioGroup>
-            <div className="relative">
-              <Ship className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Filtrar por navio..."
+            <div className="flex items-center gap-2 sm:gap-4 flex-wrap">
+              <Label className="flex items-center gap-2 font-semibold text-sm mr-2 shrink-0">
+                  <Ship className="h-4 w-4" />
+                  Filtrar por Navio:
+              </Label>
+              <Select
                 value={shipFilter}
-                onChange={(e) => setShipFilter(e.target.value)}
-                className="pl-9"
-              />
+                onValueChange={(value) => setShipFilter(value === 'all' ? '' : value)}
+                disabled={uniqueShips.length === 0}
+              >
+                <SelectTrigger className="w-full sm:w-[280px]">
+                  <SelectValue placeholder="Selecione um navio..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos os Navios</SelectItem>
+                  {uniqueShips.map(ship => (
+                    <SelectItem key={ship} value={ship}>{ship}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
         </div>
       </CardHeader>
