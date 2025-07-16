@@ -15,7 +15,7 @@ interface ExcelUploaderProps {
 const headerKeywords: { [key in keyof Slot | 'cargoTypeMapped']: string[] } = {
   label: ['posic', 'position', 'local'], // posic catches posição, posicao etc.
   containerId: ['unit', 'container', 'contêiner', 'conteiner'],
-  shipName: ['navio', 'ship', 'visita', 'vessel'],
+  shipName: ['navio', 'ship', 'visita', 'vessel', 'actualvisit'],
   cargoTypeMapped: ['reefer', 'power', 'reqspow'],
 };
 
@@ -29,10 +29,11 @@ const findColumnIndex = (headers: string[], keywords: string[]): number | undefi
     for (const keyword of keywords) {
       if (normalizedHeader === keyword) {
         // Exact match has highest priority
-        bestMatch = { index, priority: 2 };
-        return; // Found exact match, no need to check other keywords for this header
+        if (!bestMatch || bestMatch.priority < 2) {
+          bestMatch = { index, priority: 2 };
+        }
       }
-      if (normalizedHeader.includes(keyword) && (!bestMatch || bestMatch.priority < 2)) {
+      if (normalizedHeader.includes(keyword) && (!bestMatch || bestMatch.priority < 1)) {
         // Partial match has lower priority
         bestMatch = { index, priority: 1 };
       }
