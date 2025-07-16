@@ -22,24 +22,35 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   const [shipFilter, setShipFilter] = useState('');
   
   const activeFilterSet = useMemo(() => {
+    // If a ship is selected, it takes priority.
     if (shipFilter) {
       return new Set(slots.filter(s => s.shipName === shipFilter).map(s => s.id));
     }
+    // If 'blocked' is selected, filter by that.
     if (filter === 'blocked') {
       return new Set(slots.filter(s => s.isBlocked).map(s => s.id));
     }
-    return null; // No active filter, all slots are visible
+    // Otherwise, no filter is active.
+    return null; 
   }, [slots, shipFilter, filter]);
 
   
   const handleShipFilterChange = (value: string) => {
     const newShipFilter = value === 'all' ? '' : value;
     setShipFilter(newShipFilter);
-    // When filtering by ship, reset the status filter to 'all' to avoid confusion
+    // When filtering by ship, reset the radio group filter to avoid confusion
     if (newShipFilter) {
       setFilter('all');
     }
   };
+
+  const handleStatusFilterChange = (value: 'all' | 'blocked') => {
+    setFilter(value);
+     // When using the radio group filter, reset the ship filter
+    if (value !== 'all') {
+      setShipFilter('');
+    }
+  }
 
 
   const getGridData = () => {
@@ -74,14 +85,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
         <div className="pt-4 border-t mt-4 space-y-4">
             <RadioGroup 
                 value={filter}
-                onValueChange={(value) => {
-                    const newFilter = value as 'all' | 'blocked';
-                    setFilter(newFilter);
-                    // Clear ship filter when a status filter is selected
-                    if (newFilter !== 'all' && shipFilter) {
-                        setShipFilter('');
-                    }
-                }}
+                onValueChange={handleStatusFilterChange}
                 className="flex items-center gap-2 sm:gap-4 flex-wrap"
             >
                 <Label className="flex items-center gap-2 font-semibold text-sm mr-2 shrink-0">
