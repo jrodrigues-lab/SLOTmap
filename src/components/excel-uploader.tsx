@@ -15,7 +15,7 @@ interface ExcelUploaderProps {
 const headerKeywords: { [key in keyof Slot | 'cargoTypeMapped']: string[] } = {
   label: ['posic', 'position', 'local'], // posic catches posição, posicao etc.
   containerId: ['unit', 'container', 'contêiner', 'conteiner'],
-  shipName: ['navio', 'ship', 'visita', 'vessel', 'actualvisit'],
+  shipName: ['navio', 'ship', 'visita', 'vessel', 'actualvisit', 'obactualvist'],
   cargoTypeMapped: ['reefer', 'power', 'reqspow'],
 };
 
