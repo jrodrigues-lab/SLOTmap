@@ -13,7 +13,7 @@ interface ExcelUploaderProps {
 }
 
 const headerKeywords: { [key in keyof Pick<Slot, 'label' | 'containerId' | 'shipName'>]: string[] } = {
-  label: ['posicao'],
+  label: ['posicao', 'position'],
   containerId: ['container'],
   shipName: ['navio', 'ship', 'visita', 'vessel', 'actualvisit', 'obactualvist'],
 };
