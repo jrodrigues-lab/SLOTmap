@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import SlotComponent from "@/components/slot";
 import type { Slot } from "@/types";
@@ -20,22 +20,17 @@ interface SlotGridProps {
 export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStreet }: SlotGridProps) {
   const [filter, setFilter] = useState<'all' | 'blocked'>('all');
   const [shipFilter, setShipFilter] = useState('');
-
-  const filteredSlots = slots.filter(slot => {
-    // If a ship is selected, the primary filter is the ship itself.
+  
+  const activeFilterSet = useMemo(() => {
     if (shipFilter) {
-      return !slot.available && slot.shipName === shipFilter;
+      return new Set(slots.filter(s => s.shipName === shipFilter).map(s => s.id));
     }
+    if (filter === 'blocked') {
+      return new Set(slots.filter(s => s.isBlocked).map(s => s.id));
+    }
+    return null; // No active filter, all slots are visible
+  }, [slots, shipFilter, filter]);
 
-    // Otherwise, apply the status filter.
-    switch (filter) {
-        case 'blocked':
-            return !!slot.isBlocked;
-        case 'all':
-        default:
-            return true;
-    }
-  });
   
   const handleShipFilterChange = (value: string) => {
     const newShipFilter = value === 'all' ? '' : value;
@@ -185,8 +180,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                             return <div key={`${street}-${h}`} className="bg-muted/20 h-2.5 w-2.5 border-r border-b border-border" />;
                           }
                           
-                          // When a filter is active (ship or status), hide slots that don't match.
-                          const isHidden = (filter !== 'all' || shipFilter) && !filteredSlots.some(fs => fs.id === slot.id);
+                          const isHidden = activeFilterSet ? !activeFilterSet.has(slot.id) : false;
 
                           return (
                             <div key={slot.id} className="border-r border-b border-border">
