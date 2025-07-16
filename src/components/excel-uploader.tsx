@@ -8,56 +8,34 @@ import type { Slot } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 
-interface ExcelUploaderProps {
-  onDataUpload: (data: Slot[]) => void;
-}
-
-const headerKeywords: { [key in keyof Slot | 'cargoTypeMapped']: string[] } = {
-  label: ['posic', 'position', 'local'], 
-  containerId: ['unit', 'container', 'contêiner', 'conteiner'],
-  shipName: ['navio', 'ship', 'visita', 'vessel', 'actualvisit', 'obactualvist'],
-  cargoTypeMapped: ['reefer', 'power', 'reqspow'],
+const headerKeywords: { [key in keyof Slot]: string[] } = {
+  label: ['posicao'],
+  containerId: ['container'],
+  shipName: ['navio'],
+  // a seguir as propriedades que nao sao lidas da planilha
+  id: [],
+  available: [],
+  block: [],
+  module: [],
+  street: [],
+  height: [],
+  cargoType: [],
+  isMisplaced: [],
+  isBlocked: [],
 };
 
-// Function to find the best column index for a given field based on exact keyword matching
 const findColumnIndex = (headers: string[], keywords: string[]): number | undefined => {
-  let bestMatch: { index: number } | undefined;
-
-  headers.forEach((header, index) => {
-    // Normalize header by converting to lowercase and removing non-alphanumeric characters
-    const normalizedHeader = String(header || '').toLowerCase().replace(/[^a-z0-9]/gi, '');
-    if (!normalizedHeader) return;
-
-    for (const keyword of keywords) {
-      // Prioritize exact matches to avoid ambiguity
-      if (normalizedHeader === keyword) {
-        bestMatch = { index };
-        return; // Exit loop once an exact match is found
-      }
+  const normalizedHeaders = headers.map(h => String(h || '').toLowerCase().trim());
+  
+  for (const keyword of keywords) {
+    const index = normalizedHeaders.indexOf(keyword);
+    if (index !== -1) {
+      return index;
     }
-  });
-
-  if (bestMatch) {
-    return bestMatch.index;
   }
   
-  // Fallback to partial match if no exact match is found
-  headers.forEach((header, index) => {
-    const normalizedHeader = String(header || '').toLowerCase().replace(/[^a-z0-9]/gi, '');
-     if (!normalizedHeader) return;
-
-    for (const keyword of keywords) {
-      if (normalizedHeader.includes(keyword)) {
-        if (!bestMatch) {
-          bestMatch = { index };
-        }
-      }
-    }
-  });
-
-  return bestMatch?.index;
+  return undefined;
 };
-
 
 export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
   const [loading, setLoading] = useState(false);
@@ -88,18 +66,17 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         const headerRow = jsonData[0].map(h => String(h || '').trim());
         const dataRows = jsonData.slice(1);
 
-        const colMapping: { [key in keyof Partial<Slot> | 'cargoTypeMapped']?: number } = {
+        const colMapping: { [key in keyof Partial<Slot>]?: number } = {
             label: findColumnIndex(headerRow, headerKeywords.label),
             containerId: findColumnIndex(headerRow, headerKeywords.containerId),
             shipName: findColumnIndex(headerRow, headerKeywords.shipName),
-            cargoTypeMapped: findColumnIndex(headerRow, headerKeywords.cargoTypeMapped)
         };
         
         if (colMapping.label === undefined) {
-             throw new Error("Não foi possível encontrar uma coluna de posição ('Posicao', 'Posição', etc.) na planilha.");
+             throw new Error("Não foi possível encontrar uma coluna de posição ('posicao') na planilha.");
         }
         if (colMapping.containerId === undefined) {
-             throw new Error("Não foi possível encontrar uma coluna de contêiner ('Unit Nbr', 'Container', etc.) na planilha.");
+             throw new Error("Não foi possível encontrar uma coluna de contêiner ('container') na planilha.");
         }
 
         const slots: Slot[] = dataRows.map((row, index) => {
@@ -121,16 +98,10 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             const module = block.substring(3, 5);
             
             const parsedLabel = `${block}${street}${height}`;
-
+            
             let cargoType: 'reefer' | 'dry' = 'dry';
-            if (colMapping.cargoTypeMapped !== undefined) {
-                const powerValue = String(row[colMapping.cargoTypeMapped] || '').trim().toLowerCase();
-                if (powerValue === '1' || powerValue === 'true' || powerValue === 'yes' || powerValue === 'sim' || powerValue === 's') {
-                    cargoType = 'reefer';
-                }
-            }
-
-            const shipName = colMapping.shipName !== undefined ? String(row[colMapping.shipName] ?? '').trim() : undefined;
+            
+            const shipNameValue = colMapping.shipName !== undefined ? String(row[colMapping.shipName] ?? '').trim() : undefined;
 
             return {
                 id: `slot-upload-${index}`,
@@ -138,7 +109,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 available: false,
                 containerId: containerId,
                 cargoType: cargoType,
-                shipName: shipName && shipName.length > 0 ? shipName : undefined,
+                shipName: shipNameValue && shipNameValue.length > 0 ? shipNameValue : undefined,
                 block: block,
                 street: parseInt(street, 10).toString(),
                 module: module,
@@ -209,7 +180,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 </p>
             )}
             <p className="text-xs text-muted-foreground mt-2 text-center">
-                A planilha deve conter 'Posicao', 'Container' e 'Navio' das posições ocupadas.
+                A planilha deve conter 'posicao', 'container' e 'navio' como cabeçalho das colunas.
             </p>
         </CardContent>
     </Card>
