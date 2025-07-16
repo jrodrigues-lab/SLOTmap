@@ -67,10 +67,10 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         };
         
         if (colMapping.label === undefined) {
-             throw new Error("Não foi possível encontrar uma coluna de posição ('posicao' ou 'position') na planilha.");
+             throw new Error(`Não foi possível encontrar uma coluna de posição ('${headerKeywords.label.join("', '")}') na planilha.`);
         }
         if (colMapping.containerId === undefined) {
-             throw new Error("Não foi possível encontrar uma coluna de contêiner ('container', 'conteiner', ou 'unidade') na planilha.");
+             throw new Error(`Não foi possível encontrar uma coluna de contêiner ('${headerKeywords.containerId.join("', '")}') na planilha.`);
         }
 
         const slots: Slot[] = dataRows.map((row, index) => {
