@@ -19,7 +19,7 @@ const headerKeywords: { [key in keyof Pick<Slot, 'label' | 'containerId' | 'ship
 };
 
 const findColumnIndex = (headers: string[], keywords: string[]): number | undefined => {
-  const normalizedHeaders = headers.map(h => String(h || '').toLowerCase());
+  const normalizedHeaders = headers.map(h => String(h || '').toLowerCase().trim());
   
   for (const keyword of keywords) {
     const index = normalizedHeaders.findIndex(header => header.includes(keyword));
