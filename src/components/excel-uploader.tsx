@@ -84,15 +84,15 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
 
             const cleanedPosition = positionString.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
             
-            // Flexibilização da validação do comprimento da posição
-            if (cleanedPosition.length < 8) return null;
+            // Expected format like: A020201A -> Block(A02) Module(02) Street(01) Height(A) - Total 8 chars
+            if (cleanedPosition.length !== 8) return null;
 
-            const block = cleanedPosition.substring(0, 5);
-            const street = cleanedPosition.substring(5, 7);
-            const height = cleanedPosition.substring(7, 8);
-            const module = block.substring(3, 5);
+            const block = cleanedPosition.substring(0, 3); // e.g., A02
+            const module = cleanedPosition.substring(3, 5); // e.g., 02
+            const street = cleanedPosition.substring(5, 7); // e.g., 01
+            const height = cleanedPosition.substring(7, 8); // e.g., A
             
-            const parsedLabel = `${block}${street}${height}`;
+            const parsedLabel = `${block}${module}${street}${height}`;
             
             let cargoType: 'reefer' | 'dry' = 'dry';
             
@@ -105,7 +105,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 containerId: containerId,
                 cargoType: cargoType,
                 shipName: shipNameValue && shipNameValue.length > 0 ? shipNameValue : undefined,
-                block: block,
+                block: `${block}${module}`, // The full block ID is A0202
                 street: parseInt(street, 10).toString(),
                 module: module,
                 height: height,

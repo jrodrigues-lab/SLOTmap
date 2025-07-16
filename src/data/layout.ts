@@ -14,19 +14,20 @@ export function generateInitialGrid(): Slot[] {
   ) => {
     for (let i = moduleConfig.start; i <= moduleConfig.end; i += moduleConfig.step) {
       const moduleNum = `${i}`.padStart(2, '0');
-      const groupKey = `${prefix}${moduleNum}`;
+      const blockKey = `${prefix}${moduleNum}`; // e.g. A0202
       const streetNumbers = Array.from({ length: streetCount }, (_, j) => `${j + 1}`);
 
       for (const streetNum of streetNumbers) {
         for (const height of heights) {
           const streetPadded = streetNum.padStart(2, '0');
-          const label = `${groupKey}${streetPadded}${height}`;
+          // e.g. A020201A
+          const label = `${blockKey}${streetPadded}${height}`; 
           
           slots.push({
             id: `slot-layout-${idCounter++}`,
             label,
             available: true,
-            block: groupKey,
+            block: blockKey,
             street: streetNum,
             module: moduleNum,
             height: height,
