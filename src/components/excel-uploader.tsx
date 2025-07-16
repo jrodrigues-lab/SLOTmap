@@ -58,7 +58,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         const headerRow = jsonData[0].map(h => String(h || '').trim());
         const dataRows = jsonData.slice(1);
 
-        const colMapping: { [key in keyof Partial<Slot>]?: number } = {
+        const colMapping: { [key in keyof Pick<Slot, 'label' | 'containerId' | 'shipName'>]?: number } = {
             label: findColumnIndex(headerRow, headerKeywords.label),
             containerId: findColumnIndex(headerRow, headerKeywords.containerId),
             shipName: findColumnIndex(headerRow, headerKeywords.shipName),
@@ -89,13 +89,11 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 label: parsedLabel,
                 containerId: containerId,
                 shipName: shipNameValue && shipNameValue.length > 0 ? shipNameValue : undefined,
-                // These values will be populated from the base grid on merge
                 available: false,
                 block: '',
                 street: '',
                 module: '',
                 height: '',
-                cargoType: 'dry',
             };
             
         }).filter((slot): slot is Slot => slot !== null);
