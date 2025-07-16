@@ -12,33 +12,36 @@ interface ExcelUploaderProps {
   onDataUpload: (data: Slot[]) => void;
 }
 
-const headerMapping: { [key: string]: keyof Slot | 'cargoTypeMapped' } = {
-    // position (normalized: lowercase, no spaces/dots/etc)
-    'position': 'label',
-    'posicao': 'label',
-    'posição': 'label',
-    'posicão': 'label',
-
-    // container (normalized)
-    'unitnbr': 'containerId',
-    'container': 'containerId',
-    'contêiner': 'containerId',
-    'conteiner': 'containerId',
-
-    // ship (normalized)
-    'navio': 'shipName',
-    'ship': 'shipName',
-    'obvisita': 'shipName',
-    'obactualvisita': 'shipName',
-    'obatualvisita': 'shipName',
-    
-    // power (normalized)
-    'reqspow': 'cargoTypeMapped',
-    'reqspower': 'cargoTypeMapped',
-    'powerrequired': 'cargoTypeMapped',
-    'power': 'cargoTypeMapped',
-    'reefer': 'cargoTypeMapped',
+const headerKeywords: { [key in keyof Slot | 'cargoTypeMapped']: string[] } = {
+  label: ['posic', 'position', 'local'], // posic catches posição, posicao etc.
+  containerId: ['unit', 'container', 'contêiner', 'conteiner'],
+  shipName: ['navio', 'ship', 'visita', 'vessel'],
+  cargoTypeMapped: ['reefer', 'power', 'reqspow'],
 };
+
+// Function to find the best column index for a given field
+const findColumnIndex = (headers: string[], keywords: string[]): number | undefined => {
+  let bestMatch: { index: number; priority: number } | undefined;
+
+  headers.forEach((header, index) => {
+    const normalizedHeader = header.toLowerCase().replace(/[^a-z0-9]/gi, '');
+    
+    for (const keyword of keywords) {
+      if (normalizedHeader === keyword) {
+        // Exact match has highest priority
+        bestMatch = { index, priority: 2 };
+        return; // Found exact match, no need to check other keywords for this header
+      }
+      if (normalizedHeader.includes(keyword) && (!bestMatch || bestMatch.priority < 2)) {
+        // Partial match has lower priority
+        bestMatch = { index, priority: 1 };
+      }
+    }
+  });
+
+  return bestMatch?.index;
+}
+
 
 export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
   const [loading, setLoading] = useState(false);
@@ -66,17 +69,15 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             throw new Error("A planilha está vazia ou contém apenas o cabeçalho.");
         }
         
-        // Robust normalization: remove all non-alphanumeric characters.
-        const headerRow = jsonData[0].map(h => String(h || '').toLowerCase().trim().replace(/[^a-z0-9]/gi, ''));
+        const headerRow = jsonData[0].map(h => String(h || '').trim());
         const dataRows = jsonData.slice(1);
 
-        const colMapping: { [key in keyof Partial<Slot> | 'cargoTypeMapped']?: number } = {};
-        headerRow.forEach((header, index) => {
-            const slotKey = headerMapping[header];
-            if (slotKey) {
-                (colMapping as any)[slotKey] = index;
-            }
-        });
+        const colMapping: { [key in keyof Partial<Slot> | 'cargoTypeMapped']?: number } = {
+            label: findColumnIndex(headerRow, headerKeywords.label),
+            containerId: findColumnIndex(headerRow, headerKeywords.containerId),
+            shipName: findColumnIndex(headerRow, headerKeywords.shipName),
+            cargoTypeMapped: findColumnIndex(headerRow, headerKeywords.cargoTypeMapped)
+        };
         
         if (colMapping.label === undefined) {
              throw new Error("Não foi possível encontrar uma coluna de posição ('Posicao', 'Posição', etc.) na planilha.");
@@ -86,6 +87,8 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         }
 
         const slots: Slot[] = dataRows.map((row, index) => {
+            if (row.length === 0) return null; // Skip completely empty rows
+            
             const containerId = String(row[colMapping.containerId!] ?? '').trim();
             if (!containerId) return null;
 
