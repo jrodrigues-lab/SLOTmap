@@ -18,7 +18,7 @@ const headerKeywords: { [key in keyof Pick<Slot, 'label' | 'containerId' | 'ship
   shipName: ['navio', 'ship', 'visita', 'vessel', 'actualvisit', 'obactualvist'],
 };
 
-const findColumnIndex = (headers: string[], keywords: string[]): number | undefined => {
+const findColumnIndex = (headers: string[], keywords: string[]): number => {
   const normalizedHeaders = headers.map(h => String(h || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
   for (const keyword of keywords) {
     const index = normalizedHeaders.findIndex(header => header.includes(keyword));
@@ -26,7 +26,7 @@ const findColumnIndex = (headers: string[], keywords: string[]): number | undefi
       return index;
     }
   }
-  return undefined;
+  return -1;
 };
 
 export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
@@ -58,37 +58,39 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         const headerRow = jsonData[0].map(h => String(h || '').trim());
         const dataRows = jsonData.slice(1);
 
-        const colMapping: { [key in keyof Pick<Slot, 'label' | 'containerId' | 'shipName'>]?: number } = {
+        const colMapping = {
             label: findColumnIndex(headerRow, headerKeywords.label),
             containerId: findColumnIndex(headerRow, headerKeywords.containerId),
             shipName: findColumnIndex(headerRow, headerKeywords.shipName),
         };
         
-        if (colMapping.label === undefined) {
+        if (colMapping.label === -1) {
              throw new Error(`Não foi possível encontrar uma coluna de posição ('${headerKeywords.label.join("', '")}') na planilha.`);
         }
-        if (colMapping.containerId === undefined) {
+        if (colMapping.containerId === -1) {
              throw new Error(`Não foi possível encontrar uma coluna de contêiner ('${headerKeywords.containerId.join("', '")}') na planilha.`);
         }
 
         const slots: Slot[] = dataRows.map((row, index) => {
             if (!row || row.length === 0 || row.every(cell => cell === null || cell === '')) return null;
             
-            const containerId = String(row[colMapping.containerId!] ?? '').trim();
-            const positionString = String(row[colMapping.label!] ?? '').trim();
+            const containerId = String(row[colMapping.containerId] ?? '').trim();
+            const positionString = String(row[colMapping.label] ?? '').trim();
 
             if (!containerId || !positionString) return null;
 
+            // Normalize the label by removing non-alphanumeric characters and making it uppercase.
             const parsedLabel = positionString.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
             if (!parsedLabel) return null;
             
-            const shipNameValue = colMapping.shipName !== undefined ? String(row[colMapping.shipName] ?? '').trim() : undefined;
+            const shipNameValue = colMapping.shipName !== -1 ? String(row[colMapping.shipName] ?? '').trim() : undefined;
 
             return {
                 id: `slot-upload-${index}`,
                 label: parsedLabel,
                 containerId: containerId,
                 shipName: shipNameValue && shipNameValue.length > 0 ? shipNameValue : undefined,
+                // These fields are placeholders; the actual data comes from the matched grid slot.
                 available: false,
                 block: '',
                 street: '',
