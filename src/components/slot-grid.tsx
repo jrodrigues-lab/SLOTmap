@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import SlotComponent from "@/components/slot";
 import type { Slot } from "@/types";
@@ -12,23 +12,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 interface SlotGridProps {
   slots: Slot[];
+  uniqueShips: string[];
   onToggleSlot: (slotId: string, event: React.MouseEvent) => void;
   onBlockStreet: (blockId: string, street: string) => void;
 }
 
-export default function SlotGrid({ slots, onToggleSlot, onBlockStreet }: SlotGridProps) {
+export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStreet }: SlotGridProps) {
   const [filter, setFilter] = useState<'all' | 'reefer' | 'dry' | 'available' | 'blocked'>('all');
   const [shipFilter, setShipFilter] = useState('');
-
-  const uniqueShips = useMemo(() => {
-    const ships = new Set<string>();
-    slots.forEach(slot => {
-      if (slot.shipName) {
-        ships.add(slot.shipName);
-      }
-    });
-    return Array.from(ships).sort();
-  }, [slots]);
 
   const filteredSlots = slots.filter(slot => {
     let baseFilterPassed = false;

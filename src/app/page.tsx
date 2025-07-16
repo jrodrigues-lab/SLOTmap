@@ -208,6 +208,16 @@ export default function Home() {
     return pendingUpload?.currentlyBlockedSlots.sort((a,b) => a.label.localeCompare(b.label)) || [];
   }, [pendingUpload]);
 
+  const uniqueShips = useMemo(() => {
+    const ships = new Set<string>();
+    slots.forEach(slot => {
+      if (slot.shipName) {
+        ships.add(slot.shipName);
+      }
+    });
+    return Array.from(ships).sort();
+  }, [slots]);
+
 
   return (
     <>
@@ -225,7 +235,7 @@ export default function Home() {
         <main className="flex-grow container mx-auto p-4 md:p-0">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
             <div className="lg:col-span-2 space-y-8">
-              <SlotGrid slots={slots} onToggleSlot={handleToggleSlot} onBlockStreet={handleBlockStreet} />
+              <SlotGrid slots={slots} uniqueShips={uniqueShips} onToggleSlot={handleToggleSlot} onBlockStreet={handleBlockStreet} />
             </div>
             <div className="lg:col-span-1 space-y-8">
               <YardStats slots={slots} />
