@@ -190,7 +190,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 </p>
             )}
             <p className="text-xs text-muted-foreground mt-2 text-center">
-                A planilha deve conter 'Posicao' e 'Container' das posições ocupadas.
+                A planilha deve conter 'Posicao', 'Container' e 'Navio' das posições ocupadas.
             </p>
         </CardContent>
     </Card>
