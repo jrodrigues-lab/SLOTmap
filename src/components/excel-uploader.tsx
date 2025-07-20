@@ -36,8 +36,12 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         const sheetName = workbook.SheetNames[0];
         const worksheet = workbook.Sheets[sheetName];
         
-        // Read data assuming no headers for simplicity and robustness
-        const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: null }) as any[][];
+        // Use a more robust way to read the data, letting the library infer headers.
+        const jsonData = XLSX.utils.sheet_to_json(worksheet, {
+          defval: null,
+          // Treat the first row as headers. This is the standard.
+          header: 0
+        }) as any[];
 
         if (jsonData.length === 0) {
             throw new Error("A planilha está vazia.");
@@ -46,28 +50,39 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         const slotDataMap = new Map<string, UploadedSlotData>();
         let processedRows = 0;
 
-        // Process all rows, validating each one. This handles sheets with or without headers.
+        // Keywords to find the correct columns, resilient to case variations.
+        const positionKeywords = ['posição', 'posicao', 'position', 'pos'];
+        const containerKeywords = ['contêiner', 'conteiner', 'container', 'unidade'];
+        const shipKeywords = ['navio', 'ship'];
+
+        const findHeader = (headers: string[], keywords: string[]) => {
+          for (const keyword of keywords) {
+            const header = headers.find(h => h.toLowerCase().trim().includes(keyword));
+            if (header) return header;
+          }
+          return null;
+        }
+
+        const headers = Object.keys(jsonData[0] || {});
+        const positionHeader = findHeader(headers, positionKeywords);
+        const containerHeader = findHeader(headers, containerKeywords);
+        const shipHeader = findHeader(headers, shipKeywords);
+
+        if (!positionHeader) throw new Error("Não foi possível encontrar uma coluna de 'Posição' na planilha.");
+        if (!containerHeader) throw new Error("Não foi possível encontrar uma coluna de 'Contêiner' na planilha.");
+
         jsonData.forEach((row) => {
-            // A valid row must have at least two non-empty cells for position and container
-            if (!row || row.length < 2 || !row[0] || !row[1]) {
-                return;
+            const positionString = row[positionHeader] ? String(row[positionHeader]).trim() : null;
+            const containerId = row[containerHeader] ? String(row[containerHeader]).trim() : null;
+
+            if (!positionString || !containerId) {
+                return; // Skip invalid rows
             }
             
-            const positionString = String(row[0]).trim();
-            const containerId = String(row[1]).trim();
-
-            // Skip if either position or container ID is empty after trimming. Also filters out header rows.
-            if (!containerId || !positionString) return;
-
-            // Further check to avoid processing header rows like ['Posição', 'Contêiner']
-            if (positionString.toLowerCase() === 'posição' || containerId.toLowerCase() === 'contêiner') {
-              return;
-            }
-
             const parsedLabel = positionString.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-            if (!parsedLabel) return;
+            if (!parsedLabel) return; // Skip if label becomes empty
             
-            const shipNameValue = row[2] ? String(row[2]).trim() : undefined;
+            const shipNameValue = shipHeader && row[shipHeader] ? String(row[shipHeader]).trim() : undefined;
             
             slotDataMap.set(parsedLabel, {
                 containerId: containerId,
@@ -77,7 +92,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         });
 
         if (processedRows === 0) {
-          throw new Error("Nenhuma linha válida com posição e contêiner foi encontrada na planilha.");
+          throw new Error("Nenhuma linha válida com posição e contêiner foi encontrada na planilha. Verifique o conteúdo do arquivo.");
         }
         
         onDataUpload(slotDataMap);
@@ -89,7 +104,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         toast({
           variant: "destructive",
           title: "Erro ao Carregar Planilha",
-          description: `Não foi possível processar o arquivo. ${errorMessage}`,
+          description: `${errorMessage}`,
         });
       } finally {
         setLoading(false);
@@ -142,7 +157,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 </p>
             )}
             <p className="text-xs text-muted-foreground mt-2 text-center">
-                A planilha deve ter as colunas na ordem: Posição (A), Contêiner (B), Navio (C, opcional).
+                A planilha deve ter colunas nomeadas como 'Posição' e 'Contêiner'. A ordem não importa.
             </p>
         </CardContent>
     </Card>
