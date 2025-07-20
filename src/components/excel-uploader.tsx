@@ -42,18 +42,12 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         if (jsonData.length === 0) {
             throw new Error("A planilha está vazia.");
         }
-        
-        // Skip header row if it exists by checking if the first cell of the first row looks like a header
-        const dataRows = (jsonData[0] && typeof jsonData[0][0] === 'string' && isNaN(parseInt(jsonData[0][0]))) ? jsonData.slice(1) : jsonData;
-
-        if (dataRows.length === 0) {
-          throw new Error("A planilha não contém dados, apenas um cabeçalho.");
-        }
 
         const slotDataMap = new Map<string, UploadedSlotData>();
         let processedRows = 0;
 
-        dataRows.forEach((row, index) => {
+        // Process all rows, validating each one. This handles sheets with or without headers.
+        jsonData.forEach((row) => {
             // A valid row must have at least two non-empty cells for position and container
             if (!row || row.length < 2 || !row[0] || !row[1]) {
                 return;
@@ -62,7 +56,13 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             const positionString = String(row[0]).trim();
             const containerId = String(row[1]).trim();
 
+            // Skip if either position or container ID is empty after trimming. Also filters out header rows.
             if (!containerId || !positionString) return;
+
+            // Further check to avoid processing header rows like ['Posição', 'Contêiner']
+            if (positionString.toLowerCase() === 'posição' || containerId.toLowerCase() === 'contêiner') {
+              return;
+            }
 
             const parsedLabel = positionString.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
             if (!parsedLabel) return;
