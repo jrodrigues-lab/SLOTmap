@@ -6,8 +6,13 @@ export function generateInitialGrid(): Slot[] {
   const finalSlots: Slot[] = [];
   let idCounter = 1;
   const mainBlocks = ['A02', 'A03', 'A04', 'A05', 'A06', 'A07', 'A08', 'A09'];
-  // Defines a specific list of sub-modules as requested.
-  const subModules = ['02', '04', '06', '08', '10', '12', '14']; 
+  
+  // Dynamically generate sub-modules starting from 2 and incrementing by 4.
+  const subModules: string[] = [];
+  for (let i = 2; i <= 26; i += 4) {
+    subModules.push(i.toString().padStart(2, '0'));
+  }
+
   const finalHeights = ['A', 'B', 'C', 'D', 'E'];
   const finalStreetCount = 6;
 
