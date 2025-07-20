@@ -35,7 +35,7 @@ export default function YardStats({ slots }: YardStatsProps) {
     const availableCount = trulyAvailableSlots.length;
   
     const availableForReefer = trulyAvailableSlots.filter(
-      s => s.module !== 'A02'
+      s => s.module !== 'A02' && s.height !== 'E'
     ).length;
 
     const availableByBlock = trulyAvailableSlots.reduce((acc, slot) => {
