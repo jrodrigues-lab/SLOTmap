@@ -6,9 +6,10 @@ interface SlotProps {
   slot: Slot;
   onDoubleClick: (event: React.MouseEvent) => void;
   isHidden?: boolean;
+  isShipFiltered?: boolean;
 }
 
-export default function SlotComponent({ slot, onDoubleClick, isHidden }: SlotProps) {
+export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFiltered }: SlotProps) {
   const Icon = slot.isBlocked
     ? Ban
     : slot.isMisplaced
@@ -26,8 +27,9 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden }: SlotPro
         {
           "bg-warning text-warning-foreground": !!slot.isBlocked,
           "bg-destructive text-destructive-foreground": !slot.isBlocked && !!slot.isMisplaced,
-          "bg-primary text-primary-foreground": !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.cargoType === 'reefer',
-          "bg-green-600 text-white": !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.cargoType === 'dry',
+          "bg-purple-600 text-white": !slot.isBlocked && !slot.isMisplaced && !slot.available && isShipFiltered,
+          "bg-primary text-primary-foreground": !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.cargoType === 'reefer' && !isShipFiltered,
+          "bg-green-600 text-white": !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.cargoType === 'dry' && !isShipFiltered,
           "bg-card hover:bg-muted/50": slot.available,
         },
         isHidden && "opacity-20 pointer-events-none",

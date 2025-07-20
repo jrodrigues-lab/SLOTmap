@@ -188,6 +188,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                           }
                           
                           const isHidden = activeFilterSet ? !activeFilterSet.has(slot.id) : false;
+                          const isShipFiltered = !!shipFilter && !!activeFilterSet?.has(slot.id);
 
                           return (
                             <div key={slot.id} className="border-r border-b border-border">
@@ -195,6 +196,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                                 slot={slot}
                                 onDoubleClick={(e) => onToggleSlot(slot.id, e)}
                                 isHidden={isHidden}
+                                isShipFiltered={isShipFiltered}
                               />
                             </div>
                           );
