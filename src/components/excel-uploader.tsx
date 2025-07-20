@@ -4,15 +4,19 @@ import { useState, useRef } from 'react';
 import * as XLSX from 'xlsx';
 import { Button } from '@/components/ui/button';
 import { Upload, Loader2 } from 'lucide-react';
-import type { Slot } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 
-interface ExcelUploaderProps {
-  onDataUpload: (slots: Slot[]) => void;
+export interface UploadedSlotData {
+  containerId: string;
+  shipName?: string;
 }
 
-const headerKeywords: { [key in keyof Pick<Slot, 'label' | 'containerId' | 'shipName'>]: string[] } = {
+interface ExcelUploaderProps {
+  onDataUpload: (slotData: Map<string, UploadedSlotData>) => void;
+}
+
+const headerKeywords: { [key in 'label' | 'containerId' | 'shipName']: string[] } = {
   label: ['posicao', 'position'],
   containerId: ['container', 'conteiner', 'unidade'],
   shipName: ['navio', 'ship', 'visita', 'vessel', 'actualvisit', 'obactualvist'],
@@ -71,36 +75,28 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
              throw new Error(`Não foi possível encontrar uma coluna de contêiner ('${headerKeywords.containerId.join("', '")}') na planilha.`);
         }
 
-        const slots: Slot[] = dataRows.map((row, index) => {
-            if (!row || row.length === 0 || row.every(cell => cell === null || cell === '')) return null;
+        const slotDataMap = new Map<string, UploadedSlotData>();
+
+        dataRows.forEach((row) => {
+            if (!row || row.length === 0 || row.every(cell => cell === null || cell === '')) return;
             
             const containerId = String(row[colMapping.containerId] ?? '').trim();
             const positionString = String(row[colMapping.label] ?? '').trim();
 
-            if (!containerId || !positionString) return null;
+            if (!containerId || !positionString) return;
 
-            // Normalize the label by removing non-alphanumeric characters and making it uppercase.
             const parsedLabel = positionString.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-            if (!parsedLabel) return null;
+            if (!parsedLabel) return;
             
             const shipNameValue = colMapping.shipName !== -1 ? String(row[colMapping.shipName] ?? '').trim() : undefined;
 
-            return {
-                id: `slot-upload-${index}`,
-                label: parsedLabel,
+            slotDataMap.set(parsedLabel, {
                 containerId: containerId,
                 shipName: shipNameValue && shipNameValue.length > 0 ? shipNameValue : undefined,
-                // These fields are placeholders; the actual data comes from the matched grid slot.
-                available: false,
-                block: '',
-                street: '',
-                module: '',
-                height: '',
-            };
-            
-        }).filter((slot): slot is Slot => slot !== null);
+            });
+        });
         
-        onDataUpload(slots);
+        onDataUpload(slotDataMap);
         setUploadDate(new Date());
 
       } catch (error) {

@@ -4,7 +4,7 @@ import { useState, useMemo } from 'react';
 import type { Slot } from '@/types';
 import SlotGrid from '@/components/slot-grid';
 import SuggestionTool from '@/components/suggestion-tool';
-import ExcelUploader from '@/components/excel-uploader';
+import ExcelUploader, { UploadedSlotData } from '@/components/excel-uploader';
 import YardStats from '@/components/yard-stats';
 import { generateInitialGrid } from '@/data/layout';
 import { useToast } from '@/hooks/use-toast';
@@ -26,7 +26,7 @@ import { Button } from '@/components/ui/button';
 export default function Home() {
   const [slots, setSlots] = useState<Slot[]>(generateInitialGrid());
   const { toast } = useToast();
-  const [pendingUpload, setPendingUpload] = useState<{ uploadedSlots: Slot[]; currentlyBlockedSlots: Slot[] } | null>(null);
+  const [pendingUpload, setPendingUpload] = useState<{ uploadedData: Map<string, UploadedSlotData>; currentlyBlockedSlots: Slot[] } | null>(null);
   const [keepBlockedSelection, setKeepBlockedSelection] = useState<Set<string>>(new Set());
 
   const handleToggleSlot = (slotId: string, event: React.MouseEvent) => {
@@ -125,10 +125,9 @@ export default function Home() {
     );
   };
   
-  const applyUpload = (uploadedSlots: Slot[], slotsToKeepBlocked: Slot[]) => {
+  const applyUpload = (uploadedData: Map<string, UploadedSlotData>, slotsToKeepBlocked: Slot[]) => {
     const baseGrid = generateInitialGrid();
     let updatedCount = 0;
-    const uploadedSlotsMap = new Map(uploadedSlots.map(s => [s.label, s]));
     const blockedLabels = new Set(slotsToKeepBlocked.map(s => s.label));
 
     const finalSlots = baseGrid.map(gridSlot => {
@@ -140,16 +139,17 @@ export default function Home() {
         };
       }
       
-      const uploadedSlot = uploadedSlotsMap.get(gridSlot.label);
-      if (uploadedSlot) {
+      const uploadedSlotData = uploadedData.get(gridSlot.label);
+      if (uploadedSlotData) {
         updatedCount++;
-        const isMisplaced = uploadedSlot.cargoType === 'reefer' && gridSlot.block.startsWith('A05') && gridSlot.height === 'E';
+        const cargoType = 'dry'; // Assuming 'dry' for now, can be expanded
+        const isMisplaced = cargoType === 'reefer' && gridSlot.block.startsWith('A05') && gridSlot.height === 'E';
         return {
           ...gridSlot,
           available: false,
-          containerId: uploadedSlot.containerId,
-          cargoType: uploadedSlot.cargoType,
-          shipName: uploadedSlot.shipName,
+          containerId: uploadedSlotData.containerId,
+          cargoType: cargoType,
+          shipName: uploadedSlotData.shipName,
           isMisplaced: isMisplaced,
         };
       }
@@ -160,7 +160,7 @@ export default function Home() {
     setPendingUpload(null);
     setKeepBlockedSelection(new Set());
 
-    if (uploadedSlots.length > 0 && updatedCount === 0) {
+    if (uploadedData.size > 0 && updatedCount === 0) {
        toast({
         variant: "destructive",
         title: "Nenhuma Posição Correspondente",
@@ -174,22 +174,21 @@ export default function Home() {
     }
   };
 
-  const handleDataUpload = (uploadedSlots: Slot[]) => {
+  const handleDataUpload = (uploadedData: Map<string, UploadedSlotData>) => {
     const currentlyBlockedSlots = slots.filter(s => s.isBlocked);
     if (currentlyBlockedSlots.length > 0) {
-      setPendingUpload({ uploadedSlots, currentlyBlockedSlots });
-      // Pre-select all currently blocked slots
+      setPendingUpload({ uploadedData, currentlyBlockedSlots });
       setKeepBlockedSelection(new Set(currentlyBlockedSlots.map(s => s.id)));
     } else {
-      applyUpload(uploadedSlots, []);
+      applyUpload(uploadedData, []);
     }
   };
   
   const handleConfirmUpload = () => {
     if (!pendingUpload) return;
-    const { uploadedSlots, currentlyBlockedSlots } = pendingUpload;
+    const { uploadedData, currentlyBlockedSlots } = pendingUpload;
     const slotsToKeep = currentlyBlockedSlots.filter(s => keepBlockedSelection.has(s.id));
-    applyUpload(uploadedSlots, slotsToKeep);
+    applyUpload(uploadedData, slotsToKeep);
   };
 
   const handleBlockedSelectionChange = (slotId: string, checked: boolean) => {
