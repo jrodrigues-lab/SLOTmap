@@ -43,6 +43,7 @@ export default function Home() {
               shipName: undefined,
               cargoType: undefined,
               isMisplaced: false,
+              isConflict: false,
             };
           }
 
@@ -67,6 +68,7 @@ export default function Home() {
             shipName: newAvailable ? undefined : slot.shipName,
             isMisplaced: isMisplaced,
             cargoType: newCargoType,
+            isConflict: false,
           };
           
           return updatedSlot;
@@ -88,6 +90,7 @@ export default function Home() {
             shipName: undefined,
             cargoType: undefined,
             isMisplaced: false,
+            isConflict: false,
           };
         }
         return slot;
@@ -111,6 +114,7 @@ export default function Home() {
             shipName: undefined,
             cargoType: undefined,
             isMisplaced: false,
+            isConflict: false,
           };
         }
         return slot;
@@ -143,6 +147,7 @@ export default function Home() {
           cargoType: newCargoType,
           isMisplaced: isMisplaced,
           isBlocked: isSuggestedAvailable ? false : slot.isBlocked,
+          isConflict: false,
         }
       })
     );
@@ -151,10 +156,29 @@ export default function Home() {
   const applyUpload = (uploadedData: Map<string, UploadedSlotData>, slotsToKeepBlocked: Slot[]) => {
     const baseGrid = generateInitialGrid();
     let updatedCount = 0;
+    let conflictCount = 0;
     const blockedLabels = new Set(slotsToKeepBlocked.map(s => s.label));
 
     const finalSlots = baseGrid.map(gridSlot => {
-      if (blockedLabels.has(gridSlot.label)) {
+      const uploadedSlotData = uploadedData.get(gridSlot.label);
+      const isBlocked = blockedLabels.has(gridSlot.label);
+      const isConflict = isBlocked && !!uploadedSlotData;
+
+      if (isConflict) {
+        conflictCount++;
+        return {
+          ...gridSlot, 
+          isBlocked: true,
+          available: false,
+          isConflict: true,
+          containerId: uploadedSlotData.containerId,
+          shipName: uploadedSlotData.shipName,
+          cargoType: 'dry', // Assume dry for conflict display
+          isMisplaced: false,
+        };
+      }
+
+      if (isBlocked) {
         return {
           ...gridSlot, 
           isBlocked: true,
@@ -163,10 +187,9 @@ export default function Home() {
           shipName: undefined,
           cargoType: undefined,
           isMisplaced: false,
+          isConflict: false,
         };
       }
-      
-      const uploadedSlotData = uploadedData.get(gridSlot.label);
       
       if (uploadedSlotData) {
         updatedCount++;
@@ -181,6 +204,7 @@ export default function Home() {
           cargoType: cargoType,
           isMisplaced: isMisplaced,
           isBlocked: false, 
+          isConflict: false,
         };
       }
 
@@ -191,16 +215,16 @@ export default function Home() {
     setPendingUpload(null);
     setKeepBlockedSelection(new Set());
 
-    if (uploadedData.size > 0 && updatedCount === 0) {
+    if (uploadedData.size > 0 && updatedCount === 0 && conflictCount === 0) {
        toast({
         variant: "destructive",
         title: "Nenhuma Posição Correspondente",
-        description: "Os dados da planilha foram carregados, mas nenhuma posição corresponde ao layout do pátio. Verifique os nomes das posições no arquivo.",
+        description: "Os dados da planilha foram carregados, mas nenhuma posição corresponde ao layout do pátio.",
       });
     } else {
        toast({
         title: "Sucesso!",
-        description: `${updatedCount} posições atualizadas.`,
+        description: `${updatedCount} posições atualizadas. ${conflictCount > 0 ? `${conflictCount} conflitos encontrados.` : ''}`,
       });
     }
   };
@@ -292,7 +316,7 @@ export default function Home() {
           <AlertDialogHeader>
             <AlertDialogTitle>Manter Posições Bloqueadas?</AlertDialogTitle>
             <AlertDialogDescription>
-              Selecione as posições que você deseja MANTER bloqueadas após o carregamento da planilha.
+              Selecione as posições que você deseja MANTER bloqueadas após o carregamento da planilha. Posições bloqueadas que constam na planilha serão marcadas como um conflito.
             </AlertDialogDescription>
           </AlertDialogHeader>
           

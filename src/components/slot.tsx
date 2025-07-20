@@ -10,7 +10,9 @@ interface SlotProps {
 }
 
 export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFiltered }: SlotProps) {
-  const Icon = slot.isBlocked
+  const Icon = slot.isConflict
+    ? AlertTriangle
+    : slot.isBlocked
     ? Ban
     : slot.isMisplaced
     ? AlertTriangle
@@ -20,17 +22,18 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFil
     <button
       onDoubleClick={onDoubleClick}
       aria-pressed={!slot.available}
-      aria-label={`Posição ${slot.label}${slot.isBlocked ? ' (Bloqueada)' : slot.isMisplaced ? ' (Fora de Posição)' : ''}`}
+      aria-label={`Posição ${slot.label}${slot.isConflict ? ' (Conflito)' : slot.isBlocked ? ' (Bloqueada)' : slot.isMisplaced ? ' (Fora de Posição)' : ''}`}
       className={cn(
         "relative h-2.5 w-2.5 transition-colors duration-200 flex items-center justify-center",
         "focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-accent focus:z-10",
         {
-          "bg-warning text-warning-foreground": !!slot.isBlocked,
-          "bg-destructive text-destructive-foreground": !slot.isBlocked && !!slot.isMisplaced,
-          "bg-purple-600 text-white": !slot.isBlocked && !slot.isMisplaced && !slot.available && isShipFiltered,
-          "bg-primary text-primary-foreground": !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.cargoType === 'reefer' && !isShipFiltered,
-          "bg-blue-500 text-white": !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.height === 'E' && !isShipFiltered,
-          "bg-green-600 text-white": !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.cargoType === 'dry' && !isShipFiltered,
+          "bg-red-600 text-white": !!slot.isConflict,
+          "bg-warning text-warning-foreground": !slot.isConflict && !!slot.isBlocked,
+          "bg-destructive text-destructive-foreground": !slot.isConflict && !slot.isBlocked && !!slot.isMisplaced,
+          "bg-purple-600 text-white": !slot.isConflict && !slot.isBlocked && !slot.isMisplaced && !slot.available && isShipFiltered,
+          "bg-primary text-primary-foreground": !slot.isConflict && !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.cargoType === 'reefer' && !isShipFiltered,
+          "bg-blue-500 text-white": !slot.isConflict && !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.height === 'E' && !isShipFiltered,
+          "bg-green-600 text-white": !slot.isConflict && !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.cargoType === 'dry' && !isShipFiltered,
           "bg-card hover:bg-muted/50": slot.available,
         },
         isHidden && "opacity-20 pointer-events-none",

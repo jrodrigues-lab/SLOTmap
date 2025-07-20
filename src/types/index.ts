@@ -11,4 +11,5 @@ export interface Slot {
   shipName?: string;
   isMisplaced?: boolean;
   isBlocked?: boolean;
+  isConflict?: boolean;
 }
