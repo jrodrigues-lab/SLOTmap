@@ -33,6 +33,7 @@ export default function Home() {
     setSlots(prevSlots =>
       prevSlots.map(slot => {
         if (slot.id === slotId) {
+          // Handle blocking/unblocking with Shift + Click
           if (event.shiftKey) {
             const newBlocked = !slot.isBlocked;
             return {
@@ -46,7 +47,8 @@ export default function Home() {
               isConflict: false,
             };
           }
-
+          
+          // Prevent interaction if slot is blocked
           if (slot.isBlocked) {
             toast({
               variant: "destructive",
@@ -57,18 +59,20 @@ export default function Home() {
           }
           
           const newAvailable = !slot.available;
-          const newContainerId = newAvailable ? undefined : `C${Math.floor(Math.random() * 900) + 100}${slot.label}`;
-          const newCargoType = newAvailable ? undefined : 'dry';
-          const isMisplaced = newCargoType === 'reefer' && slot.block.startsWith('A05') && slot.height === 'E';
+          // When making available, clear data. When occupying, generate data.
+          const newContainerId = newAvailable ? undefined : (slot.containerId || `C${Math.floor(Math.random() * 900) + 100}${slot.label}`);
+          // Preserve cargoType if it exists, otherwise default to 'dry' when occupying
+          const newCargoType = newAvailable ? undefined : (slot.cargoType || 'dry');
+          const isMisplaced = newCargoType === 'reefer' && (slot.module === 'A02' || slot.height === 'E');
 
           const updatedSlot = { 
-            ...slot, // Preserve all original properties of the slot
+            ...slot,
             available: newAvailable, 
             containerId: newContainerId,
             shipName: newAvailable ? undefined : slot.shipName,
-            isMisplaced: isMisplaced,
             cargoType: newCargoType,
-            isConflict: false,
+            isMisplaced: isMisplaced,
+            isConflict: false, // Reset conflict on interaction
           };
           
           return updatedSlot;
@@ -137,7 +141,7 @@ export default function Home() {
 
         const isNowOccupied = !isSuggestedAvailable;
         const newCargoType = isNowOccupied ? (slot.cargoType || 'dry') : undefined;
-        const isMisplaced = newCargoType === 'reefer' && slot.block.startsWith('A05') && slot.height === 'E';
+        const isMisplaced = newCargoType === 'reefer' && (slot.module === 'A02' || slot.height === 'E');
 
         return {
           ...slot,
@@ -171,9 +175,9 @@ export default function Home() {
           isBlocked: true,
           available: false,
           isConflict: true,
-          containerId: uploadedSlotData.containerId,
-          shipName: uploadedSlotData.shipName,
-          cargoType: uploadedSlotData.cargoType || 'dry',
+          containerId: uploadedSlotData?.containerId,
+          shipName: uploadedSlotData?.shipName,
+          cargoType: uploadedSlotData?.cargoType || 'dry',
           isMisplaced: false,
         };
       }
