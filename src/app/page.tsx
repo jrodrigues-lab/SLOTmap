@@ -173,7 +173,7 @@ export default function Home() {
           isConflict: true,
           containerId: uploadedSlotData.containerId,
           shipName: uploadedSlotData.shipName,
-          cargoType: 'dry', // Assume dry for conflict display
+          cargoType: uploadedSlotData.cargoType || 'dry',
           isMisplaced: false,
         };
       }
@@ -193,8 +193,8 @@ export default function Home() {
       
       if (uploadedSlotData) {
         updatedCount++;
-        const cargoType = 'dry'; 
-        const isMisplaced = cargoType === 'reefer' && gridSlot.block.startsWith('A05') && gridSlot.height === 'E';
+        const cargoType = uploadedSlotData.cargoType || 'dry'; 
+        const isMisplaced = cargoType === 'reefer' && (gridSlot.module === 'A02' || gridSlot.height === 'E');
         
         return {
           ...gridSlot,

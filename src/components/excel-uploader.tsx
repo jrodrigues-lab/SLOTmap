@@ -6,10 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Upload, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import type { Slot } from '@/types';
 
 export interface UploadedSlotData {
   containerId: string;
   shipName?: string;
+  cargoType?: 'reefer' | 'dry';
 }
 
 interface ExcelUploaderProps {
@@ -52,6 +54,8 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         const positionKeywords = ['posição', 'posicao', 'position', 'pos'];
         const containerKeywords = ['contêiner', 'conteiner', 'container', 'unidade', 'unit nbr', 'unit'];
         const shipKeywords = ['navio', 'ship', 'ob actual visit'];
+        const typeKeywords = ['tipo', 'categoria', 'category', 'type', 'reefer'];
+
 
         const normalizeHeader = (header: string) => {
             if (!header) return "";
@@ -78,6 +82,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         const positionHeader = findHeader(headers, positionKeywords);
         const containerHeader = findHeader(headers, containerKeywords);
         const shipHeader = findHeader(headers, shipKeywords);
+        const typeHeader = findHeader(headers, typeKeywords);
 
         if (!positionHeader) throw new Error("Não foi possível encontrar uma coluna de 'Posição' na planilha.");
         if (!containerHeader) throw new Error("Não foi possível encontrar uma coluna de 'Contêiner' ou 'Unit Nbr' na planilha.");
@@ -95,9 +100,16 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             
             const shipNameValue = shipHeader && row[shipHeader] ? String(row[shipHeader]).trim() : undefined;
             
+            let cargoType: Slot['cargoType'] = 'dry';
+            const typeValue = typeHeader && row[typeHeader] ? String(row[typeHeader]).toLowerCase() : '';
+            if (typeValue.includes('reefer') || typeValue.includes('rf')) {
+                cargoType = 'reefer';
+            }
+            
             slotDataMap.set(parsedLabel, {
                 containerId: containerId,
                 shipName: shipNameValue && shipNameValue.length > 0 ? shipNameValue : undefined,
+                cargoType: cargoType,
             });
             processedRows++;
         });
@@ -168,7 +180,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 </p>
             )}
             <p className="text-xs text-muted-foreground mt-2 text-center">
-                A planilha deve ter colunas nomeadas como 'Posição' e 'Contêiner' (ou 'Unit Nbr'). A ordem não importa.
+                A planilha deve ter colunas como 'Posição', 'Contêiner' e, opcionalmente, 'Tipo' (Reefer/Dry).
             </p>
         </CardContent>
     </Card>

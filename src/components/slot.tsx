@@ -5,11 +5,10 @@ import { Snowflake, Box, AlertTriangle, Ban } from "lucide-react";
 interface SlotProps {
   slot: Slot;
   onDoubleClick: (event: React.MouseEvent) => void;
-  isHidden?: boolean;
   isShipFiltered?: boolean;
 }
 
-export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFiltered }: SlotProps) {
+export default function SlotComponent({ slot, onDoubleClick, isShipFiltered }: SlotProps) {
   const Icon = slot.isConflict
     ? AlertTriangle
     : slot.isBlocked
@@ -31,15 +30,14 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFil
           "bg-warning text-warning-foreground": !slot.isConflict && !!slot.isBlocked,
           "bg-destructive text-destructive-foreground": !slot.isConflict && !slot.isBlocked && !!slot.isMisplaced,
           "bg-purple-600 text-white": !slot.isConflict && !slot.isBlocked && !slot.isMisplaced && !slot.available && isShipFiltered,
-          "bg-primary text-primary-foreground": !slot.isConflict && !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.cargoType === 'reefer' && !isShipFiltered,
           "bg-blue-500 text-white": !slot.isConflict && !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.height === 'E' && !isShipFiltered,
+          "bg-primary text-primary-foreground": !slot.isConflict && !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.cargoType === 'reefer' && !isShipFiltered,
           "bg-green-600 text-white": !slot.isConflict && !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.cargoType === 'dry' && !isShipFiltered,
           "bg-card hover:bg-muted/50": slot.available,
         },
-        isHidden && "opacity-20 pointer-events-none",
       )}
     >
-      {(!slot.available || slot.isBlocked) && (
+      {(!slot.available || slot.isBlocked || slot.isConflict) && (
         <Icon className="h-2 w-2 opacity-80" />
       )}
     </button>
