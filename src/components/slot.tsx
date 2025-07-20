@@ -27,7 +27,8 @@ export default function SlotComponent({ slot, onDoubleClick, isShipFiltered }: S
         "focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-accent focus:z-10",
         {
           "bg-red-600 text-white": !!slot.isConflict,
-          "bg-warning text-warning-foreground": !slot.isConflict && !!slot.isBlocked,
+          "bg-orange-500 text-white": !slot.isConflict && !!slot.isBlocked && slot.height === 'E',
+          "bg-warning text-warning-foreground": !slot.isConflict && !!slot.isBlocked && slot.height !== 'E',
           "bg-destructive text-destructive-foreground": !slot.isConflict && !slot.isBlocked && !!slot.isMisplaced,
           "bg-purple-600 text-white": !slot.isConflict && !slot.isBlocked && !slot.isMisplaced && !slot.available && isShipFiltered,
           "bg-blue-500 text-white": !slot.isConflict && !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.height === 'E' && !isShipFiltered,
