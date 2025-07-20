@@ -80,6 +80,9 @@ export default function Home() {
     setSlots(prevSlots =>
       prevSlots.map(slot => {
         if (slot.block === blockId && slot.street === street) {
+          // Use spread syntax to copy all original properties
+          // and then override the ones we need to change.
+          // This prevents creating incomplete Slot objects.
           return {
             ...slot,
             isBlocked: true,
