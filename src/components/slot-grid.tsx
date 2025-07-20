@@ -15,9 +15,10 @@ interface SlotGridProps {
   uniqueShips: string[];
   onToggleSlot: (slotId: string, event: React.MouseEvent) => void;
   onBlockStreet: (blockId: string, street: string) => void;
+  onBlockHeight: (blockId: string, height: string) => void;
 }
 
-export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStreet }: SlotGridProps) {
+export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStreet, onBlockHeight }: SlotGridProps) {
   const [filter, setFilter] = useState<'all' | 'blocked'>('all');
   const [shipFilter, setShipFilter] = useState('');
   
@@ -50,7 +51,6 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   const getGridData = () => {
     if (slots.length === 0) return null;
 
-    // Group by main module (e.g., A02, A03)
     const groupedByModule = slots.reduce((acc, slot) => {
       const key = slot.module;
       if (!acc[key]) {
@@ -60,7 +60,6 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
       return acc;
     }, {} as { [key: string]: Slot[] });
 
-    // Sort main modules
     const sortedModuleKeys = Object.keys(groupedByModule).sort((a, b) => a.localeCompare(b));
 
     if (sortedModuleKeys.length === 0) return null;
@@ -76,7 +75,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
       <CardHeader>
         <CardTitle className="font-headline">Mapa de Posições do Pátio</CardTitle>
         <CardDescription>
-          Clique duas vezes para ocupar/liberar. Shift + Duplo Clique para bloquear/desbloquear. Use 'X' para bloquear uma rua inteira.
+          Clique duas vezes para ocupar/liberar. Shift + Duplo Clique para bloquear/desbloquear. Use 'X' para bloquear uma rua inteira e clique na letra da fileira para bloquear a fileira.
         </CardDescription>
         <div className="pt-4 border-t mt-4 space-y-4">
             <RadioGroup 
@@ -136,7 +135,6 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
             {gridData.sortedModuleKeys.map(moduleKey => {
               const moduleSlots = gridData.groupedByModule[moduleKey];
 
-              // Group this module's slots by their block (A0202, A0206 etc)
               const groupedByBlock = moduleSlots.reduce((acc, slot) => {
                 const key = slot.block;
                 if (!acc[key]) {
@@ -191,7 +189,14 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                           {heightsInBlock.map(h => (
                             <React.Fragment key={h}>
                               <div className="h-2.5 w-2.5 text-center font-bold text-[7px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
-                                {h}
+                                 <button
+                                    onClick={() => onBlockHeight(blockKey, h)}
+                                    className="hover:text-destructive transition-colors"
+                                    aria-label={`Bloquear fileira ${h} no módulo ${blockKey}`}
+                                    title={`Bloquear fileira ${h}`}
+                                >
+                                    {h}
+                                </button>
                               </div>
                               {streetsInBlock.map(street => {
                                 const slot = blockSlotsMap.get(`${street}-${h}`);

@@ -80,9 +80,6 @@ export default function Home() {
     setSlots(prevSlots =>
       prevSlots.map(slot => {
         if (slot.block === blockId && slot.street === street) {
-          // Use spread syntax to copy all original properties
-          // and then override the ones we need to change.
-          // This prevents creating incomplete Slot objects.
           return {
             ...slot,
             isBlocked: true,
@@ -99,6 +96,29 @@ export default function Home() {
     toast({
       title: "Rua Bloqueada",
       description: `A rua ${street} do módulo ${blockId} foi bloqueada.`,
+    });
+  };
+
+  const handleBlockHeight = (blockId: string, height: string) => {
+    setSlots(prevSlots =>
+      prevSlots.map(slot => {
+        if (slot.block === blockId && slot.height === height) {
+          return {
+            ...slot,
+            isBlocked: true,
+            available: false,
+            containerId: undefined,
+            shipName: undefined,
+            cargoType: undefined,
+            isMisplaced: false,
+          };
+        }
+        return slot;
+      })
+    );
+    toast({
+      title: "Fileira Bloqueada",
+      description: `A fileira ${height} do módulo ${blockId} foi bloqueada.`,
     });
   };
 
@@ -134,10 +154,9 @@ export default function Home() {
     const blockedLabels = new Set(slotsToKeepBlocked.map(s => s.label));
 
     const finalSlots = baseGrid.map(gridSlot => {
-      // First, handle slots that should be kept blocked
       if (blockedLabels.has(gridSlot.label)) {
         return {
-          ...gridSlot, // Start with a complete slot object from the base grid
+          ...gridSlot, 
           isBlocked: true,
           available: false,
           containerId: undefined,
@@ -149,13 +168,11 @@ export default function Home() {
       
       const uploadedSlotData = uploadedData.get(gridSlot.label);
       
-      // If there's data from the spreadsheet for this slot, update it
       if (uploadedSlotData) {
         updatedCount++;
         const cargoType = 'dry'; 
         const isMisplaced = cargoType === 'reefer' && gridSlot.block.startsWith('A05') && gridSlot.height === 'E';
         
-        // Start with the complete grid slot object and update it
         return {
           ...gridSlot,
           available: false,
@@ -167,7 +184,6 @@ export default function Home() {
         };
       }
 
-      // Otherwise, return the default (empty) slot from the grid
       return gridSlot;
     });
 
@@ -249,7 +265,13 @@ export default function Home() {
         <main className="flex-grow container mx-auto p-4 md:p-0">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
             <div className="lg:col-span-2 space-y-8">
-              <SlotGrid slots={slots} uniqueShips={uniqueShips} onToggleSlot={handleToggleSlot} onBlockStreet={handleBlockStreet} />
+              <SlotGrid 
+                slots={slots} 
+                uniqueShips={uniqueShips} 
+                onToggleSlot={handleToggleSlot} 
+                onBlockStreet={handleBlockStreet}
+                onBlockHeight={handleBlockHeight}
+              />
             </div>
             <div className="lg:col-span-1 space-y-8">
               <YardStats slots={slots} />
