@@ -22,15 +22,12 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   const [shipFilter, setShipFilter] = useState('');
   
   const activeFilterSet = useMemo(() => {
-    // If a ship is selected, it takes priority.
     if (shipFilter) {
       return new Set(slots.filter(s => s.shipName === shipFilter).map(s => s.id));
     }
-    // If 'blocked' is selected, filter by that.
     if (filter === 'blocked') {
       return new Set(slots.filter(s => s.isBlocked).map(s => s.id));
     }
-    // Otherwise, no filter is active.
     return null; 
   }, [slots, shipFilter, filter]);
 
@@ -38,7 +35,6 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   const handleShipFilterChange = (value: string) => {
     const newShipFilter = value === 'all' ? '' : value;
     setShipFilter(newShipFilter);
-    // When filtering by ship, reset the radio group filter to avoid confusion
     if (newShipFilter) {
       setFilter('all');
     }
@@ -46,18 +42,17 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
 
   const handleStatusFilterChange = (value: 'all' | 'blocked') => {
     setFilter(value);
-     // When using the radio group filter, reset the ship filter
     if (value !== 'all') {
       setShipFilter('');
     }
   }
 
-
   const getGridData = () => {
     if (slots.length === 0) return null;
 
-    const groupedByBlock = slots.reduce((acc, slot) => {
-      const key = slot.block;
+    // Group by main module (e.g., A02, A03)
+    const groupedByModule = slots.reduce((acc, slot) => {
+      const key = slot.module;
       if (!acc[key]) {
         acc[key] = [];
       }
@@ -65,11 +60,12 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
       return acc;
     }, {} as { [key: string]: Slot[] });
 
-    const sortedGroupKeys = Object.keys(groupedByBlock).sort((a, b) => a.localeCompare(b));
+    // Sort main modules
+    const sortedModuleKeys = Object.keys(groupedByModule).sort((a, b) => a.localeCompare(b));
 
-    if (sortedGroupKeys.length === 0) return null;
+    if (sortedModuleKeys.length === 0) return null;
 
-    return { groupedByBlock, sortedGroupKeys };
+    return { groupedByModule, sortedModuleKeys };
   }
 
   const gridData = getGridData();
@@ -136,77 +132,97 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
             </p>
           </div>
         ) : (
-          <div className="flex items-start gap-x-2 gap-y-4 p-1 flex-wrap lg:flex-nowrap">
-            {gridData.sortedGroupKeys.map(groupKey => {
-              const groupSlots = gridData.groupedByBlock[groupKey];
-              const groupSlotsMap = new Map(groupSlots.map(s => [`${s.street}-${s.height}`, s]));
+          <div className="flex flex-col items-start gap-y-6 p-1">
+            {gridData.sortedModuleKeys.map(moduleKey => {
+              const moduleSlots = gridData.groupedByModule[moduleKey];
 
-              const streetsInGroup = [...new Set(groupSlots.map(s => s.street))].sort((a,b) => parseInt(a, 10) - parseInt(b, 10));
-              const heightsInGroup = [...new Set(groupSlots.map(s => s.height))].sort((a,b) => b.localeCompare(a));
+              // Group this module's slots by their block (A0202, A0206 etc)
+              const groupedByBlock = moduleSlots.reduce((acc, slot) => {
+                const key = slot.block;
+                if (!acc[key]) {
+                  acc[key] = [];
+                }
+                acc[key].push(slot);
+                return acc;
+              }, {} as { [key: string]: Slot[] });
+              
+              const sortedBlockKeys = Object.keys(groupedByBlock).sort((a, b) => a.localeCompare(b));
 
               return (
-                <div key={groupKey} className="flex-shrink-0">
-                  <div 
-                    className="grid bg-border border-l border-t border-border"
-                    style={{
-                      gridTemplateColumns: `auto repeat(${streetsInGroup.length}, minmax(0, auto))`,
-                    }}
-                  >
-                    {/* Row for block buttons */}
-                    <div className="bg-card border-r border-b border-border" />
-                    {streetsInGroup.map(street => (
-                      <div key={`btn-header-${street}`} className="h-2.5 w-2.5 flex items-center justify-center bg-card border-r border-b border-border">
-                        <button
-                          onClick={() => onBlockStreet(groupKey, street)}
-                          className="bg-destructive text-destructive-foreground rounded-full h-2 w-2 flex items-center justify-center text-xs hover:bg-destructive/80 transition-colors"
-                          aria-label={`Bloquear rua ${street} no módulo ${groupKey}`}
-                          title={`Bloquear rua ${street}`}
+                <div key={moduleKey} className="flex items-start gap-x-2 gap-y-4 flex-wrap">
+                  {sortedBlockKeys.map(blockKey => {
+                    const blockSlots = groupedByBlock[blockKey];
+                    const blockSlotsMap = new Map(blockSlots.map(s => [`${s.street}-${s.height}`, s]));
+
+                    const streetsInBlock = [...new Set(blockSlots.map(s => s.street))].sort((a,b) => parseInt(a, 10) - parseInt(b, 10));
+                    const heightsInBlock = [...new Set(blockSlots.map(s => s.height))].sort((a,b) => b.localeCompare(a));
+
+                    return (
+                      <div key={blockKey} className="flex-shrink-0">
+                        <div 
+                          className="grid bg-border border-l border-t border-border"
+                          style={{
+                            gridTemplateColumns: `auto repeat(${streetsInBlock.length}, minmax(0, auto))`,
+                          }}
                         >
-                          <X className="h-1.5 w-1.5" />
-                        </button>
-                      </div>
-                    ))}
-                    
-                    {/* Row for street numbers */}
-                    <div className="bg-card border-r border-b border-border" />
-                    {streetsInGroup.map(street => (
-                      <div key={`street-header-${street}`} className="h-2.5 w-2.5 text-center font-bold text-[7px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
-                        {street}
-                      </div>
-                    ))}
-
-                    {heightsInGroup.map(h => (
-                      <React.Fragment key={h}>
-                        <div className="h-2.5 w-2.5 text-center font-bold text-[7px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
-                          {h}
-                        </div>
-                        {streetsInGroup.map(street => {
-                          const slot = groupSlotsMap.get(`${street}-${h}`);
-                          
-                          if (!slot) {
-                            return <div key={`${street}-${h}`} className="bg-muted/20 h-2.5 w-2.5 border-r border-b border-border" />;
-                          }
-                          
-                          const isHidden = activeFilterSet ? !activeFilterSet.has(slot.id) : false;
-                          const isShipFiltered = !!shipFilter && !!activeFilterSet?.has(slot.id);
-
-                          return (
-                            <div key={slot.id} className="border-r border-b border-border">
-                              <SlotComponent
-                                slot={slot}
-                                onDoubleClick={(e) => onToggleSlot(slot.id, e)}
-                                isHidden={isHidden}
-                                isShipFiltered={isShipFiltered}
-                              />
+                          {/* Row for block buttons */}
+                          <div className="bg-card border-r border-b border-border" />
+                          {streetsInBlock.map(street => (
+                            <div key={`btn-header-${street}`} className="h-2.5 w-2.5 flex items-center justify-center bg-card border-r border-b border-border">
+                              <button
+                                onClick={() => onBlockStreet(blockKey, street)}
+                                className="bg-destructive text-destructive-foreground rounded-full h-2 w-2 flex items-center justify-center text-xs hover:bg-destructive/80 transition-colors"
+                                aria-label={`Bloquear rua ${street} no módulo ${blockKey}`}
+                                title={`Bloquear rua ${street}`}
+                              >
+                                <X className="h-1.5 w-1.5" />
+                              </button>
                             </div>
-                          );
-                        })}
-                      </React.Fragment>
-                    ))}
-                  </div>
-                  <div className="text-center bg-foreground text-background p-1 rounded-b-md font-mono text-[9px]">{groupKey}</div>
+                          ))}
+                          
+                          {/* Row for street numbers */}
+                          <div className="bg-card border-r border-b border-border" />
+                          {streetsInBlock.map(street => (
+                            <div key={`street-header-${street}`} className="h-2.5 w-2.5 text-center font-bold text-[7px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                              {street}
+                            </div>
+                          ))}
+
+                          {heightsInBlock.map(h => (
+                            <React.Fragment key={h}>
+                              <div className="h-2.5 w-2.5 text-center font-bold text-[7px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                                {h}
+                              </div>
+                              {streetsInBlock.map(street => {
+                                const slot = blockSlotsMap.get(`${street}-${h}`);
+                                
+                                if (!slot) {
+                                  return <div key={`${street}-${h}`} className="bg-muted/20 h-2.5 w-2.5 border-r border-b border-border" />;
+                                }
+                                
+                                const isHidden = activeFilterSet ? !activeFilterSet.has(slot.id) : false;
+                                const isShipFiltered = !!shipFilter && !!activeFilterSet?.has(slot.id);
+
+                                return (
+                                  <div key={slot.id} className="border-r border-b border-border">
+                                    <SlotComponent
+                                      slot={slot}
+                                      onDoubleClick={(e) => onToggleSlot(slot.id, e)}
+                                      isHidden={isHidden}
+                                      isShipFiltered={isShipFiltered}
+                                    />
+                                  </div>
+                                );
+                              })}
+                            </React.Fragment>
+                          ))}
+                        </div>
+                        <div className="text-center bg-foreground text-background p-1 rounded-b-md font-mono text-[9px]">{blockKey}</div>
+                      </div>
+                    );
+                  })}
                 </div>
-              );
+              )
             })}
           </div>
         )}
