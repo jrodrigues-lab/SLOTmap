@@ -36,10 +36,8 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         const sheetName = workbook.SheetNames[0];
         const worksheet = workbook.Sheets[sheetName];
         
-        // Use a more robust way to read the data, letting the library infer headers.
         const jsonData = XLSX.utils.sheet_to_json(worksheet, {
           defval: null,
-          // Treat the first row as headers. This is the standard.
           header: 0
         }) as any[];
 
@@ -50,17 +48,29 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         const slotDataMap = new Map<string, UploadedSlotData>();
         let processedRows = 0;
 
-        // Keywords to find the correct columns, resilient to case variations.
+        // Keywords to find the correct columns, resilient to case variations and accents.
         const positionKeywords = ['posição', 'posicao', 'position', 'pos'];
         const containerKeywords = ['contêiner', 'conteiner', 'container', 'unidade'];
         const shipKeywords = ['navio', 'ship'];
 
+        const normalizeHeader = (header: string) => {
+            return header
+                .toLowerCase()
+                .trim()
+                .normalize("NFD") // Decompose accents
+                .replace(/[\u0300-\u036f]/g, ""); // Remove accent characters
+        };
+
         const findHeader = (headers: string[], keywords: string[]) => {
-          for (const keyword of keywords) {
-            const header = headers.find(h => h.toLowerCase().trim().includes(keyword));
-            if (header) return header;
-          }
-          return null;
+            for (const header of headers) {
+                const normalizedHeader = normalizeHeader(header);
+                for (const keyword of keywords) {
+                    if (normalizedHeader.includes(keyword)) {
+                        return header; // Return original header name
+                    }
+                }
+            }
+            return null;
         }
 
         const headers = Object.keys(jsonData[0] || {});
