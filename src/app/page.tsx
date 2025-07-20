@@ -134,9 +134,13 @@ export default function Home() {
       // First, handle slots that should be kept blocked
       if (blockedLabels.has(gridSlot.label)) {
         return {
-          ...gridSlot,
+          ...gridSlot, // This is a complete slot object
           isBlocked: true,
           available: false,
+          containerId: undefined,
+          shipName: undefined,
+          cargoType: undefined,
+          isMisplaced: false,
         };
       }
       
@@ -145,16 +149,17 @@ export default function Home() {
       // If there's data from the spreadsheet for this slot, update it
       if (uploadedSlotData) {
         updatedCount++;
-        const cargoType = 'dry'; // Assuming 'dry' for now, can be expanded
+        const cargoType = 'dry'; 
         const isMisplaced = cargoType === 'reefer' && gridSlot.block.startsWith('A05') && gridSlot.height === 'E';
+        
         return {
-          ...gridSlot, // Keep all original properties from the grid
+          ...gridSlot, // Start with the complete grid slot object
           available: false,
           containerId: uploadedSlotData.containerId,
-          cargoType: cargoType,
           shipName: uploadedSlotData.shipName,
+          cargoType: cargoType,
           isMisplaced: isMisplaced,
-          isBlocked: false, // Uploading data unblocks the slot unless explicitly kept blocked
+          isBlocked: false, 
         };
       }
 
