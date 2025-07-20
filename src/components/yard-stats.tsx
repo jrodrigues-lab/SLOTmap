@@ -12,6 +12,7 @@ interface YardStatsProps {
 export default function YardStats({ slots }: YardStatsProps) {
 
   const stats = useMemo(() => {
+    // Safety check: Ensure slots is a valid array before processing
     if (!slots || slots.length === 0) {
       return {
         occupiedSlots: 0,
@@ -23,10 +24,14 @@ export default function YardStats({ slots }: YardStatsProps) {
       };
     }
     
-    const occupiedSlots = slots.filter(s => !s.available).length;
-    const blockedSlots = slots.filter(s => s.isBlocked).length;
+    // Process only valid slot objects
+    const validSlots = slots.filter(s => s && typeof s === 'object');
+
+    const occupiedSlots = validSlots.filter(s => !s.available).length;
+    const blockedSlots = validSlots.filter(s => s.isBlocked).length;
     
-    const trulyAvailableSlots = slots.filter(s => s.available && !s.isBlocked);
+    // Ensure slot has the 'block' property before accessing it
+    const trulyAvailableSlots = validSlots.filter(s => s.available && !s.isBlocked && s.block);
     const availableCount = trulyAvailableSlots.length;
   
     const availableForReefer = trulyAvailableSlots.filter(
@@ -34,7 +39,8 @@ export default function YardStats({ slots }: YardStatsProps) {
     ).length;
 
     const availableByBlock = trulyAvailableSlots.reduce((acc, slot) => {
-      const blockKey = slot.block.substring(0, 3); // Group by A02, A03, etc.
+      // Additional safety for substring
+      const blockKey = slot.block ? slot.block.substring(0, 3) : 'UNK';
       if (!acc[blockKey]) {
         acc[blockKey] = 0;
       }
@@ -48,7 +54,7 @@ export default function YardStats({ slots }: YardStatsProps) {
       availableCount,
       availableForReefer,
       availableByBlock,
-      totalSlots: slots.length,
+      totalSlots: validSlots.length,
     }
   }, [slots]);
 
