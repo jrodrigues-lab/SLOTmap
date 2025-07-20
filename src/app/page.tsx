@@ -63,7 +63,7 @@ export default function Home() {
           const newContainerId = newAvailable ? undefined : (slot.containerId || `C${Math.floor(Math.random() * 900) + 100}${slot.label}`);
           // Preserve cargoType if it exists, otherwise default to 'dry' when occupying
           const newCargoType = newAvailable ? undefined : (slot.cargoType || 'dry');
-          const isMisplaced = newCargoType === 'reefer' && (slot.module === 'A02' || slot.height === 'E');
+          const isMisplaced = newCargoType === 'reefer' && slot.height === 'E';
 
           const updatedSlot = { 
             ...slot,
@@ -141,7 +141,7 @@ export default function Home() {
 
         const isNowOccupied = !isSuggestedAvailable;
         const newCargoType = isNowOccupied ? (slot.cargoType || 'dry') : undefined;
-        const isMisplaced = newCargoType === 'reefer' && (slot.module === 'A02' || slot.height === 'E');
+        const isMisplaced = newCargoType === 'reefer' && slot.height === 'E';
 
         return {
           ...slot,
@@ -198,7 +198,7 @@ export default function Home() {
       if (uploadedSlotData) {
         updatedCount++;
         const cargoType = uploadedSlotData.cargoType || 'dry'; 
-        const isMisplaced = cargoType === 'reefer' && (gridSlot.module === 'A02' || gridSlot.height === 'E');
+        const isMisplaced = cargoType === 'reefer' && gridSlot.height === 'E';
         
         return {
           ...gridSlot,
