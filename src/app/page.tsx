@@ -61,7 +61,7 @@ export default function Home() {
           const isMisplaced = newCargoType === 'reefer' && slot.block.startsWith('A05') && slot.height === 'E';
 
           const updatedSlot = { 
-            ...slot, 
+            ...slot, // Preserve all original properties of the slot
             available: newAvailable, 
             containerId: newContainerId,
             shipName: newAvailable ? undefined : slot.shipName,
@@ -137,7 +137,7 @@ export default function Home() {
       // First, handle slots that should be kept blocked
       if (blockedLabels.has(gridSlot.label)) {
         return {
-          ...gridSlot, // This is a complete slot object
+          ...gridSlot, // Start with a complete slot object from the base grid
           isBlocked: true,
           available: false,
           containerId: undefined,
@@ -155,8 +155,9 @@ export default function Home() {
         const cargoType = 'dry'; 
         const isMisplaced = cargoType === 'reefer' && gridSlot.block.startsWith('A05') && gridSlot.height === 'E';
         
+        // Start with the complete grid slot object and update it
         return {
-          ...gridSlot, // Start with the complete grid slot object
+          ...gridSlot,
           available: false,
           containerId: uploadedSlotData.containerId,
           shipName: uploadedSlotData.shipName,
