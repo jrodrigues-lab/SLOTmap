@@ -50,10 +50,11 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
 
         // Keywords to find the correct columns, resilient to case variations and accents.
         const positionKeywords = ['posição', 'posicao', 'position', 'pos'];
-        const containerKeywords = ['contêiner', 'conteiner', 'container', 'unidade'];
+        const containerKeywords = ['contêiner', 'conteiner', 'container', 'unidade', 'unit nbr', 'unit'];
         const shipKeywords = ['navio', 'ship'];
 
         const normalizeHeader = (header: string) => {
+            if (!header) return "";
             return header
                 .toLowerCase()
                 .trim()
@@ -79,7 +80,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         const shipHeader = findHeader(headers, shipKeywords);
 
         if (!positionHeader) throw new Error("Não foi possível encontrar uma coluna de 'Posição' na planilha.");
-        if (!containerHeader) throw new Error("Não foi possível encontrar uma coluna de 'Contêiner' na planilha.");
+        if (!containerHeader) throw new Error("Não foi possível encontrar uma coluna de 'Contêiner' ou 'Unit Nbr' na planilha.");
 
         jsonData.forEach((row) => {
             const positionString = row[positionHeader] ? String(row[positionHeader]).trim() : null;
@@ -167,7 +168,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 </p>
             )}
             <p className="text-xs text-muted-foreground mt-2 text-center">
-                A planilha deve ter colunas nomeadas como 'Posição' e 'Contêiner'. A ordem não importa.
+                A planilha deve ter colunas nomeadas como 'Posição' e 'Contêiner' (ou 'Unit Nbr'). A ordem não importa.
             </p>
         </CardContent>
     </Card>
