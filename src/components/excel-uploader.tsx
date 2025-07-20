@@ -51,7 +51,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         // Keywords to find the correct columns, resilient to case variations and accents.
         const positionKeywords = ['posição', 'posicao', 'position', 'pos'];
         const containerKeywords = ['contêiner', 'conteiner', 'container', 'unidade', 'unit nbr', 'unit'];
-        const shipKeywords = ['navio', 'ship', 'actual visit', 'ob actual visit'];
+        const shipKeywords = ['navio', 'ship', 'ob actual visit'];
 
         const normalizeHeader = (header: string) => {
             if (!header) return "";
