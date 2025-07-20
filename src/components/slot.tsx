@@ -29,6 +29,7 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFil
           "bg-destructive text-destructive-foreground": !slot.isBlocked && !!slot.isMisplaced,
           "bg-purple-600 text-white": !slot.isBlocked && !slot.isMisplaced && !slot.available && isShipFiltered,
           "bg-primary text-primary-foreground": !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.cargoType === 'reefer' && !isShipFiltered,
+          "bg-blue-500 text-white": !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.height === 'E' && !isShipFiltered,
           "bg-green-600 text-white": !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.cargoType === 'dry' && !isShipFiltered,
           "bg-card hover:bg-muted/50": slot.available,
         },
