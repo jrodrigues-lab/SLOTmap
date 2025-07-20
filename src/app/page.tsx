@@ -131,6 +131,7 @@ export default function Home() {
     const blockedLabels = new Set(slotsToKeepBlocked.map(s => s.label));
 
     const finalSlots = baseGrid.map(gridSlot => {
+      // First, handle slots that should be kept blocked
       if (blockedLabels.has(gridSlot.label)) {
         return {
           ...gridSlot,
@@ -140,19 +141,24 @@ export default function Home() {
       }
       
       const uploadedSlotData = uploadedData.get(gridSlot.label);
+      
+      // If there's data from the spreadsheet for this slot, update it
       if (uploadedSlotData) {
         updatedCount++;
         const cargoType = 'dry'; // Assuming 'dry' for now, can be expanded
         const isMisplaced = cargoType === 'reefer' && gridSlot.block.startsWith('A05') && gridSlot.height === 'E';
         return {
-          ...gridSlot,
+          ...gridSlot, // Keep all original properties from the grid
           available: false,
           containerId: uploadedSlotData.containerId,
           cargoType: cargoType,
           shipName: uploadedSlotData.shipName,
           isMisplaced: isMisplaced,
+          isBlocked: false, // Uploading data unblocks the slot unless explicitly kept blocked
         };
       }
+
+      // Otherwise, return the default (empty) slot from the grid
       return gridSlot;
     });
 
