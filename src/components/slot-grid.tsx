@@ -23,15 +23,18 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   const [shipFilter, setShipFilter] = useState('');
   
   const activeFilterSet = useMemo(() => {
-    if (shipFilter) {
-      return new Set(slots.filter(s => s.shipName === shipFilter).map(s => s.id));
-    }
     if (filter === 'blocked') {
       return new Set(slots.filter(s => s.isBlocked).map(s => s.id));
     }
     return null; 
-  }, [slots, shipFilter, filter]);
+  }, [slots, filter]);
 
+  const shipFilterSet = useMemo(() => {
+    if (shipFilter) {
+        return new Set(slots.filter(s => s.shipName === shipFilter).map(s => s.id));
+    }
+    return null;
+  }, [slots, shipFilter]);
   
   const handleShipFilterChange = (value: string) => {
     const newShipFilter = value === 'all' ? '' : value;
@@ -206,7 +209,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                                 }
                                 
                                 const isHidden = activeFilterSet ? !activeFilterSet.has(slot.id) : false;
-                                const isShipFiltered = !!shipFilter && !!activeFilterSet?.has(slot.id);
+                                const isShipFiltered = !!shipFilterSet?.has(slot.id);
 
                                 return (
                                   <div key={slot.id} className="border-r border-b border-border">
