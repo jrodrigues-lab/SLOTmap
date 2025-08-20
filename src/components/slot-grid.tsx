@@ -8,6 +8,7 @@ import { HardDriveUpload, Filter, X, Ship } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 
 
 interface SlotGridProps {
@@ -200,7 +201,12 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                               <div className="h-2.5 w-2.5 text-center font-bold text-[7px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                                  <button
                                     onClick={() => onBlockHeight(blockKey, h)}
-                                    className="hover:text-destructive transition-colors"
+                                    className={cn(
+                                      "transition-colors",
+                                      h === 'E'
+                                        ? "hover:text-warning"
+                                        : "hover:text-destructive"
+                                    )}
                                     aria-label={`Bloquear fileira ${h} no módulo ${blockKey}`}
                                     title={`Bloquear fileira ${h}`}
                                 >
