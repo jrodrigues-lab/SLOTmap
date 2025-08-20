@@ -59,10 +59,20 @@ export default function Home() {
           }
           
           const newAvailable = !slot.available;
-          // When making available, clear data. When occupying, generate data.
           const newContainerId = newAvailable ? undefined : (slot.containerId || `C${Math.floor(Math.random() * 900) + 100}${slot.label}`);
-          // Preserve cargoType if it exists, otherwise default to 'dry' when occupying
-          const newCargoType = newAvailable ? undefined : (slot.cargoType || 'dry');
+          
+          // When making a slot available, clear cargo type.
+          // When occupying, default to 'dry' if it's not already set.
+          // If already occupied, PRESERVE the existing cargo type.
+          let newCargoType: Slot['cargoType'];
+          if (newAvailable) { // Slot is being made available
+            newCargoType = undefined;
+          } else if (slot.available) { // Slot is being occupied for the first time
+            newCargoType = 'dry';
+          } else { // Slot is already occupied, preserve its type
+            newCargoType = slot.cargoType;
+          }
+          
           const isMisplaced = newCargoType === 'reefer' && slot.height === 'E';
 
           const updatedSlot = { 
