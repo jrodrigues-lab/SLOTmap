@@ -6,6 +6,7 @@ import SlotGrid from '@/components/slot-grid';
 import SuggestionTool from '@/components/suggestion-tool';
 import ExcelUploader, { UploadedSlotData } from '@/components/excel-uploader';
 import YardStats from '@/components/yard-stats';
+import MisplacedContainers from '@/components/misplaced-containers';
 import { generateInitialGrid } from '@/data/layout';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -314,6 +315,7 @@ export default function Home() {
             </div>
             <div className="lg:col-span-1 space-y-8">
               <YardStats slots={slots} />
+              <MisplacedContainers slots={slots} />
               <ExcelUploader onDataUpload={handleDataUpload} />
               <SuggestionTool slots={slots} onApplySuggestion={handleApplySuggestion} />
             </div>
