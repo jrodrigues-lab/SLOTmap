@@ -26,7 +26,7 @@ export function generateInitialGrid(): Slot[] {
           // The label is the full identifier, e.g., A020201A
           const label = `${blockKey}${streetPadded}${height}`;
           
-          const isPreBlocked = mainBlock === 'A02' && height === 'E';
+          const isPreBlocked = false; // All slots start unblocked now
 
           finalSlots.push({
             id: `slot-layout-${idCounter++}`,
