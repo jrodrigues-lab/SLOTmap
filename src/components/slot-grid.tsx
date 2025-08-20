@@ -179,7 +179,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                             <div key={`btn-header-${street}`} className="h-2.5 w-2.5 flex items-center justify-center bg-card border-r border-b border-border">
                               <button
                                 onClick={() => onBlockStreet(blockKey, street)}
-                                className="bg-destructive text-destructive-foreground rounded-full h-2 w-2 flex items-center justify-center text-xs hover:bg-destructive/80 transition-colors"
+                                className="bg-warning text-warning-foreground rounded-full h-2 w-2 flex items-center justify-center text-xs hover:bg-warning/80 transition-colors"
                                 aria-label={`Bloquear rua ${street} no módulo ${blockKey}`}
                                 title={`Bloquear rua ${street}`}
                               >
