@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 import type { Slot } from "@/types";
 import { Snowflake, Box, AlertTriangle, Ban } from "lucide-react";
@@ -5,10 +7,11 @@ import { Snowflake, Box, AlertTriangle, Ban } from "lucide-react";
 interface SlotProps {
   slot: Slot;
   onDoubleClick: (event: React.MouseEvent) => void;
+  isHidden?: boolean;
   isShipFiltered?: boolean;
 }
 
-export default function SlotComponent({ slot, onDoubleClick, isShipFiltered }: SlotProps) {
+export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFiltered }: SlotProps) {
   const Icon = slot.isConflict
     ? AlertTriangle
     : slot.isBlocked
@@ -16,6 +19,10 @@ export default function SlotComponent({ slot, onDoubleClick, isShipFiltered }: S
     : slot.isMisplaced
     ? AlertTriangle
     : slot.cargoType === 'reefer' ? Snowflake : Box;
+  
+  if (isHidden) {
+    return <div className="h-2.5 w-2.5 bg-muted/20" />;
+  }
   
   return (
     <button
