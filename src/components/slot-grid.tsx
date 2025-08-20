@@ -239,7 +239,10 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                         </div>
                         <div className="text-center bg-foreground text-background p-1 rounded-b-md font-mono text-[9px] leading-tight">
                             <div>{blockKey}</div>
-                            <div className="text-[7px] opacity-80">
+                            <div className={cn(
+                              "text-[8px] font-bold",
+                              availableSlotsInBlock > 0 ? "text-green-400" : "text-amber-400"
+                            )}>
                                 {`Disp: ${availableSlotsInBlock}/${totalOperationalSlots}`}
                             </div>
                         </div>
