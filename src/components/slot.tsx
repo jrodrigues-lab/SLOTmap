@@ -59,7 +59,10 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFil
             {renderSlot()}
           </TooltipTrigger>
           <TooltipContent>
-            <p>Carga Reefer em posição sem energia.</p>
+            <div className="text-sm">
+              <p><span className="font-semibold">Contêiner:</span> {slot.containerId}</p>
+              <p><span className="font-semibold">Navio:</span> {slot.shipName || 'N/A'}</p>
+            </div>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
