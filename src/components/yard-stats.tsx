@@ -12,7 +12,6 @@ interface YardStatsProps {
 export default function YardStats({ slots }: YardStatsProps) {
 
   const stats = useMemo(() => {
-    // Safety check: Ensure slots is a valid array before processing
     if (!slots || slots.length === 0) {
       return {
         occupiedSlots: 0,
@@ -24,22 +23,21 @@ export default function YardStats({ slots }: YardStatsProps) {
       };
     }
     
-    // Process only valid slot objects
     const validSlots = slots.filter(s => s && typeof s === 'object');
 
     const occupiedSlots = validSlots.filter(s => !s.available).length;
     const blockedSlots = validSlots.filter(s => s.isBlocked).length;
     
-    // Ensure slot has the 'block' property before accessing it
-    const trulyAvailableSlots = validSlots.filter(s => s.available && !s.isBlocked && s.block);
+    // Slots na altura 'E' não contam como disponíveis.
+    const trulyAvailableSlots = validSlots.filter(s => s.available && !s.isBlocked && s.block && s.height !== 'E');
     const availableCount = trulyAvailableSlots.length;
   
+    // Vagas para reefer também não podem estar no A02 ou na altura E
     const availableForReefer = trulyAvailableSlots.filter(
-      s => s.module !== 'A02' && s.height !== 'E'
+      s => s.module !== 'A02'
     ).length;
 
     const availableByBlock = trulyAvailableSlots.reduce((acc, slot) => {
-      // Additional safety for substring
       const blockKey = slot.module ? slot.module : 'UNK';
       if (!acc[blockKey]) {
         acc[blockKey] = 0;

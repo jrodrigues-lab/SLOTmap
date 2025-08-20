@@ -158,9 +158,11 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     const streetsInBlock = [...new Set(blockSlots.map(s => s.street))].sort((a,b) => parseInt(a, 10) - parseInt(b, 10));
                     const heightsInBlock = [...new Set(blockSlots.map(s => s.height))].sort((a,b) => b.localeCompare(a));
                     
-                    const blockedSlotsInBlock = blockSlots.filter(s => s.isBlocked).length;
-                    const availableSlotsInBlock = blockSlots.filter(s => s.available && !s.isBlocked).length;
-                    const totalOperationalSlots = blockSlots.length - blockedSlotsInBlock;
+                    const operationalSlots = blockSlots.filter(s => s.height !== 'E');
+                    const blockedSlotsInBlock = operationalSlots.filter(s => s.isBlocked).length;
+                    const availableSlotsInBlock = operationalSlots.filter(s => s.available && !s.isBlocked).length;
+                    const totalOperationalSlots = operationalSlots.length - blockedSlotsInBlock;
+
 
                     return (
                       <div key={blockKey} className="flex-shrink-0">
