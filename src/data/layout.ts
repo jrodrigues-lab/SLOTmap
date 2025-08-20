@@ -26,10 +26,13 @@ export function generateInitialGrid(): Slot[] {
           // The label is the full identifier, e.g., A020201A
           const label = `${blockKey}${streetPadded}${height}`;
           
+          const isPreBlocked = mainBlock === 'A02' && height === 'E';
+
           finalSlots.push({
             id: `slot-layout-${idCounter++}`,
             label: label,
-            available: true,
+            available: !isPreBlocked,
+            isBlocked: isPreBlocked,
             block: blockKey,
             street: street.toString(),
             module: mainBlock,

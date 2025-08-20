@@ -165,8 +165,26 @@ export default function Home() {
 
     const finalSlots = baseGrid.map(gridSlot => {
       const uploadedSlotData = uploadedData.get(gridSlot.label);
-      const isBlocked = blockedLabels.has(gridSlot.label);
-      const isConflict = isBlocked && !!uploadedSlotData;
+
+      // Regra especial para A02, Altura E: Desbloquear se houver contêiner na planilha
+      if (gridSlot.module === 'A02' && gridSlot.height === 'E' && uploadedSlotData) {
+        updatedCount++;
+        const cargoType = uploadedSlotData.cargoType || 'dry';
+        const isMisplaced = cargoType === 'reefer' && gridSlot.height === 'E';
+        return {
+          ...gridSlot,
+          isBlocked: false, // Desbloqueia automaticamente
+          available: false,
+          isConflict: false,
+          containerId: uploadedSlotData.containerId,
+          shipName: uploadedSlotData.shipName,
+          cargoType: cargoType,
+          isMisplaced: isMisplaced,
+        };
+      }
+      
+      const isManuallyBlocked = blockedLabels.has(gridSlot.label);
+      const isConflict = isManuallyBlocked && !!uploadedSlotData;
 
       if (isConflict) {
         conflictCount++;
@@ -182,7 +200,7 @@ export default function Home() {
         };
       }
 
-      if (isBlocked) {
+      if (isManuallyBlocked) {
         return {
           ...gridSlot, 
           isBlocked: true,
@@ -212,7 +230,7 @@ export default function Home() {
         };
       }
 
-      return gridSlot;
+      return gridSlot; // Retorna o slot da grade base (que já tem A02 E bloqueado)
     });
 
     setSlots(finalSlots);
@@ -234,7 +252,7 @@ export default function Home() {
   };
 
   const handleDataUpload = (uploadedData: Map<string, UploadedSlotData>) => {
-    const currentlyBlockedSlots = slots.filter(s => s.isBlocked);
+    const currentlyBlockedSlots = slots.filter(s => s.isBlocked && !(s.module === 'A02' && s.height === 'E'));
     if (currentlyBlockedSlots.length > 0) {
       setPendingUpload({ uploadedData, currentlyBlockedSlots });
       setKeepBlockedSelection(new Set(currentlyBlockedSlots.map(s => s.id)));
