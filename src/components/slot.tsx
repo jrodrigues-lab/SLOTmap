@@ -51,7 +51,7 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFil
     </button>
   );
 
-  if (slot.isMisplaced) {
+  if (slot.isMisplaced || (!slot.available && !slot.isBlocked)) {
     return (
       <TooltipProvider>
         <Tooltip>
