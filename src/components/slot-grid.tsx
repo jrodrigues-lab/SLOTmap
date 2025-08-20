@@ -157,6 +157,9 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
 
                     const streetsInBlock = [...new Set(blockSlots.map(s => s.street))].sort((a,b) => parseInt(a, 10) - parseInt(b, 10));
                     const heightsInBlock = [...new Set(blockSlots.map(s => s.height))].sort((a,b) => b.localeCompare(a));
+                    
+                    const totalSlotsInBlock = blockSlots.length;
+                    const availableSlotsInBlock = blockSlots.filter(s => s.available && !s.isBlocked).length;
 
                     return (
                       <div key={blockKey} className="flex-shrink-0">
@@ -225,7 +228,12 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                             </React.Fragment>
                           ))}
                         </div>
-                        <div className="text-center bg-foreground text-background p-1 rounded-b-md font-mono text-[9px]">{blockKey}</div>
+                        <div className="text-center bg-foreground text-background p-1 rounded-b-md font-mono text-[9px] leading-tight">
+                            <div>{blockKey}</div>
+                            <div className="text-[7px] opacity-80">
+                                {`Disp: ${availableSlotsInBlock}/${totalSlotsInBlock}`}
+                            </div>
+                        </div>
                       </div>
                     );
                   })}
