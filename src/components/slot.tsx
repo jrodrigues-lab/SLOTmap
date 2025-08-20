@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils";
 import type { Slot } from "@/types";
 import { Snowflake, Box, AlertTriangle, Ban } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface SlotProps {
   slot: Slot;
@@ -23,8 +24,8 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFil
   if (isHidden) {
     return <div className="h-2.5 w-2.5 bg-muted/20" />;
   }
-  
-  return (
+
+  const renderSlot = () => (
     <button
       onDoubleClick={onDoubleClick}
       aria-pressed={!slot.available}
@@ -34,8 +35,7 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFil
         "focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-accent focus:z-10",
         {
           "bg-red-600 text-white": !!slot.isConflict,
-          "bg-orange-500 text-white": !slot.isConflict && !!slot.isBlocked && slot.height === 'E',
-          "bg-warning text-warning-foreground": !slot.isConflict && !!slot.isBlocked && slot.height !== 'E',
+          "bg-warning text-warning-foreground": !slot.isConflict && !!slot.isBlocked,
           "bg-destructive text-destructive-foreground": !slot.isConflict && !slot.isBlocked && !!slot.isMisplaced,
           "bg-purple-600 text-white": !slot.isConflict && !slot.isBlocked && !slot.isMisplaced && !slot.available && isShipFiltered,
           "bg-gray-700 text-white": !slot.isConflict && !slot.isBlocked && !slot.isMisplaced && !slot.available && slot.height === 'E' && !isShipFiltered,
@@ -45,9 +45,26 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFil
         },
       )}
     >
-      {(!slot.available || slot.isBlocked || slot.isConflict) && (
+      {(!slot.available || slot.isBlocked || slot.isConflict || slot.isMisplaced) && (
         <Icon className="h-2 w-2 opacity-80" />
       )}
     </button>
   );
+
+  if (slot.isMisplaced) {
+    return (
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            {renderSlot()}
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>Carga Reefer em posição sem energia.</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    )
+  }
+  
+  return renderSlot();
 }
