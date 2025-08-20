@@ -239,7 +239,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                         </div>
                         <div className={cn(
                           "text-center text-background p-1 rounded-b-md font-mono text-[9px] leading-tight",
-                           (blockKey === 'A0238' || blockKey === 'A0242') ? "bg-blue-600" : "bg-foreground"
+                           (blockKey === 'A0238' || blockKey === 'A0242') ? "bg-info" : "bg-foreground"
                           )}>
                             <div>{blockKey}</div>
                             <div className={cn(
