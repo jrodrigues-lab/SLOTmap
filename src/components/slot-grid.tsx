@@ -151,7 +151,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               const sortedBlockKeys = Object.keys(groupedByBlock).sort((a, b) => a.localeCompare(b));
 
               return (
-                <div key={moduleKey} className="flex items-start gap-x-2 gap-y-4 flex-wrap">
+                <div key={moduleKey} className="flex items-start gap-x-2 gap-y-4">
                   {sortedBlockKeys.map(blockKey => {
                     const blockSlots = groupedByBlock[blockKey];
                     const blockSlotsMap = new Map(blockSlots.map(s => [`${s.street}-${s.height}`, s]));
@@ -261,5 +261,3 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
     </Card>
   );
 }
-
-    
