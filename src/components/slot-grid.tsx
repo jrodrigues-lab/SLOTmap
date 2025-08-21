@@ -238,12 +238,12 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                           ))}
                         </div>
                         <div className={cn(
-                          "text-center text-background p-1 rounded-b-md font-mono text-[9px] leading-tight",
+                          "text-center text-background p-1 rounded-b-md font-mono text-[8px] leading-tight",
                            (blockKey === 'A0238' || blockKey === 'A0242') ? "bg-destructive" : "bg-foreground"
                           )}>
                             <div>{blockKey}</div>
                             <div className={cn(
-                              "text-[8px] font-bold",
+                              "text-[7px] font-bold",
                               availableSlotsInBlock > 0 ? "text-green-400" : "text-amber-400"
                             )}>
                                 {`Disp: ${availableSlotsInBlock}/${totalOperationalSlots}`}
@@ -261,3 +261,5 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
     </Card>
   );
 }
+
+    
