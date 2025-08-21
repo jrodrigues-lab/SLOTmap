@@ -292,9 +292,9 @@ export default function Home() {
   return (
     <>
       <div className="flex flex-col min-h-screen">
-        <header className="py-4">
-          <div className="container mx-auto text-center">
-            <h1 className="text-2xl md:text-3xl font-bold font-headline text-primary tracking-tight">
+        <header className="py-4 px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold font-headline text-primary tracking-tight">
               SlotMapper
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
@@ -302,9 +302,9 @@ export default function Home() {
             </p>
           </div>
         </header>
-        <main className="flex-grow container mx-auto p-4 md:p-0">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-            <div className="lg:col-span-2 space-y-8">
+        <main className="flex-grow px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-8 items-start">
+            <div className="lg:col-span-2 xl:col-span-3 space-y-8">
               <SlotGrid 
                 slots={slots} 
                 uniqueShips={uniqueShips} 
@@ -313,7 +313,7 @@ export default function Home() {
                 onBlockHeight={handleBlockHeight}
               />
             </div>
-            <div className="lg:col-span-1 space-y-8">
+            <div className="lg:col-span-1 xl:col-span-1 space-y-8">
               <YardStats slots={slots} />
               <MisplacedContainers slots={slots} />
               <ExcelUploader onDataUpload={handleDataUpload} />
@@ -321,8 +321,8 @@ export default function Home() {
             </div>
           </div>
         </main>
-        <footer className="py-6 mt-8">
-          <div className="container mx-auto text-center text-sm text-muted-foreground">
+        <footer className="py-6 mt-8 px-4 sm:px-6 lg:px-8">
+          <div className="text-center text-sm text-muted-foreground">
             <p>Powered by AI. Construído para eficiência.</p>
           </div>
         </footer>
@@ -382,5 +382,3 @@ export default function Home() {
     </>
   );
 }
-
-    
