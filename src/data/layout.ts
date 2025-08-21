@@ -7,9 +7,9 @@ export function generateInitialGrid(): Slot[] {
   let idCounter = 1;
   const mainBlocks = ['A02', 'A03', 'A04', 'A05', 'A06', 'A07', 'A08', 'A09'];
   
-  // Dynamically generate sub-modules. They are pairs starting from 02 and incrementing by 4, so 02, 06, 10, 14, etc.
+  // Dynamically generate sub-modules. They are pairs starting from 06 and incrementing by 4, so 06, 10, 14, etc.
   const subModules: string[] = [];
-  for (let i = 2; i <= 46; i += 4) {
+  for (let i = 6; i <= 46; i += 4) {
     subModules.push(i.toString().padStart(2, '0'));
   }
 
@@ -18,12 +18,12 @@ export function generateInitialGrid(): Slot[] {
 
   mainBlocks.forEach(mainBlock => {
     subModules.forEach(subModule => {
-      // The block key is the main block + submodule, e.g., A0202, A0306
+      // The block key is the main block + submodule, e.g., A0206, A0310
       const blockKey = `${mainBlock}${subModule}`;
       for(let street = 1; street <= finalStreetCount; street++) {
         for(const height of finalHeights) {
           const streetPadded = street.toString().padStart(2, '0');
-          // The label is the full identifier, e.g., A020201A
+          // The label is the full identifier, e.g., A020601A
           const label = `${blockKey}${streetPadded}${height}`;
           
           const isPreBlocked = false; // All slots start unblocked now
