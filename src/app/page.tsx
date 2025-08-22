@@ -294,10 +294,10 @@ export default function Home() {
       <div className="flex flex-col min-h-screen">
         <header className="py-4 px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h1 className="text-2xl font-bold font-headline text-primary tracking-tight">
+            <h1 className="text-xl font-bold font-headline text-primary tracking-tight">
               SlotMapper
             </h1>
-            <p className="text-sm text-muted-foreground mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               Gerencie e otimize de forma inteligente a disponibilidade de suas posições.
             </p>
           </div>

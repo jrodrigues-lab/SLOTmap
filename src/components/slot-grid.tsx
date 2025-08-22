@@ -9,6 +9,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { Separator } from "./ui/separator";
 
 
 interface SlotGridProps {
@@ -77,8 +78,8 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   return (
     <Card className="shadow-lg">
       <CardHeader>
-        <CardTitle className="font-headline">Mapa de Posições do Pátio</CardTitle>
-        <CardDescription>
+        <CardTitle className="font-headline text-xl">Mapa de Posições do Pátio</CardTitle>
+        <CardDescription className="text-xs">
           Clique duas vezes para ocupar/liberar. Shift + Duplo Clique para bloquear/desbloquear. Use 'X' para bloquear uma rua inteira e clique na letra da fileira para bloquear a fileira.
         </CardDescription>
         <div className="pt-4 border-t mt-4 space-y-4">
@@ -135,9 +136,13 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
             </p>
           </div>
         ) : (
-          <div className="flex flex-col items-start gap-y-6 p-1">
+          <div className="flex flex-col items-start gap-y-8 p-1">
             {gridData.sortedModuleKeys.map(moduleKey => {
               const moduleSlots = gridData.groupedByModule[moduleKey];
+              
+              const moduleOperationalSlots = moduleSlots.filter(s => s.height !== 'E');
+              const moduleAvailableSlots = moduleOperationalSlots.filter(s => s.available && !s.isBlocked).length;
+              const moduleTotalOperationalSlots = moduleOperationalSlots.length;
 
               const groupedByBlock = moduleSlots.reduce((acc, slot) => {
                 const key = slot.block;
@@ -151,7 +156,20 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               const sortedBlockKeys = Object.keys(groupedByBlock).sort((a, b) => a.localeCompare(b));
 
               return (
-                <div key={moduleKey} className="flex items-start gap-x-2 gap-y-4">
+                <div key={moduleKey} className="w-full">
+                  <div className="mb-2">
+                    <h3 className="text-lg font-bold font-headline text-primary tracking-tight">
+                        Módulo {moduleKey}: 
+                        <span className={cn(
+                            "ml-2",
+                            moduleAvailableSlots > 0 ? "text-green-500" : "text-amber-500"
+                        )}>
+                           {moduleAvailableSlots}/{moduleTotalOperationalSlots} disponíveis
+                        </span>
+                    </h3>
+                    <Separator className="mt-1 bg-border/70" />
+                  </div>
+                  <div className="flex items-start gap-x-2 gap-y-4">
                   {sortedBlockKeys.map(blockKey => {
                     const blockSlots = groupedByBlock[blockKey];
                     const blockSlotsMap = new Map(blockSlots.map(s => [`${s.street}-${s.height}`, s]));
@@ -238,12 +256,12 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                           ))}
                         </div>
                         <div className={cn(
-                          "text-center text-background p-1 rounded-b-md font-mono text-[8px] leading-tight",
+                          "text-center text-background p-1 rounded-b-md font-mono text-[7px] leading-tight",
                            (blockKey === 'A0238' || blockKey === 'A0242') ? "bg-destructive" : "bg-foreground"
                           )}>
                             <div>{blockKey}</div>
                             <div className={cn(
-                              "text-[7px] font-bold",
+                              "text-[6px] font-bold",
                               availableSlotsInBlock > 0 ? "text-green-400" : "text-amber-400"
                             )}>
                                 {`Disp: ${availableSlotsInBlock}/${totalOperationalSlots}`}
@@ -252,6 +270,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                       </div>
                     );
                   })}
+                  </div>
                 </div>
               )
             })}
