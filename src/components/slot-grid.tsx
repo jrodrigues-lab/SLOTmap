@@ -145,25 +145,22 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               
               if (moduleKey === 'A02' && hasOccupiedSlots) {
                   const revezamentoActive = moduleSlots.some(s => s.block === 'A0242' && s.cargoType === 'reefer');
-
-                  const gateSubModules = revezamentoActive
-                    ? ['06','10','14','18','22','26','30','34']
-                    : ['06','10','14','18','22','26','30','34','38'];
-                  
+                  const gateSubModules = revezamentoActive ? ['06', '10', '14', '18', '22', '26', '30', '34'] : ['06', '10', '14', '18', '22', '26', '30', '34', '38'];
                   const gateBlockKeys = gateSubModules.map(sm => `A02${sm}`);
-                  
+
                   const gateSlots = moduleSlots.filter(s => gateBlockKeys.includes(s.block) && s.height !== 'E');
                   const revezamentoSlots = moduleSlots.filter(s => (s.block === 'A0238' || s.block === 'A0242') && s.height !== 'E');
 
                   const capacity = gateSlots.length;
                   const blockedInGate = gateSlots.filter(s => s.isBlocked).length;
+                  const occupiedInRevezamento = revezamentoActive ? revezamentoSlots.filter(s => !s.available).length : 0;
                   const occupiedInGate = gateSlots.filter(s => !s.available && !s.isBlocked).length;
                   const availableInGate = gateSlots.filter(s => s.available && !s.isBlocked).length;
-                  const occupiedInRevezamento = revezamentoActive ? revezamentoSlots.filter(s => !s.available).length : 0;
                   
-                  const containersForShip = shipFilter ? gateSlots.filter(s => s.shipName === shipFilter && !s.isBlocked).length : 0;
+                  const containersForShip = shipFilter ? gateSlots.filter(s => s.shipName === shipFilter && !s.isBlocked && !s.available).length : 0;
+                  const uniqueShipsInGate = new Set(gateSlots.filter(s => s.shipName && !s.available && !s.isBlocked).map(s => s.shipName)).size;
 
-                  const occupiedPercentage = capacity > 0 ? ((occupiedInGate + blockedInGate) / capacity) * 100 : 0;
+                  const occupiedPercentage = capacity > 0 ? ((capacity - availableInGate) / capacity) * 100 : 0;
 
                   statsDisplay = (
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] sm:text-xs">
@@ -182,9 +179,9 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                             </div>
                         )}
                         {shipFilter && (
-                          <div className="flex items-baseline gap-1.5">
+                           <div className="flex items-baseline gap-1.5">
                             <span className="font-semibold text-muted-foreground">NAV</span>
-                            <span className="font-bold text-lg text-purple-600">{containersForShip}</span>
+                            <span className="font-bold text-lg text-black dark:text-white">{containersForShip}</span>
                           </div>
                         )}
                         <div className="flex items-baseline gap-1.5">
@@ -207,7 +204,6 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     </span>
                  );
               }
-
 
               const groupedByBlock = moduleSlots.reduce((acc, slot) => {
                 const key = slot.block;
