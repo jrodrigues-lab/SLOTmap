@@ -140,9 +140,23 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
             {gridData.sortedModuleKeys.map(moduleKey => {
               const moduleSlots = gridData.groupedByModule[moduleKey];
               
-              const moduleOperationalSlots = moduleSlots.filter(s => s.height !== 'E');
+              const isSpecialBlock = moduleKey === 'A02';
+
+              const rhBlock42Exists = isSpecialBlock && moduleSlots.some(s => s.block.endsWith('42') && s.containerId === 'RH');
+
+              const endSubModule = rhBlock42Exists ? 34 : 38;
+
+              const filteredSlots = isSpecialBlock 
+                ? moduleSlots.filter(s => {
+                    const subModule = parseInt(s.block.substring(3, 5), 10);
+                    return subModule >= 6 && subModule <= endSubModule;
+                  })
+                : moduleSlots;
+
+              const moduleOperationalSlots = filteredSlots.filter(s => s.height !== 'E');
               const moduleAvailableSlots = moduleOperationalSlots.filter(s => s.available && !s.isBlocked).length;
               const moduleTotalOperationalSlots = moduleOperationalSlots.length;
+
 
               const groupedByBlock = moduleSlots.reduce((acc, slot) => {
                 const key = slot.block;
@@ -257,7 +271,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                         </div>
                         <div className={cn(
                           "text-center text-background p-1 rounded-b-md font-mono text-[7px] leading-tight",
-                           (blockKey === 'A0238' || blockKey === 'A0242') ? "bg-destructive" : "bg-foreground"
+                           (blockKey.endsWith('38') || blockKey.endsWith('42')) ? "bg-destructive" : "bg-foreground"
                           )}>
                             <div className="text-[9px]">{blockKey}</div>
                             <div className={cn(
