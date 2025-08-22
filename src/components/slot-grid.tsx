@@ -158,7 +158,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     const bloq = gateSlots.filter(s => s.isBlocked).length;
                     const rev = revezamentoSlots.filter(s => !s.available).length;
                     const crt = gateSlots.filter(s => !s.available && !s.isBlocked).length;
-                    const gate = cap - bloq - crt;
+                    const gate = gateSlots.filter(s => s.available && !s.isBlocked).length;
 
                     statsDisplay = (
                       <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] sm:text-xs">
