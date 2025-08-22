@@ -142,23 +142,23 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               
               const isSpecialBlockA02 = moduleKey === 'A02';
 
-              const rhBlock42Exists = isSpecialBlockA02 && moduleSlots.some(s => s.block === `${moduleKey}42` && s.containerId === 'RH');
+              const reeferIn42Exists = isSpecialBlockA02 && moduleSlots.some(s => s.block === `${moduleKey}42` && s.cargoType === 'reefer');
               
               let statsDisplay;
               
               if (isSpecialBlockA02) {
-                  const subModulesToCount = [];
+                  const subModulesForCapacity = [];
                   for (let i = 6; i <= 38; i += 4) {
-                      subModulesToCount.push(`${moduleKey}${i.toString().padStart(2, '0')}`);
+                    subModulesForCapacity.push(`${moduleKey}${i.toString().padStart(2, '0')}`);
                   }
                   
-                  const capacitySlots = moduleSlots.filter(s => subModulesToCount.includes(s.block) && s.height !== 'E');
+                  const capacitySlots = moduleSlots.filter(s => subModulesForCapacity.includes(s.block) && s.height !== 'E');
                   const capacity = capacitySlots.length;
 
                   let revezamentoTotal = 0;
                   let dispGate = capacity;
 
-                  if (rhBlock42Exists) {
+                  if (reeferIn42Exists) {
                       const revezamentoBlocks = [`${moduleKey}38`, `${moduleKey}42`];
                       const revezamentoSlots = moduleSlots.filter(s => revezamentoBlocks.includes(s.block) && s.height !== 'E' && !s.available);
                       revezamentoTotal = revezamentoSlots.length;
@@ -224,7 +224,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     const availableSlotsInBlock = operationalSlots.filter(s => s.available && !s.isBlocked).length;
                     const totalOperationalSlots = operationalSlots.length - blockedSlotsInBlock;
 
-                    const isConditionalBlock = rhBlock42Exists && (blockKey.endsWith('38') || blockKey.endsWith('42'));
+                    const isConditionalBlock = reeferIn42Exists && (blockKey.endsWith('38') || blockKey.endsWith('42'));
 
 
                     return (
