@@ -147,45 +147,44 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               let statsDisplay;
               
               if (isSpecialBlockA02) {
-                  const subModulesForCapacity = [];
-                  for (let i = 6; i <= 38; i += 4) {
-                    subModulesForCapacity.push(`${moduleKey}${i.toString().padStart(2, '0')}`);
-                  }
-                  
-                  const capacitySlots = moduleSlots.filter(s => subModulesForCapacity.includes(s.block) && s.height !== 'E');
-                  const capacity = capacitySlots.length;
+                const subModulesForCapacity = [];
+                for (let i = 6; i <= 38; i += 4) {
+                  subModulesForCapacity.push(`${moduleKey}${i.toString().padStart(2, '0')}`);
+                }
+                
+                const capacitySlots = moduleSlots.filter(s => subModulesForCapacity.includes(s.block) && s.height !== 'E');
+                const totalCapacity = capacitySlots.length;
+                
+                if (reeferIn42Exists) {
+                    const revezamentoBlocks = [`${moduleKey}38`, `${moduleKey}42`];
+                    const revezamentoSlots = moduleSlots.filter(s => revezamentoBlocks.includes(s.block) && s.height !== 'E' && !s.available);
+                    const revezamentoTotal = revezamentoSlots.length;
 
-                  let revezamentoTotal = 0;
-                  let dispGate = capacity;
+                    const blockedInCapacity = capacitySlots.filter(s => s.isBlocked).length;
+                    const dispGate = totalCapacity - blockedInCapacity - revezamentoTotal;
 
-                  if (reeferIn42Exists) {
-                      const revezamentoBlocks = [`${moduleKey}38`, `${moduleKey}42`];
-                      const revezamentoSlots = moduleSlots.filter(s => revezamentoBlocks.includes(s.block) && s.height !== 'E' && !s.available);
-                      revezamentoTotal = revezamentoSlots.length;
-                      dispGate = capacity - revezamentoTotal;
-
-                      statsDisplay = (
-                        <div className="flex gap-x-2 sm:gap-x-4 text-[10px] sm:text-xs">
-                            <span className="font-semibold">CAPACIDADE: <span className="font-bold text-foreground">{capacity}</span></span>
-                            <span className="font-semibold text-destructive">REVEZAMENTO: <span className="font-bold">{revezamentoTotal}</span></span>
-                            <span className="font-semibold text-green-500">DISP GATE: <span className="font-bold">{dispGate}</span></span>
-                        </div>
-                      );
-                  } else {
-                     const availableSlotsInCapacity = capacitySlots.filter(s => s.available && !s.isBlocked).length;
-                     statsDisplay = (
-                        <span className={cn(availableSlotsInCapacity > 0 ? "text-green-500" : "text-amber-500")}>
-                           {availableSlotsInCapacity}/{capacity} disponíveis
-                        </span>
-                     );
-                  }
-
+                    statsDisplay = (
+                      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] sm:text-xs">
+                          <span className="font-semibold">CAP.TOTAL: <span className="font-bold text-foreground">{totalCapacity}</span></span>
+                          <span className="font-semibold text-amber-500">BLOQU.: <span className="font-bold">{blockedInCapacity}</span></span>
+                          <span className="font-semibold text-destructive">REVZ.: <span className="font-bold">{revezamentoTotal}</span></span>
+                          <span className="font-semibold text-green-500">DISP GATE: <span className="font-bold">{dispGate}</span></span>
+                      </div>
+                    );
+                } else {
+                   const availableSlotsInCapacity = capacitySlots.filter(s => s.available && !s.isBlocked).length;
+                   statsDisplay = (
+                      <span className={cn(availableSlotsInCapacity > 0 ? "text-green-500" : "text-amber-500", "font-semibold")}>
+                         {availableSlotsInCapacity}/{totalCapacity} disponíveis
+                      </span>
+                   );
+                }
               } else {
                 const moduleOperationalSlots = moduleSlots.filter(s => s.height !== 'E');
                 const moduleAvailableSlots = moduleOperationalSlots.filter(s => s.available && !s.isBlocked).length;
                 const moduleTotalOperationalSlots = moduleOperationalSlots.length;
                 statsDisplay = (
-                    <span className={cn(moduleAvailableSlots > 0 ? "text-green-500" : "text-amber-500")}>
+                    <span className={cn(moduleAvailableSlots > 0 ? "text-green-500" : "text-amber-500", "font-semibold")}>
                        {moduleAvailableSlots}/{moduleTotalOperationalSlots} disponíveis
                     </span>
                 );
