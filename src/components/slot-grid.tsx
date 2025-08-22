@@ -162,7 +162,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
 
                     const blockedInCapacity = capacitySlots.filter(s => s.isBlocked).length;
                     
-                    const gateCapacityBase = 168; // 216 - 48 (slots 38 and 42)
+                    const gateCapacityBase = 168; 
                     const gateBlockedSlots = moduleSlots.filter(s => {
                         const subModuleNumber = parseInt(s.block.slice(3), 10);
                         return s.isBlocked && s.height !== 'E' && subModuleNumber >= 6 && subModuleNumber <= 34;
