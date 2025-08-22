@@ -5,7 +5,6 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import SlotComponent from "@/components/slot";
 import type { Slot } from "@/types";
 import { HardDriveUpload, Filter, X, Ship } from "lucide-react";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
@@ -124,7 +123,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                   const containersForShip = shipFilter ? gateSlots.filter(s => s.shipName === shipFilter && !s.isBlocked && !s.available).length : 0;
                   const uniqueShipsInGate = new Set(gateSlots.filter(s => s.shipName && !s.available && !s.isBlocked).map(s => s.shipName)).size;
 
-                  const occupiedPercentage = capacity > 0 ? ((capacity - availableInGate) / capacity) * 100 : 0;
+                  const occupiedPercentage = capacity > 0 ? ((occupiedInGate + blockedInGate + occupiedInRevezamento) / capacity) * 100 : 0;
 
                   statsDisplay = (
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] sm:text-xs">
@@ -146,6 +145,12 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                            <div className="flex items-baseline gap-1.5">
                             <span className="font-semibold text-muted-foreground">NAV</span>
                             <span className="font-bold text-lg text-black dark:text-white">{containersForShip}</span>
+                          </div>
+                        )}
+                        {!shipFilter && (
+                           <div className="flex items-baseline gap-1.5">
+                            <span className="font-semibold text-muted-foreground">NAV</span>
+                            <span className="font-bold text-lg text-black dark:text-white">{uniqueShipsInGate}</span>
                           </div>
                         )}
                         <div className="flex items-baseline gap-1.5">
@@ -183,7 +188,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               return (
                 <div key={moduleKey} className="w-full">
                   <div className="mb-2">
-                    <h3 className="text-lg font-bold font-headline text-primary tracking-tight flex items-center gap-4">
+                    <h3 className="text-lg font-bold font-headline text-foreground tracking-tight flex items-center gap-4">
                         {moduleKey}
                         <div className="text-xs font-medium text-muted-foreground">{statsDisplay}</div>
                     </h3>
