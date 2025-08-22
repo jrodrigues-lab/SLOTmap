@@ -147,39 +147,31 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               let statsDisplay;
               
               if (isSpecialBlockA02) {
-                const subModulesForCapacity = [];
-                for (let i = 6; i <= 38; i += 4) {
-                  subModulesForCapacity.push(`${moduleKey}${i.toString().padStart(2, '0')}`);
-                }
-                
-                const capacitySlots = moduleSlots.filter(s => subModulesForCapacity.includes(s.block) && s.height !== 'E');
-                const totalCapacity = capacitySlots.length;
-                
                 if (reeferIn42Exists) {
-                    const subModulesForRevezamento = [`${moduleKey}38`, `${moduleKey}42`];
-                    const revezamentoSlots = moduleSlots.filter(s => subModulesForRevezamento.includes(s.block) && s.height !== 'E' && !s.available);
-                    const revezamentoTotal = revezamentoSlots.length;
-
-                    const blockedInCapacity = capacitySlots.filter(s => s.isBlocked).length;
+                    const gateSubModules = ['06','10','14','18','22','26','30','34'].map(sm => `${moduleKey}${sm}`);
+                    const revezamentoSubModules = [`${moduleKey}38`, `${moduleKey}42`];
                     
-                    const gateCapacityBase = 168; 
-                    const gateBlockedSlots = moduleSlots.filter(s => {
-                        const subModuleNumber = parseInt(s.block.slice(3), 10);
-                        return s.isBlocked && s.height !== 'E' && subModuleNumber >= 6 && subModuleNumber <= 34;
-                    }).length;
-                    
-                    const dispGate = gateCapacityBase - gateBlockedSlots;
+                    const gateSlots = moduleSlots.filter(s => gateSubModules.includes(s.block) && s.height !== 'E');
+                    const revezamentoSlots = moduleSlots.filter(s => revezamentoSubModules.includes(s.block) && s.height !== 'E');
 
+                    const cap = 168; 
+                    const bloq = gateSlots.filter(s => s.isBlocked).length;
+                    const rev = revezamentoSlots.filter(s => !s.available).length;
+                    const crt = gateSlots.filter(s => !s.available && !s.isBlocked).length;
+                    const gate = cap - bloq - crt;
 
                     statsDisplay = (
                       <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] sm:text-xs">
-                          <span className="font-semibold">CAP.TOTAL: <span className="font-bold text-foreground">{totalCapacity}</span></span>
-                          <span className="font-semibold text-amber-500">BLOQU.: <span className="font-bold">{blockedInCapacity}</span></span>
-                          <span className="font-semibold text-destructive">REVZ.: <span className="font-bold">{revezamentoTotal}</span></span>
-                          <span className="font-semibold text-green-500">DISP GATE: <span className="font-bold">{dispGate}</span></span>
+                          <span className="font-semibold">CAP: <span className="font-bold text-foreground">{cap}</span></span>
+                          <span className="font-semibold text-amber-500">BLOQ: <span className="font-bold">{bloq}</span></span>
+                          <span className="font-semibold text-destructive">REV: <span className="font-bold">{rev}</span></span>
+                          <span className="font-semibold text-blue-500">CRT: <span className="font-bold">{crt}</span></span>
+                          <span className="font-semibold text-green-500">GATE: <span className="font-bold">{gate}</span></span>
                       </div>
                     );
                 } else {
+                   const capacitySlots = moduleSlots.filter(s => s.height !== 'E' && parseInt(s.block.slice(3),10) >= 6 && parseInt(s.block.slice(3),10) <= 38)
+                   const totalCapacity = capacitySlots.length;
                    const availableSlotsInCapacity = capacitySlots.filter(s => s.available && !s.isBlocked).length;
                    statsDisplay = (
                       <span className={cn(availableSlotsInCapacity > 0 ? "text-green-500" : "text-amber-500", "font-semibold")}>
