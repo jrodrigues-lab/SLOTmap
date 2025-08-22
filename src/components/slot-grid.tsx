@@ -156,12 +156,20 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                 const totalCapacity = capacitySlots.length;
                 
                 if (reeferIn42Exists) {
-                    const revezamentoBlocks = [`${moduleKey}38`, `${moduleKey}42`];
-                    const revezamentoSlots = moduleSlots.filter(s => revezamentoBlocks.includes(s.block) && s.height !== 'E' && !s.available);
+                    const subModulesForRevezamento = [`${moduleKey}38`, `${moduleKey}42`];
+                    const revezamentoSlots = moduleSlots.filter(s => subModulesForRevezamento.includes(s.block) && s.height !== 'E' && !s.available);
                     const revezamentoTotal = revezamentoSlots.length;
 
                     const blockedInCapacity = capacitySlots.filter(s => s.isBlocked).length;
-                    const dispGate = totalCapacity - blockedInCapacity - revezamentoTotal;
+                    
+                    const gateCapacityBase = 168; // 216 - 48 (slots 38 and 42)
+                    const gateBlockedSlots = moduleSlots.filter(s => {
+                        const subModuleNumber = parseInt(s.block.slice(3), 10);
+                        return s.isBlocked && s.height !== 'E' && subModuleNumber >= 6 && subModuleNumber <= 34;
+                    }).length;
+                    
+                    const dispGate = gateCapacityBase - gateBlockedSlots;
+
 
                     statsDisplay = (
                       <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] sm:text-xs">
