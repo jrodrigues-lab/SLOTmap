@@ -23,6 +23,8 @@ interface SlotGridProps {
 export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStreet, onBlockHeight }: SlotGridProps) {
   const [filter, setFilter] = useState<'all' | 'blocked'>('all');
   const [shipFilter, setShipFilter] = useState('');
+
+  const hasOccupiedSlots = useMemo(() => slots.some(s => !s.available), [slots]);
   
   const activeFilterSet = useMemo(() => {
     if (filter === 'blocked') {
@@ -145,7 +147,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               
               let statsDisplay;
               
-              if (isSpecialBlockA02) {
+              if (isSpecialBlockA02 && hasOccupiedSlots) {
                   const gateSubModules = ['06','10','14','18','22','26','30','34'];
                   const gateBlockKeys = gateSubModules.map(sm => `${moduleKey}${sm}`);
                   
