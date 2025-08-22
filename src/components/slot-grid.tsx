@@ -141,30 +141,25 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
           <div className="flex flex-col items-start gap-y-8 p-1">
             {gridData.sortedModuleKeys.map(moduleKey => {
               const moduleSlots = gridData.groupedByModule[moduleKey];
-              
-              const isSpecialBlockA02 = moduleKey === 'A02';
-              const reeferIn42Exists = isSpecialBlockA02 && moduleSlots.some(s => s.block === `${moduleKey}42` && s.cargoType === 'reefer');
-              
               let statsDisplay;
               
-              if (isSpecialBlockA02 && hasOccupiedSlots) {
-                  const revezamentoActive = reeferIn42Exists;
+              if (moduleKey === 'A02' && hasOccupiedSlots) {
+                  const revezamentoActive = moduleSlots.some(s => s.block === 'A0242' && s.cargoType === 'reefer');
 
-                  // Define gate sub-modules based on revezamento status
                   const gateSubModules = revezamentoActive
                     ? ['06','10','14','18','22','26','30','34'] // Cap 168
                     : ['06','10','14','18','22','26','30','34','38']; // Cap 216
                   
-                  const gateBlockKeys = gateSubModules.map(sm => `${moduleKey}${sm}`);
+                  const gateBlockKeys = gateSubModules.map(sm => `A02${sm}`);
                   
                   const gateSlots = moduleSlots.filter(s => gateBlockKeys.includes(s.block) && s.height !== 'E');
-                  const revezamentoSlots = moduleSlots.filter(s => (s.block === `${moduleKey}38` || s.block === `${moduleKey}42`) && s.height !== 'E');
+                  const revezamentoSlots = moduleSlots.filter(s => (s.block === `A0238` || s.block === `A0242`) && s.height !== 'E');
 
                   const cap = gateSlots.length; 
                   const bloq = gateSlots.filter(s => s.isBlocked).length;
-                  const rev = revezamentoSlots.filter(s => !s.available).length;
-                  const gate = gateSlots.filter(s => s.available && !s.isBlocked).length;
-                  const occupiedPercentage = cap > 0 ? ((cap - gate) / cap) * 100 : 0;
+                  const rev = revezamentoActive ? revezamentoSlots.filter(s => !s.available).length : 0;
+                  const disp = gateSlots.filter(s => s.available && !s.isBlocked).length;
+                  const occupiedPercentage = cap > 0 ? ((cap - disp) / cap) * 100 : 0;
 
                   statsDisplay = (
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] sm:text-xs">
@@ -187,8 +182,8 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                             <span className="font-bold text-lg text-blue-500">{occupiedPercentage.toFixed(0)}%</span>
                         </div>
                         <div className="flex items-baseline gap-1.5">
-                            <span className="font-semibold text-muted-foreground">GATE</span>
-                            <span className="font-bold text-lg text-green-500">{gate}</span>
+                            <span className="font-semibold text-muted-foreground">DISP</span>
+                            <span className="font-bold text-lg text-green-500">{disp}</span>
                         </div>
                     </div>
                   );
@@ -236,8 +231,9 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     const blockedSlotsInBlock = operationalSlots.filter(s => s.isBlocked).length;
                     const availableSlotsInBlock = operationalSlots.filter(s => s.available && !s.isBlocked).length;
                     const totalOperationalSlots = operationalSlots.length - blockedSlotsInBlock;
-
-                    const isConditionalBlock = reeferIn42Exists && (blockKey.endsWith('38') || blockKey.endsWith('42'));
+                    
+                    const reeferIn42Exists = slots.some(s => s.block === 'A0242' && s.cargoType === 'reefer');
+                    const isConditionalBlock = reeferIn42Exists && (blockKey === 'A0238' || blockKey === 'A0242');
 
 
                     return (
