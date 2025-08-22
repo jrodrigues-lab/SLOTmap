@@ -147,11 +147,11 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               let statsDisplay;
               
               if (isSpecialBlockA02 && reeferIn42Exists) {
-                  const gateSubModules = ['06','10','14','18','22','26','30','34'].map(sm => `${moduleKey}${sm}`);
-                  const revezamentoSubModules = [`${moduleKey}38`, `${moduleKey}42`];
+                  const gateSubModules = ['06','10','14','18','22','26','30','34'];
+                  const gateBlockKeys = gateSubModules.map(sm => `${moduleKey}${sm}`);
                   
-                  const gateSlots = moduleSlots.filter(s => gateSubModules.includes(s.block) && s.height !== 'E');
-                  const revezamentoSlots = moduleSlots.filter(s => revezamentoSubModules.includes(s.block) && s.height !== 'E');
+                  const gateSlots = moduleSlots.filter(s => gateBlockKeys.includes(s.block) && s.height !== 'E');
+                  const revezamentoSlots = moduleSlots.filter(s => (s.block === `${moduleKey}38` || s.block === `${moduleKey}42`) && s.height !== 'E');
 
                   const cap = 168; 
                   const bloq = gateSlots.filter(s => s.isBlocked).length;
@@ -211,7 +211,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                 <div key={moduleKey} className="w-full">
                   <div className="mb-2">
                     <h3 className="text-lg font-bold font-headline text-primary tracking-tight flex items-center gap-4">
-                        BLOCO {moduleKey}: 
+                        {moduleKey}: 
                         <div className="text-xs font-medium text-muted-foreground">{statsDisplay}</div>
                     </h3>
                     <Separator className="mt-1 bg-border/70" />
