@@ -20,6 +20,12 @@ export function generateInitialGrid(): Slot[] {
     subModules.forEach(subModule => {
       // The block key is the main block + submodule, e.g., A0206, A0310
       const blockKey = `${mainBlock}${subModule}`;
+      
+      // Exclude block A0522 from generation
+      if (blockKey === 'A0522') {
+        return; // Skip this submodule for A05
+      }
+
       for(let street = 1; street <= finalStreetCount; street++) {
         for(const height of finalHeights) {
           const streetPadded = street.toString().padStart(2, '0');
