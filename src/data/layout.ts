@@ -9,7 +9,7 @@ export function generateInitialGrid(): Slot[] {
   
   // Dynamically generate sub-modules. They are pairs starting from 06 and incrementing by 4, so 06, 10, 14, etc.
   const subModules: string[] = [];
-  for (let i = 6; i <= 46; i += 4) {
+  for (let i = 6; i <= 42; i += 4) {
     subModules.push(i.toString().padStart(2, '0'));
   }
 
