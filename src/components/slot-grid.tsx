@@ -146,49 +146,40 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               
               let statsDisplay;
               
-              if (isSpecialBlockA02) {
-                if (reeferIn42Exists) {
-                    const gateSubModules = ['06','10','14','18','22','26','30','34'].map(sm => `${moduleKey}${sm}`);
-                    const revezamentoSubModules = [`${moduleKey}38`, `${moduleKey}42`];
-                    
-                    const gateSlots = moduleSlots.filter(s => gateSubModules.includes(s.block) && s.height !== 'E');
-                    const revezamentoSlots = moduleSlots.filter(s => revezamentoSubModules.includes(s.block) && s.height !== 'E');
+              if (isSpecialBlockA02 && reeferIn42Exists) {
+                  const gateSubModules = ['06','10','14','18','22','26','30','34'].map(sm => `${moduleKey}${sm}`);
+                  const revezamentoSubModules = [`${moduleKey}38`, `${moduleKey}42`];
+                  
+                  const gateSlots = moduleSlots.filter(s => gateSubModules.includes(s.block) && s.height !== 'E');
+                  const revezamentoSlots = moduleSlots.filter(s => revezamentoSubModules.includes(s.block) && s.height !== 'E');
 
-                    const cap = 168; 
-                    const bloq = gateSlots.filter(s => s.isBlocked).length;
-                    const rev = revezamentoSlots.filter(s => !s.available).length;
-                    const crt = gateSlots.filter(s => !s.available && !s.isBlocked).length;
-                    const gate = gateSlots.filter(s => s.available && !s.isBlocked).length;
+                  const cap = 168; 
+                  const bloq = gateSlots.filter(s => s.isBlocked).length;
+                  const rev = revezamentoSlots.filter(s => !s.available).length;
+                  const gate = gateSlots.filter(s => s.available && !s.isBlocked).length;
+                  const occupiedPercentage = cap > 0 ? ((cap - gate) / cap) * 100 : 0;
 
-                    statsDisplay = (
-                      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] sm:text-xs">
-                          <span className="font-semibold">CAP: <span className="font-bold text-foreground">{cap}</span></span>
-                          <span className="font-semibold text-amber-500">BLOQ: <span className="font-bold">{bloq}</span></span>
-                          <span className="font-semibold text-destructive">REV: <span className="font-bold">{rev}</span></span>
-                          <span className="font-semibold text-blue-500">CRT: <span className="font-bold">{crt}</span></span>
-                          <span className="font-semibold text-green-500">GATE: <span className="font-bold">{gate}</span></span>
-                      </div>
-                    );
-                } else {
-                   const capacitySlots = moduleSlots.filter(s => s.height !== 'E' && parseInt(s.block.slice(3),10) >= 6 && parseInt(s.block.slice(3),10) <= 38)
-                   const totalCapacity = capacitySlots.length;
-                   const availableSlotsInCapacity = capacitySlots.filter(s => s.available && !s.isBlocked).length;
-                   statsDisplay = (
-                      <span className={cn(availableSlotsInCapacity > 0 ? "text-green-500" : "text-amber-500", "font-semibold")}>
-                         {availableSlotsInCapacity}/{totalCapacity} disponíveis
-                      </span>
-                   );
-                }
+
+                  statsDisplay = (
+                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] sm:text-xs">
+                        <span className="font-semibold">CAP: <span className="font-bold text-foreground">{cap}</span></span>
+                        <span className="font-semibold text-amber-500">BLOQ: <span className="font-bold">{bloq}</span></span>
+                        <span className="font-semibold text-destructive">REV: <span className="font-bold">{rev}</span></span>
+                        <span className="font-semibold text-blue-500">% Ocup.: <span className="font-bold">{occupiedPercentage.toFixed(0)}%</span></span>
+                        <span className="font-semibold text-green-500">GATE: <span className="font-bold">{gate}</span></span>
+                    </div>
+                  );
               } else {
-                const moduleOperationalSlots = moduleSlots.filter(s => s.height !== 'E');
-                const moduleAvailableSlots = moduleOperationalSlots.filter(s => s.available && !s.isBlocked).length;
-                const moduleTotalOperationalSlots = moduleOperationalSlots.length;
-                statsDisplay = (
-                    <span className={cn(moduleAvailableSlots > 0 ? "text-green-500" : "text-amber-500", "font-semibold")}>
-                       {moduleAvailableSlots}/{moduleTotalOperationalSlots} disponíveis
+                 const capacitySlots = moduleSlots.filter(s => s.height !== 'E')
+                 const totalCapacity = capacitySlots.length;
+                 const availableSlotsInCapacity = capacitySlots.filter(s => s.available && !s.isBlocked).length;
+                 statsDisplay = (
+                    <span className={cn(availableSlotsInCapacity > 0 ? "text-green-500" : "text-amber-500", "font-semibold")}>
+                       {availableSlotsInCapacity}/{totalCapacity} disponíveis
                     </span>
-                );
+                 );
               }
+
 
               const groupedByBlock = moduleSlots.reduce((acc, slot) => {
                 const key = slot.block;
