@@ -196,6 +196,8 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     const availableSlotsInBlock = operationalSlots.filter(s => s.available && !s.isBlocked).length;
                     const totalOperationalSlots = operationalSlots.length - blockedSlotsInBlock;
 
+                    const isConditionalBlock = rhBlock42Exists && (blockKey.endsWith('38') || blockKey.endsWith('42'));
+
 
                     return (
                       <div key={blockKey} className="flex-shrink-0">
@@ -271,7 +273,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                         </div>
                         <div className={cn(
                           "text-center text-background p-1 rounded-b-md font-mono text-[7px] leading-tight",
-                           (blockKey.endsWith('38') || blockKey.endsWith('42')) ? "bg-destructive" : "bg-foreground"
+                           isConditionalBlock ? "bg-destructive" : "bg-foreground"
                           )}>
                             <div className="text-[9px]">{blockKey}</div>
                             <div className={cn(
