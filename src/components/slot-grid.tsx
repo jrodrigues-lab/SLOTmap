@@ -153,37 +153,45 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                   const gateBlockKeys = gateSubModules.map(sm => `A02${sm}`);
                   
                   const gateSlots = moduleSlots.filter(s => gateBlockKeys.includes(s.block) && s.height !== 'E');
-                  const revezamentoSlots = moduleSlots.filter(s => (s.block === `A0238` || s.block === `A0242`) && s.height !== 'E');
+                  const revezamentoSlots = moduleSlots.filter(s => (s.block === `A0238` || s.block === 'A0242') && s.height !== 'E');
 
-                  const cap = gateSlots.length; 
-                  const bloq = gateSlots.filter(s => s.isBlocked).length;
-                  const rev = revezamentoActive ? revezamentoSlots.filter(s => !s.available).length : 0;
-                  const disp = gateSlots.filter(s => s.available && !s.isBlocked).length;
-                  const occupiedPercentage = cap > 0 ? ((cap - disp) / cap) * 100 : 0;
+                  const capacity = gateSlots.length;
+                  const blockedInGate = gateSlots.filter(s => s.isBlocked).length;
+                  const occupiedInGate = gateSlots.filter(s => !s.available && !s.isBlocked).length;
+                  const availableInGate = gateSlots.filter(s => s.available && !s.isBlocked).length;
+                  
+                  const occupiedPercentage = capacity > 0 ? ((occupiedInGate + blockedInGate) / capacity) * 100 : 0;
+                  
+                  const uniqueShipsInGate = new Set(gateSlots.filter(s => s.shipName).map(s => s.shipName)).size;
+
 
                   statsDisplay = (
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] sm:text-xs">
                         <div className="flex items-baseline gap-1.5">
                             <span className="font-semibold text-muted-foreground">CAP</span>
-                            <span className="font-bold text-lg text-foreground">{cap}</span>
+                            <span className="font-bold text-lg text-foreground">{capacity}</span>
                         </div>
                          <div className="flex items-baseline gap-1.5">
                             <span className="font-semibold text-muted-foreground">BLOQ</span>
-                            <span className="font-bold text-lg text-amber-500">{bloq}</span>
+                            <span className="font-bold text-lg text-amber-500">{blockedInGate}</span>
                         </div>
                         {revezamentoActive && (
                             <div className="flex items-baseline gap-1.5">
                                 <span className="font-semibold text-muted-foreground">REV</span>
-                                <span className="font-bold text-lg text-destructive">{rev}</span>
+                                <span className="font-bold text-lg text-destructive">{revezamentoSlots.filter(s => !s.available).length}</span>
                             </div>
                         )}
+                         <div className="flex items-baseline gap-1.5">
+                            <span className="font-semibold text-muted-foreground">NAV</span>
+                            <span className="font-bold text-lg text-purple-500">{uniqueShipsInGate}</span>
+                        </div>
                         <div className="flex items-baseline gap-1.5">
                             <span className="font-semibold text-muted-foreground">%OCUP</span>
                             <span className="font-bold text-lg text-blue-500">{occupiedPercentage.toFixed(0)}%</span>
                         </div>
                         <div className="flex items-baseline gap-1.5">
                             <span className="font-semibold text-muted-foreground">DISP</span>
-                            <span className="font-bold text-lg text-green-500">{disp}</span>
+                            <span className="font-bold text-lg text-green-500">{availableInGate}</span>
                         </div>
                     </div>
                   );
