@@ -4,12 +4,13 @@ import React, { useState, useMemo } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import SlotComponent from "@/components/slot";
 import type { Slot } from "@/types";
-import { HardDriveUpload, Filter, X, Ship } from "lucide-react";
+import { HardDriveUpload, Ship } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { Separator } from "./ui/separator";
-
+import { Button } from "./ui/button";
+import { X } from "lucide-react";
 
 interface SlotGridProps {
   slots: Slot[];
@@ -106,13 +107,13 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               const moduleSlots = gridData.groupedByModule[moduleKey];
               let statsDisplay;
               
-              if (moduleKey === 'A02' && hasOccupiedSlots) {
-                  const revezamentoActive = moduleSlots.some(s => s.block === 'A0242' && s.cargoType === 'reefer');
+              if (['A02', 'A03', 'A04'].includes(moduleKey) && hasOccupiedSlots) {
+                  const revezamentoActive = moduleSlots.some(s => s.block === `${moduleKey}42` && s.cargoType === 'reefer');
                   const gateSubModules = revezamentoActive ? ['06', '10', '14', '18', '22', '26', '30', '34'] : ['06', '10', '14', '18', '22', '26', '30', '34', '38'];
-                  const gateBlockKeys = gateSubModules.map(sm => `A02${sm}`);
+                  const gateBlockKeys = gateSubModules.map(sm => `${moduleKey}${sm}`);
 
                   const gateSlots = moduleSlots.filter(s => gateBlockKeys.includes(s.block) && s.height !== 'E');
-                  const revezamentoSlots = moduleSlots.filter(s => (s.block === 'A0238' || s.block === 'A0242') && s.height !== 'E');
+                  const revezamentoSlots = moduleSlots.filter(s => (s.block === `${moduleKey}38` || s.block === `${moduleKey}42`) && s.height !== 'E');
 
                   const capacity = gateSlots.length;
                   const blockedInGate = gateSlots.filter(s => s.isBlocked).length;
@@ -141,13 +142,12 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                                 <span className="font-bold text-lg text-destructive">{occupiedInRevezamento}</span>
                             </div>
                         )}
-                        {shipFilter && (
+                        {shipFilter ? (
                            <div className="flex items-baseline gap-1.5">
                             <span className="font-semibold text-muted-foreground">NAV</span>
                             <span className="font-bold text-lg text-black dark:text-white">{containersForShip}</span>
                           </div>
-                        )}
-                        {!shipFilter && (
+                        ) : (
                            <div className="flex items-baseline gap-1.5">
                             <span className="font-semibold text-muted-foreground">NAV</span>
                             <span className="font-bold text-lg text-black dark:text-white">{uniqueShipsInGate}</span>
@@ -207,8 +207,8 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     const availableSlotsInBlock = operationalSlots.filter(s => s.available && !s.isBlocked).length;
                     const totalOperationalSlots = operationalSlots.length - blockedSlotsInBlock;
                     
-                    const reeferIn42Exists = slots.some(s => s.block === 'A0242' && s.cargoType === 'reefer');
-                    const isConditionalBlock = reeferIn42Exists && (blockKey === 'A0238' || blockKey === 'A0242');
+                    const reeferIn42Exists = slots.some(s => s.block === `${blockKey.substring(0,3)}42` && s.cargoType === 'reefer');
+                    const isConditionalBlock = reeferIn42Exists && (blockKey === `${blockKey.substring(0,3)}38` || blockKey === `${blockKey.substring(0,3)}42`);
 
 
                     return (
