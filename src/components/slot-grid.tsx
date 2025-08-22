@@ -147,29 +147,28 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                   const revezamentoActive = moduleSlots.some(s => s.block === 'A0242' && s.cargoType === 'reefer');
 
                   const gateSubModules = revezamentoActive
-                    ? ['06','10','14','18','22','26','30','34'] // Cap 168
-                    : ['06','10','14','18','22','26','30','34','38']; // Cap 216
+                    ? ['06','10','14','18','22','26','30','34']
+                    : ['06','10','14','18','22','26','30','34','38'];
                   
                   const gateBlockKeys = gateSubModules.map(sm => `A02${sm}`);
                   
                   const gateSlots = moduleSlots.filter(s => gateBlockKeys.includes(s.block) && s.height !== 'E');
-                  const revezamentoSlots = moduleSlots.filter(s => (s.block === `A0238` || s.block === 'A0242') && s.height !== 'E');
+                  const revezamentoSlots = moduleSlots.filter(s => (s.block === 'A0238' || s.block === 'A0242') && s.height !== 'E');
 
                   const capacity = gateSlots.length;
                   const blockedInGate = gateSlots.filter(s => s.isBlocked).length;
                   const occupiedInGate = gateSlots.filter(s => !s.available && !s.isBlocked).length;
                   const availableInGate = gateSlots.filter(s => s.available && !s.isBlocked).length;
+                  const occupiedInRevezamento = revezamentoActive ? revezamentoSlots.filter(s => !s.available).length : 0;
+                  const uniqueShipsInGate = new Set(gateSlots.filter(s => s.shipName && !s.isBlocked).map(s => s.shipName)).size;
                   
                   const occupiedPercentage = capacity > 0 ? ((occupiedInGate + blockedInGate) / capacity) * 100 : 0;
-                  
-                  const uniqueShipsInGate = new Set(gateSlots.filter(s => s.shipName).map(s => s.shipName)).size;
-
 
                   statsDisplay = (
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] sm:text-xs">
                         <div className="flex items-baseline gap-1.5">
                             <span className="font-semibold text-muted-foreground">CAP</span>
-                            <span className="font-bold text-lg text-foreground">{capacity}</span>
+                            <span className="font-bold text-lg text-blue-500">{capacity}</span>
                         </div>
                          <div className="flex items-baseline gap-1.5">
                             <span className="font-semibold text-muted-foreground">BLOQ</span>
@@ -178,15 +177,15 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                         {revezamentoActive && (
                             <div className="flex items-baseline gap-1.5">
                                 <span className="font-semibold text-muted-foreground">REV</span>
-                                <span className="font-bold text-lg text-destructive">{revezamentoSlots.filter(s => !s.available).length}</span>
+                                <span className="font-bold text-lg text-destructive">{occupiedInRevezamento}</span>
                             </div>
                         )}
                          <div className="flex items-baseline gap-1.5">
                             <span className="font-semibold text-muted-foreground">NAV</span>
-                            <span className="font-bold text-lg text-purple-500">{uniqueShipsInGate}</span>
+                            <span className="font-bold text-lg text-purple-600">{uniqueShipsInGate}</span>
                         </div>
                         <div className="flex items-baseline gap-1.5">
-                            <span className="font-semibold text-muted-foreground">%OCUP</span>
+                            <span className="font-semibold text-muted-foreground">%Ocup</span>
                             <span className="font-bold text-lg text-blue-500">{occupiedPercentage.toFixed(0)}%</span>
                         </div>
                         <div className="flex items-baseline gap-1.5">
