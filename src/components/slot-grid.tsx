@@ -116,17 +116,17 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
 
                   if (['A02', 'A03', 'A04'].includes(moduleKey)) {
                     const revezamentoActive = moduleSlots.some(s => s.block === `${moduleKey}42` && s.cargoType === 'reefer');
-                    const gateOperationalSubModules = ['06', '10', '14', '18', '22', '26', '30', '34'];
                     const allCapacitySubModules = ['06', '10', '14', '18', '22', '26', '30', '34', '38'];
+                    const gateOperationalSubModules = revezamentoActive ? allCapacitySubModules.filter(sm => sm !== '38') : allCapacitySubModules;
                     
-                    const gateSubModules = revezamentoActive ? gateOperationalSubModules : allCapacitySubModules;
+                    const gateSubModules = gateOperationalSubModules;
                     
-                    const gateBlockKeys = gateSubModules.map(sm => `${moduleKey}${sm}`);
                     const capacityBlockKeys = allCapacitySubModules.map(sm => `${moduleKey}${sm}`);
+                    const gateBlockKeys = gateSubModules.map(sm => `${moduleKey}${sm}`);
                     const revezamentoBlockKeys = [`${moduleKey}38`, `${moduleKey}42`];
 
-                    const gateSlots = moduleSlots.filter(s => gateBlockKeys.includes(s.block) && s.height !== 'E');
                     const capacitySlots = moduleSlots.filter(s => capacityBlockKeys.includes(s.block) && s.height !== 'E');
+                    const gateSlots = moduleSlots.filter(s => gateBlockKeys.includes(s.block) && s.height !== 'E');
                     const revezamentoSlots = moduleSlots.filter(s => revezamentoBlockKeys.includes(s.block) && s.height !== 'E');
                     
                     capacity = capacitySlots.length;
@@ -139,8 +139,8 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     }
 
                   } else if (moduleKey === 'A05') {
-                    const gateSubModules = ['06', '10', '26', '30', '34', '38'];
-                    const revezamentoSubModules = ['14', '18', '42', '46'];
+                    const gateSubModules = ['06', '10', '14', '18', '26', '30', '34', '38'];
+                    const revezamentoSubModules = ['42', '46'];
                     
                     const gateBlockKeys = gateSubModules.map(sm => `${moduleKey}${sm}`);
                     const revezamentoBlockKeys = revezamentoSubModules.map(sm => `${moduleKey}${sm}`);
@@ -333,3 +333,5 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
     </Card>
   );
 }
+
+    
