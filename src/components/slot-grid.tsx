@@ -107,30 +107,57 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               const moduleSlots = gridData.groupedByModule[moduleKey];
               let statsDisplay;
               
-              if (['A02', 'A03', 'A04'].includes(moduleKey) && hasOccupiedSlots) {
-                  const revezamentoActive = moduleSlots.some(s => s.block === `${moduleKey}42` && s.cargoType === 'reefer');
-                  const gateOperationalSubModules = ['06', '10', '14', '18', '22', '26', '30', '34'];
-                  const allCapacitySubModules = ['06', '10', '14', '18', '22', '26', '30', '34', '38'];
-                  
-                  const gateSubModules = revezamentoActive ? gateOperationalSubModules : allCapacitySubModules;
-                  const gateBlockKeys = gateSubModules.map(sm => `${moduleKey}${sm}`);
-                  const allCapacityBlockKeys = allCapacitySubModules.map(sm => `${moduleKey}${sm}`);
-
-                  const gateSlots = moduleSlots.filter(s => gateBlockKeys.includes(s.block) && s.height !== 'E');
-                  const capacitySlots = moduleSlots.filter(s => allCapacityBlockKeys.includes(s.block) && s.height !== 'E');
-
-                  const revezamentoSlots = moduleSlots.filter(s => (s.block === `${moduleKey}38` || s.block === `${moduleKey}42`) && s.height !== 'E');
-
-                  const capacity = capacitySlots.length;
-                  const blockedInGate = gateSlots.filter(s => s.isBlocked).length;
-                  const occupiedInRevezamento = revezamentoActive ? revezamentoSlots.filter(s => !s.available).length : 0;
-                  const availableInGate = gateSlots.filter(s => s.available && !s.isBlocked).length;
-                  
+              if (['A02', 'A03', 'A04', 'A05'].includes(moduleKey) && hasOccupiedSlots) {
+                  let capacity = 0;
+                  let blockedInGate = 0;
+                  let occupiedInRevezamento = 0;
+                  let availableInGate = 0;
                   let navStat = 0;
-                  if (shipFilter) {
-                    navStat = gateSlots.filter(s => s.shipName === shipFilter && !s.isBlocked && !s.available).length;
-                  }
 
+                  if (['A02', 'A03', 'A04'].includes(moduleKey)) {
+                    const revezamentoActive = moduleSlots.some(s => s.block === `${moduleKey}42` && s.cargoType === 'reefer');
+                    const gateOperationalSubModules = ['06', '10', '14', '18', '22', '26', '30', '34'];
+                    const allCapacitySubModules = ['06', '10', '14', '18', '22', '26', '30', '34', '38'];
+                    
+                    const gateSubModules = revezamentoActive ? gateOperationalSubModules : allCapacitySubModules;
+                    
+                    const gateBlockKeys = gateSubModules.map(sm => `${moduleKey}${sm}`);
+                    const capacityBlockKeys = allCapacitySubModules.map(sm => `${moduleKey}${sm}`);
+                    const revezamentoBlockKeys = [`${moduleKey}38`, `${moduleKey}42`];
+
+                    const gateSlots = moduleSlots.filter(s => gateBlockKeys.includes(s.block) && s.height !== 'E');
+                    const capacitySlots = moduleSlots.filter(s => capacityBlockKeys.includes(s.block) && s.height !== 'E');
+                    const revezamentoSlots = moduleSlots.filter(s => revezamentoBlockKeys.includes(s.block) && s.height !== 'E');
+                    
+                    capacity = capacitySlots.length;
+                    blockedInGate = gateSlots.filter(s => s.isBlocked).length;
+                    occupiedInRevezamento = revezamentoActive ? revezamentoSlots.filter(s => !s.available).length : 0;
+                    availableInGate = gateSlots.filter(s => s.available && !s.isBlocked).length;
+                    
+                    if (shipFilter) {
+                      navStat = gateSlots.filter(s => s.shipName === shipFilter && !s.isBlocked && !s.available).length;
+                    }
+
+                  } else if (moduleKey === 'A05') {
+                    const gateSubModules = ['06', '10', '26', '30', '34', '38'];
+                    const revezamentoSubModules = ['14', '18', '42', '46'];
+                    
+                    const gateBlockKeys = gateSubModules.map(sm => `${moduleKey}${sm}`);
+                    const revezamentoBlockKeys = revezamentoSubModules.map(sm => `${moduleKey}${sm}`);
+
+                    const gateSlots = moduleSlots.filter(s => gateBlockKeys.includes(s.block) && s.height !== 'E');
+                    const revezamentoSlots = moduleSlots.filter(s => revezamentoBlockKeys.includes(s.block) && s.height !== 'E');
+
+                    capacity = gateSlots.length;
+                    blockedInGate = gateSlots.filter(s => s.isBlocked).length;
+                    occupiedInRevezamento = revezamentoSlots.filter(s => !s.available).length;
+                    availableInGate = gateSlots.filter(s => s.available && !s.isBlocked).length;
+
+                     if (shipFilter) {
+                      navStat = gateSlots.filter(s => s.shipName === shipFilter && !s.isBlocked && !s.available).length;
+                    }
+                  }
+                  
                   const occupiedPercentage = capacity > 0 ? ((capacity - availableInGate) / capacity) * 100 : 0;
 
                   statsDisplay = (
@@ -143,12 +170,10 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                             <span className="font-semibold text-muted-foreground">BLOQ</span>
                             <span className="font-bold text-lg text-amber-500">{blockedInGate}</span>
                         </div>
-                        {revezamentoActive && (
-                            <div className="flex items-baseline gap-1.5">
-                                <span className="font-semibold text-muted-foreground">REV</span>
-                                <span className="font-bold text-lg text-destructive">{occupiedInRevezamento}</span>
-                            </div>
-                        )}
+                        <div className="flex items-baseline gap-1.5">
+                            <span className="font-semibold text-muted-foreground">REV</span>
+                            <span className="font-bold text-lg text-destructive">{occupiedInRevezamento}</span>
+                        </div>
                         {shipFilter && (
                            <div className="flex items-baseline gap-1.5">
                               <span className="font-semibold text-muted-foreground">NAV</span>
