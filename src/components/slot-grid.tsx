@@ -124,7 +124,6 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                   const capacity = capacitySlots.length;
                   const blockedInGate = gateSlots.filter(s => s.isBlocked).length;
                   const occupiedInRevezamento = revezamentoActive ? revezamentoSlots.filter(s => !s.available).length : 0;
-                  const occupiedInGate = gateSlots.filter(s => !s.available && !s.isBlocked).length;
                   const availableInGate = gateSlots.filter(s => s.available && !s.isBlocked).length;
                   
                   let navStat = 0;
@@ -132,7 +131,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     navStat = gateSlots.filter(s => s.shipName === shipFilter && !s.isBlocked && !s.available).length;
                   }
 
-                  const occupiedPercentage = capacity > 0 ? ((occupiedInGate + blockedInGate + occupiedInRevezamento) / capacity) * 100 : 0;
+                  const occupiedPercentage = capacity > 0 ? ((capacity - availableInGate) / capacity) * 100 : 0;
 
                   statsDisplay = (
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] sm:text-xs">
@@ -309,5 +308,3 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
     </Card>
   );
 }
-
-    
