@@ -142,7 +142,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               
               const isSpecialBlockA02 = moduleKey === 'A02';
 
-              const rhBlock42Exists = isSpecialBlockA02 && moduleSlots.some(s => s.block.endsWith('42') && s.containerId === 'RH');
+              const rhBlock42Exists = isSpecialBlockA02 && moduleSlots.some(s => s.block === `${moduleKey}42` && s.containerId === 'RH');
               
               let statsDisplay;
               
