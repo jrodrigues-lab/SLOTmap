@@ -141,12 +141,11 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               const moduleSlots = gridData.groupedByModule[moduleKey];
               
               const isSpecialBlockA02 = moduleKey === 'A02';
-
               const reeferIn42Exists = isSpecialBlockA02 && moduleSlots.some(s => s.block === `${moduleKey}42` && s.cargoType === 'reefer');
               
               let statsDisplay;
               
-              if (isSpecialBlockA02 && reeferIn42Exists) {
+              if (isSpecialBlockA02) {
                   const gateSubModules = ['06','10','14','18','22','26','30','34'];
                   const gateBlockKeys = gateSubModules.map(sm => `${moduleKey}${sm}`);
                   
@@ -211,7 +210,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                 <div key={moduleKey} className="w-full">
                   <div className="mb-2">
                     <h3 className="text-lg font-bold font-headline text-primary tracking-tight flex items-center gap-4">
-                        {moduleKey}: 
+                        {moduleKey}
                         <div className="text-xs font-medium text-muted-foreground">{statsDisplay}</div>
                     </h3>
                     <Separator className="mt-1 bg-border/70" />
