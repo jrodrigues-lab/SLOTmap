@@ -159,7 +159,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                 <div key={moduleKey} className="w-full">
                   <div className="mb-2">
                     <h3 className="text-lg font-bold font-headline text-primary tracking-tight">
-                        Módulo {moduleKey}: 
+                        BLOCO {moduleKey}: 
                         <span className={cn(
                             "ml-2",
                             moduleAvailableSlots > 0 ? "text-green-500" : "text-amber-500"
@@ -259,9 +259,9 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                           "text-center text-background p-1 rounded-b-md font-mono text-[7px] leading-tight",
                            (blockKey === 'A0238' || blockKey === 'A0242') ? "bg-destructive" : "bg-foreground"
                           )}>
-                            <div>{blockKey}</div>
+                            <div className="text-[9px]">{blockKey}</div>
                             <div className={cn(
-                              "text-[6px] font-bold",
+                              "text-[7px] font-bold",
                               availableSlotsInBlock > 0 ? "text-green-400" : "text-amber-400"
                             )}>
                                 {`Disp: ${availableSlotsInBlock}/${totalOperationalSlots}`}
