@@ -160,8 +160,9 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                   const occupiedInGate = gateSlots.filter(s => !s.available && !s.isBlocked).length;
                   const availableInGate = gateSlots.filter(s => s.available && !s.isBlocked).length;
                   const occupiedInRevezamento = revezamentoActive ? revezamentoSlots.filter(s => !s.available).length : 0;
-                  const uniqueShipsInGate = new Set(gateSlots.filter(s => s.shipName && !s.isBlocked).map(s => s.shipName)).size;
                   
+                  const containersForShip = shipFilter ? gateSlots.filter(s => s.shipName === shipFilter && !s.isBlocked).length : 0;
+
                   const occupiedPercentage = capacity > 0 ? ((occupiedInGate + blockedInGate) / capacity) * 100 : 0;
 
                   statsDisplay = (
@@ -180,10 +181,12 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                                 <span className="font-bold text-lg text-destructive">{occupiedInRevezamento}</span>
                             </div>
                         )}
-                         <div className="flex items-baseline gap-1.5">
+                        {shipFilter && (
+                          <div className="flex items-baseline gap-1.5">
                             <span className="font-semibold text-muted-foreground">NAV</span>
-                            <span className="font-bold text-lg text-purple-600">{uniqueShipsInGate}</span>
-                        </div>
+                            <span className="font-bold text-lg text-purple-600">{containersForShip}</span>
+                          </div>
+                        )}
                         <div className="flex items-baseline gap-1.5">
                             <span className="font-semibold text-muted-foreground">%Ocup</span>
                             <span className="font-bold text-lg text-blue-500">{occupiedPercentage.toFixed(0)}%</span>
