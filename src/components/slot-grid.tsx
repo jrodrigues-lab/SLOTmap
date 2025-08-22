@@ -161,12 +161,27 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
 
 
                   statsDisplay = (
-                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] sm:text-xs">
-                        <span className="font-semibold">CAP: <span className="font-bold text-foreground">{cap}</span></span>
-                        <span className="font-semibold text-amber-500">BLOQ: <span className="font-bold">{bloq}</span></span>
-                        <span className="font-semibold text-destructive">REV: <span className="font-bold">{rev}</span></span>
-                        <span className="font-semibold text-blue-500">% Ocup.: <span className="font-bold">{occupiedPercentage.toFixed(0)}%</span></span>
-                        <span className="font-semibold text-green-500">GATE: <span className="font-bold">{gate}</span></span>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] sm:text-xs">
+                        <div className="flex items-baseline gap-1.5">
+                            <span className="font-semibold text-muted-foreground">CAP</span>
+                            <span className="font-bold text-lg text-foreground">{cap}</span>
+                        </div>
+                         <div className="flex items-baseline gap-1.5">
+                            <span className="font-semibold text-muted-foreground">BLOQ</span>
+                            <span className="font-bold text-lg text-amber-500">{bloq}</span>
+                        </div>
+                        <div className="flex items-baseline gap-1.5">
+                            <span className="font-semibold text-muted-foreground">REV</span>
+                            <span className="font-bold text-lg text-destructive">{rev}</span>
+                        </div>
+                        <div className="flex items-baseline gap-1.5">
+                            <span className="font-semibold text-muted-foreground">%OCUP</span>
+                            <span className="font-bold text-lg text-blue-500">{occupiedPercentage.toFixed(0)}%</span>
+                        </div>
+                        <div className="flex items-baseline gap-1.5">
+                            <span className="font-semibold text-muted-foreground">GATE</span>
+                            <span className="font-bold text-lg text-green-500">{gate}</span>
+                        </div>
                     </div>
                   );
               } else {
