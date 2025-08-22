@@ -148,18 +148,23 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               let statsDisplay;
               
               if (isSpecialBlockA02 && hasOccupiedSlots) {
-                  const gateSubModules = ['06','10','14','18','22','26','30','34'];
+                  const revezamentoActive = reeferIn42Exists;
+
+                  // Define gate sub-modules based on revezamento status
+                  const gateSubModules = revezamentoActive
+                    ? ['06','10','14','18','22','26','30','34'] // Cap 168
+                    : ['06','10','14','18','22','26','30','34','38']; // Cap 216
+                  
                   const gateBlockKeys = gateSubModules.map(sm => `${moduleKey}${sm}`);
                   
                   const gateSlots = moduleSlots.filter(s => gateBlockKeys.includes(s.block) && s.height !== 'E');
                   const revezamentoSlots = moduleSlots.filter(s => (s.block === `${moduleKey}38` || s.block === `${moduleKey}42`) && s.height !== 'E');
 
-                  const cap = 168; 
+                  const cap = gateSlots.length; 
                   const bloq = gateSlots.filter(s => s.isBlocked).length;
                   const rev = revezamentoSlots.filter(s => !s.available).length;
                   const gate = gateSlots.filter(s => s.available && !s.isBlocked).length;
                   const occupiedPercentage = cap > 0 ? ((cap - gate) / cap) * 100 : 0;
-
 
                   statsDisplay = (
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] sm:text-xs">
@@ -171,10 +176,12 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                             <span className="font-semibold text-muted-foreground">BLOQ</span>
                             <span className="font-bold text-lg text-amber-500">{bloq}</span>
                         </div>
-                        <div className="flex items-baseline gap-1.5">
-                            <span className="font-semibold text-muted-foreground">REV</span>
-                            <span className="font-bold text-lg text-destructive">{rev}</span>
-                        </div>
+                        {revezamentoActive && (
+                            <div className="flex items-baseline gap-1.5">
+                                <span className="font-semibold text-muted-foreground">REV</span>
+                                <span className="font-bold text-lg text-destructive">{rev}</span>
+                            </div>
+                        )}
                         <div className="flex items-baseline gap-1.5">
                             <span className="font-semibold text-muted-foreground">%OCUP</span>
                             <span className="font-bold text-lg text-blue-500">{occupiedPercentage.toFixed(0)}%</span>
