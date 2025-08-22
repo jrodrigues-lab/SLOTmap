@@ -21,18 +21,10 @@ interface SlotGridProps {
 }
 
 export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStreet, onBlockHeight }: SlotGridProps) {
-  const [filter, setFilter] = useState<'all' | 'blocked'>('all');
   const [shipFilter, setShipFilter] = useState('');
 
   const hasOccupiedSlots = useMemo(() => slots.some(s => !s.available), [slots]);
   
-  const activeFilterSet = useMemo(() => {
-    if (filter === 'blocked') {
-      return new Set(slots.filter(s => s.isBlocked).map(s => s.id));
-    }
-    return null; 
-  }, [slots, filter]);
-
   const shipFilterSet = useMemo(() => {
     if (shipFilter) {
         return new Set(slots.filter(s => s.shipName === shipFilter).map(s => s.id));
@@ -43,17 +35,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   const handleShipFilterChange = (value: string) => {
     const newShipFilter = value === 'all' ? '' : value;
     setShipFilter(newShipFilter);
-    if (newShipFilter) {
-      setFilter('all');
-    }
   };
-
-  const handleStatusFilterChange = (value: 'all' | 'blocked') => {
-    setFilter(value);
-    if (value !== 'all') {
-      setShipFilter('');
-    }
-  }
 
   const getGridData = () => {
     if (slots.length === 0) return null;
@@ -85,24 +67,6 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
           Clique duas vezes para ocupar/liberar. Shift + Duplo Clique para bloquear/desbloquear. Use 'X' para bloquear uma rua inteira e clique na letra da fileira para bloquear a fileira.
         </CardDescription>
         <div className="pt-4 border-t mt-4 space-y-4">
-            <RadioGroup 
-                value={filter}
-                onValueChange={handleStatusFilterChange}
-                className="flex items-center gap-2 sm:gap-4 flex-wrap"
-            >
-                <Label className="flex items-center gap-2 font-semibold text-sm mr-2 shrink-0">
-                    <Filter className="h-4 w-4" />
-                    Filtrar por Status:
-                </Label>
-                <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="all" id="filter-all" />
-                    <Label htmlFor="filter-all" className="font-normal cursor-pointer">Todos</Label>
-                </div>
-                 <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="blocked" id="filter-blocked" />
-                    <Label htmlFor="filter-blocked" className="font-normal cursor-pointer">Bloqueadas</Label>
-                </div>
-            </RadioGroup>
             <div className="flex items-center gap-2 sm:gap-4 flex-wrap">
               <Label className="flex items-center gap-2 font-semibold text-sm mr-2 shrink-0">
                   <Ship className="h-4 w-4" />
@@ -297,7 +261,6 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                                   return <div key={`${street}-${h}`} className="bg-muted/20 h-2.5 w-2.5 border-r border-b border-border" />;
                                 }
                                 
-                                const isHidden = activeFilterSet ? !activeFilterSet.has(slot.id) : false;
                                 const isShipFiltered = !!shipFilterSet?.has(slot.id);
 
                                 return (
@@ -305,7 +268,6 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                                     <SlotComponent
                                       slot={slot}
                                       onDoubleClick={(e) => onToggleSlot(slot.id, e)}
-                                      isHidden={isHidden}
                                       isShipFiltered={isShipFiltered}
                                     />
                                   </div>
