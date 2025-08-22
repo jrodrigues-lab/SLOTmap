@@ -109,20 +109,30 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               
               if (['A02', 'A03', 'A04'].includes(moduleKey) && hasOccupiedSlots) {
                   const revezamentoActive = moduleSlots.some(s => s.block === `${moduleKey}42` && s.cargoType === 'reefer');
-                  const gateSubModules = revezamentoActive ? ['06', '10', '14', '18', '22', '26', '30', '34'] : ['06', '10', '14', '18', '22', '26', '30', '34', '38'];
+                  const gateOperationalSubModules = ['06', '10', '14', '18', '22', '26', '30', '34'];
+                  const allCapacitySubModules = ['06', '10', '14', '18', '22', '26', '30', '34', '38'];
+                  
+                  const gateSubModules = revezamentoActive ? gateOperationalSubModules : allCapacitySubModules;
                   const gateBlockKeys = gateSubModules.map(sm => `${moduleKey}${sm}`);
+                  const allCapacityBlockKeys = allCapacitySubModules.map(sm => `${moduleKey}${sm}`);
 
                   const gateSlots = moduleSlots.filter(s => gateBlockKeys.includes(s.block) && s.height !== 'E');
+                  const capacitySlots = moduleSlots.filter(s => allCapacityBlockKeys.includes(s.block) && s.height !== 'E');
+
                   const revezamentoSlots = moduleSlots.filter(s => (s.block === `${moduleKey}38` || s.block === `${moduleKey}42`) && s.height !== 'E');
 
-                  const capacity = gateSlots.length;
+                  const capacity = capacitySlots.length;
                   const blockedInGate = gateSlots.filter(s => s.isBlocked).length;
                   const occupiedInRevezamento = revezamentoActive ? revezamentoSlots.filter(s => !s.available).length : 0;
                   const occupiedInGate = gateSlots.filter(s => !s.available && !s.isBlocked).length;
                   const availableInGate = gateSlots.filter(s => s.available && !s.isBlocked).length;
                   
-                  const containersForShip = shipFilter ? gateSlots.filter(s => s.shipName === shipFilter && !s.isBlocked && !s.available).length : 0;
-                  const uniqueShipsInGate = new Set(gateSlots.filter(s => s.shipName && !s.available && !s.isBlocked).map(s => s.shipName)).size;
+                  let navStat = 0;
+                  if (shipFilter) {
+                    navStat = gateSlots.filter(s => s.shipName === shipFilter && !s.isBlocked && !s.available).length;
+                  } else {
+                    navStat = new Set(gateSlots.filter(s => s.shipName && !s.available && !s.isBlocked).map(s => s.shipName)).size;
+                  }
 
                   const occupiedPercentage = capacity > 0 ? ((occupiedInGate + blockedInGate + occupiedInRevezamento) / capacity) * 100 : 0;
 
@@ -142,17 +152,10 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                                 <span className="font-bold text-lg text-destructive">{occupiedInRevezamento}</span>
                             </div>
                         )}
-                        {shipFilter ? (
-                           <div className="flex items-baseline gap-1.5">
+                        <div className="flex items-baseline gap-1.5">
                             <span className="font-semibold text-muted-foreground">NAV</span>
-                            <span className="font-bold text-lg text-black dark:text-white">{containersForShip}</span>
-                          </div>
-                        ) : (
-                           <div className="flex items-baseline gap-1.5">
-                            <span className="font-semibold text-muted-foreground">NAV</span>
-                            <span className="font-bold text-lg text-black dark:text-white">{uniqueShipsInGate}</span>
-                          </div>
-                        )}
+                            <span className="font-bold text-lg text-black dark:text-white">{navStat}</span>
+                        </div>
                         <div className="flex items-baseline gap-1.5">
                             <span className="font-semibold text-muted-foreground">%Ocup</span>
                             <span className="font-bold text-lg text-blue-500">{occupiedPercentage.toFixed(0)}%</span>
