@@ -160,7 +160,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 <Upload className="text-primary" />
                 Carregar Ocupação do Pátio
             </CardTitle>
-            <CardDescription>Use um arquivo Excel (.xlsx, .xls) para preencher as posições ocupadas.</CardDescription>
+            <CardDescription>Use um arquivo Excel (.xlsx) ou CSV. Recomendamos .xlsx para evitar erros de formatação.</CardDescription>
         </CardHeader>
         <CardContent>
              <input
