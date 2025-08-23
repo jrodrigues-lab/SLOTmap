@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from './ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
 
 interface MisplacedContainersProps {
   slots: Slot[];
@@ -23,6 +24,7 @@ interface GroupedMisplacedSlots {
 export default function MisplacedContainers({ slots }: MisplacedContainersProps) {
   const { toast } = useToast();
   const [filter, setFilter] = useState('');
+  const [openModules, setOpenModules] = useState<string[]>([]);
 
   const { groupedSlots, totalCount } = useMemo(() => {
     const filteredSlots = slots.filter(slot => {
@@ -57,12 +59,17 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
     };
   }, [slots, filter]);
 
-  const handleCopy = () => {
-    if (totalCount === 0) return;
-
-    const allSlots = Object.values(groupedSlots).flat();
+  const copyToClipboard = (slotsToCopy: Slot[], type: 'visible' | 'all') => {
+    if (slotsToCopy.length === 0) {
+      toast({
+        variant: 'destructive',
+        title: 'Nada para copiar',
+        description: type === 'visible' ? 'Nenhuma seção está aberta.' : 'Não há contêineres fora de posição.',
+      });
+      return;
+    }
     
-    const tableContent = allSlots.map(slot => 
+    const tableContent = slotsToCopy.map(slot => 
       `${slot.module}\t${slot.label}\t${slot.containerId || 'N/A'}\t${slot.shipName || 'N/A'}`
     ).join('\n');
     
@@ -71,7 +78,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
     navigator.clipboard.writeText(header + tableContent).then(() => {
       toast({
         title: 'Copiado!',
-        description: `${totalCount} linhas copiadas para a área de transferência.`,
+        description: `${slotsToCopy.length} linhas copiadas para a área de transferência.`,
       });
     }, (err) => {
       toast({
@@ -81,6 +88,16 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
       });
       console.error('Could not copy text: ', err);
     });
+  };
+
+  const handleCopyVisible = () => {
+    const visibleSlots = openModules.flatMap(moduleKey => groupedSlots[moduleKey] || []);
+    copyToClipboard(visibleSlots, 'visible');
+  };
+
+  const handleCopyAll = () => {
+    const allSlots = Object.values(groupedSlots).flat();
+    copyToClipboard(allSlots, 'all');
   };
   
   const moduleKeys = Object.keys(groupedSlots);
@@ -107,7 +124,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
             />
             <ScrollArea className="h-[200px] border rounded-md">
                 {moduleKeys.length > 0 ? (
-                    <Accordion type="multiple" className="w-full px-2">
+                    <Accordion type="multiple" value={openModules} onValueChange={setOpenModules} className="w-full px-2">
                       {moduleKeys.map((moduleKey) => (
                         <AccordionItem value={moduleKey} key={moduleKey}>
                           <AccordionTrigger className="text-sm font-medium hover:no-underline py-2">
@@ -123,7 +140,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
                                <TableHeader>
                                  <TableRow>
                                    <TableHead className="h-8 w-[80px]">Posição</TableHead>
-                                   <TableHead className="h-8 w-[110px]">Contêiner</TableHead>
+                                   <TableHead className="h-8 w-[120px]">Contêiner</TableHead>
                                    <TableHead className="h-8">Navio</TableHead>
                                  </TableRow>
                                </TableHeader>
@@ -156,10 +173,22 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
       </CardContent>
        {totalCount > 0 && (
         <CardFooter>
-          <Button onClick={handleCopy} className="w-full" variant="outline">
-            <Clipboard className="mr-2" />
-            Copiar Lista ({totalCount})
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button className="w-full" variant="outline">
+                <Clipboard className="mr-2" />
+                Copiar Lista...
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56">
+              <DropdownMenuItem onClick={handleCopyVisible}>
+                Copiar Visíveis ({openModules.flatMap(m => groupedSlots[m] || []).length})
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleCopyAll}>
+                Copiar Tudo ({totalCount})
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </CardFooter>
       )}
     </Card>
