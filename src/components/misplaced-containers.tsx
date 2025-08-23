@@ -14,34 +14,61 @@ interface MisplacedContainersProps {
   slots: Slot[];
 }
 
+interface GroupedMisplacedSlots {
+  [block: string]: Slot[];
+}
+
 export default function MisplacedContainers({ slots }: MisplacedContainersProps) {
   const { toast } = useToast();
   const [filter, setFilter] = useState('');
 
-  const misplacedSlots = useMemo(() => {
-    return slots.filter(slot => {
+  const { groupedSlots, totalCount } = useMemo(() => {
+    const filteredSlots = slots.filter(slot => {
       if (!slot.isMisplaced) return false;
       if (filter === '') return true;
       const lowerCaseFilter = filter.toLowerCase();
       const containerId = slot.containerId?.toLowerCase() || '';
       const shipName = slot.shipName?.toLowerCase() || '';
-      return containerId.includes(lowerCaseFilter) || shipName.includes(lowerCaseFilter);
-    }).sort((a,b) => a.label.localeCompare(b.label));
+      const block = slot.block?.toLowerCase() || '';
+      return containerId.includes(lowerCaseFilter) || shipName.includes(lowerCaseFilter) || block.includes(lowerCaseFilter);
+    });
+
+    const grouped: GroupedMisplacedSlots = filteredSlots.reduce((acc, slot) => {
+      const blockKey = slot.block;
+      if (!acc[blockKey]) {
+        acc[blockKey] = [];
+      }
+      acc[blockKey].push(slot);
+      return acc;
+    }, {} as GroupedMisplacedSlots);
+
+    // Sort slots within each group
+    Object.keys(grouped).forEach(blockKey => {
+      grouped[blockKey].sort((a, b) => a.label.localeCompare(b.label));
+    });
+    
+    return {
+      // Sort the groups by block key
+      groupedSlots: Object.fromEntries(Object.entries(grouped).sort(([keyA], [keyB]) => keyA.localeCompare(keyB))),
+      totalCount: filteredSlots.length
+    };
   }, [slots, filter]);
 
   const handleCopy = () => {
-    if (misplacedSlots.length === 0) return;
+    if (totalCount === 0) return;
 
-    const tableContent = misplacedSlots.map(slot => 
-      `${slot.label}\t${slot.containerId || 'N/A'}\t${slot.shipName || 'N/A'}`
+    const allSlots = Object.values(groupedSlots).flat();
+    
+    const tableContent = allSlots.map(slot => 
+      `${slot.block}\t${slot.label}\t${slot.containerId || 'N/A'}\t${slot.shipName || 'N/A'}`
     ).join('\n');
     
-    const header = "Posição\tContêiner\tNavio\n";
+    const header = "Bloco\tPosição\tContêiner\tNavio\n";
     
     navigator.clipboard.writeText(header + tableContent).then(() => {
       toast({
         title: 'Copiado!',
-        description: `${misplacedSlots.length} linhas copiadas para a área de transferência.`,
+        description: `${totalCount} linhas copiadas para a área de transferência.`,
       });
     }, (err) => {
       toast({
@@ -52,6 +79,8 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
       console.error('Could not copy text: ', err);
     });
   };
+  
+  const blockKeys = Object.keys(groupedSlots);
 
   return (
     <Card className="shadow-lg">
@@ -61,37 +90,51 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
           Contêineres Fora de Posição
         </CardTitle>
         <CardDescription>
-          Contêineres 'reefer' em posições sem energia. Clique para ver detalhes.
+          Contêineres 'reefer' em posições sem energia. Agrupados por bloco.
         </CardDescription>
       </CardHeader>
       <CardContent>
         {slots.some(s => s.isMisplaced) ? (
           <div className="space-y-4">
             <Input
-              placeholder="Filtrar por contêiner ou navio..."
+              placeholder="Filtrar por bloco, contêiner ou navio..."
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               className="w-full"
             />
             <ScrollArea className="h-[200px] border rounded-md">
-                {misplacedSlots.length > 0 ? (
-                    <Accordion type="single" collapsible className="w-full px-2">
-                      {misplacedSlots.map((slot) => (
-                        <AccordionItem value={slot.id} key={slot.id}>
+                {blockKeys.length > 0 ? (
+                    <Accordion type="multiple" className="w-full px-2">
+                      {blockKeys.map((blockKey) => (
+                        <AccordionItem value={blockKey} key={blockKey}>
                           <AccordionTrigger className="text-sm font-medium hover:no-underline py-2">
                             <div className="flex justify-between items-center w-full">
-                              <span className="font-mono text-xs">{slot.label}</span>
+                              <span className="font-mono text-xs font-bold">{blockKey}</span>
+                               <span className="font-mono bg-destructive/10 text-destructive rounded-md px-2 py-0.5 text-xs">
+                                {groupedSlots[blockKey].length}
+                              </span>
                             </div>
                           </AccordionTrigger>
-                          <AccordionContent className="pt-1 pb-2 pl-4 text-xs">
-                             <p><span className="font-semibold">Contêiner:</span> {slot.containerId}</p>
-                             <p><span className="font-semibold">Navio:</span> {slot.shipName || 'N/A'}</p>
+                          <AccordionContent className="pt-1 pb-2 pl-2 text-xs">
+                             <Accordion type="multiple" className="w-full border-l pl-2">
+                               {groupedSlots[blockKey].map(slot => (
+                                 <AccordionItem value={slot.id} key={slot.id} className="border-b-0">
+                                    <AccordionTrigger className="text-sm font-medium hover:no-underline py-1">
+                                      <span className="font-mono text-xs">{slot.label}</span>
+                                    </AccordionTrigger>
+                                     <AccordionContent className="pt-1 pb-2 pl-4 text-xs">
+                                         <p><span className="font-semibold">Contêiner:</span> {slot.containerId}</p>
+                                         <p><span className="font-semibold">Navio:</span> {slot.shipName || 'N/A'}</p>
+                                     </AccordionContent>
+                                 </AccordionItem>
+                               ))}
+                             </Accordion>
                           </AccordionContent>
                         </AccordionItem>
                       ))}
                     </Accordion>
                 ) : (
-                    <div className="h-24 flex items-center justify-center text-center text-sm text-muted-foreground">
+                    <div className="h-full flex items-center justify-center text-center text-sm text-muted-foreground p-4">
                         Nenhum resultado para o filtro atual.
                     </div>
                 )}
@@ -103,11 +146,11 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
           </div>
         )}
       </CardContent>
-       {misplacedSlots.length > 0 && (
+       {totalCount > 0 && (
         <CardFooter>
           <Button onClick={handleCopy} className="w-full" variant="outline">
             <Clipboard className="mr-2" />
-            Copiar Lista
+            Copiar Lista ({totalCount})
           </Button>
         </CardFooter>
       )}
