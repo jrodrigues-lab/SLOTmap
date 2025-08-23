@@ -25,7 +25,7 @@ export default function YardStats({ slots }: YardStatsProps) {
     
     const validSlots = slots.filter(s => s && typeof s === 'object');
 
-    const occupiedSlots = validSlots.filter(s => !s.available).length;
+    const occupiedSlots = validSlots.filter(s => !s.available && !s.isBlocked).length;
     const blockedSlots = validSlots.filter(s => s.isBlocked).length;
     
     // Slots na altura 'E' não contam como disponíveis.
@@ -97,28 +97,28 @@ export default function YardStats({ slots }: YardStatsProps) {
             <CheckCircle className="h-5 w-5 text-green-600 shrink-0" />
             <div>
               <p className="font-bold text-lg">{stats.availableCount}</p>
-              <p className="text-muted-foreground text-xs sm:text-sm">Posições Livres</p>
+              <p className="text-muted-foreground text-xs leading-tight">Posições Livres</p>
             </div>
           </div>
           <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg">
             <Boxes className="h-5 w-5 text-blue-600 shrink-0" />
             <div>
               <p className="font-bold text-lg">{stats.occupiedSlots}</p>
-              <p className="text-muted-foreground text-xs sm:text-sm">Ocupadas</p>
+              <p className="text-muted-foreground text-xs leading-tight">Ocupadas</p>
             </div>
           </div>
           <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg">
             <Plug className="h-5 w-5 text-cyan-500 shrink-0" />
             <div>
               <p className="font-bold text-lg">{stats.availableForReefer}</p>
-              <p className="text-muted-foreground text-xs sm:text-sm">Vagas para Reefer</p>
+              <p className="text-muted-foreground text-xs leading-tight">Vagas p/ Reefer</p>
             </div>
           </div>
           <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg">
             <Ban className="h-5 w-5 text-yellow-600 shrink-0" />
             <div>
               <p className="font-bold text-lg">{stats.blockedSlots}</p>
-              <p className="text-muted-foreground text-xs sm:text-sm">Bloqueadas</p>
+              <p className="text-muted-foreground text-xs leading-tight">Bloqueadas</p>
             </div>
           </div>
         </div>
@@ -132,6 +132,9 @@ export default function YardStats({ slots }: YardStatsProps) {
                         <span className="font-semibold text-foreground">{stats.availableByBlock[block]} vagas</span>
                     </div>
                 ))}
+                {sortedBlocks.length === 0 && (
+                  <p className="text-xs text-muted-foreground text-center py-2">Nenhuma vaga livre no pátio.</p>
+                )}
             </div>
         </div>
 

@@ -117,9 +117,8 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                   if (['A02', 'A03', 'A04'].includes(moduleKey)) {
                     const revezamentoActive = moduleSlots.some(s => s.block === `${moduleKey}42` && s.cargoType === 'reefer');
                     const allCapacitySubModules = ['06', '10', '14', '18', '22', '26', '30', '34', '38'];
-                    const gateOperationalSubModules = revezamentoActive ? allCapacitySubModules.filter(sm => sm !== '38') : allCapacitySubModules;
                     
-                    const gateSubModules = gateOperationalSubModules;
+                    const gateSubModules = revezamentoActive ? allCapacitySubModules.filter(sm => sm !== '38') : allCapacitySubModules;
                     
                     const capacityBlockKeys = allCapacitySubModules.map(sm => `${moduleKey}${sm}`);
                     const gateBlockKeys = gateSubModules.map(sm => `${moduleKey}${sm}`);
@@ -333,5 +332,3 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
     </Card>
   );
 }
-
-    
