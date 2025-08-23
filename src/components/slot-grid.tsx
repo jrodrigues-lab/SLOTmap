@@ -249,14 +249,14 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                           {/* Row for block buttons */}
                           <div className="bg-card border-r border-b border-border" />
                           {streetsInBlock.map(street => (
-                            <div key={`btn-header-${street}`} className="h-2.5 w-2.5 flex items-center justify-center bg-card border-r border-b border-border">
+                            <div key={`btn-header-${street}`} className="h-4 w-4 flex items-center justify-center bg-card border-r border-b border-border">
                               <button
                                 onClick={() => onBlockStreet(blockKey, street)}
-                                className="bg-warning text-warning-foreground rounded-full h-2 w-2 flex items-center justify-center text-[5px] hover:bg-warning/80 transition-colors"
+                                className="bg-warning text-warning-foreground rounded-full h-3 w-3 flex items-center justify-center text-[6px] hover:bg-warning/80 transition-colors"
                                 aria-label={`Bloquear rua ${street} no módulo ${blockKey}`}
                                 title={`Bloquear rua ${street}`}
                               >
-                                <X className="h-1.5 w-1.5" />
+                                <X className="h-2 w-2" />
                               </button>
                             </div>
                           ))}
@@ -264,18 +264,18 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                           {/* Row for street numbers */}
                           <div className="bg-card border-r border-b border-border" />
                           {streetsInBlock.map(street => (
-                            <div key={`street-header-${street}`} className="h-2.5 w-2.5 text-center font-bold text-[7px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                            <div key={`street-header-${street}`} className="h-4 w-4 text-center font-bold text-[8px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                               {street}
                             </div>
                           ))}
 
                           {heightsInBlock.map(h => (
                             <React.Fragment key={h}>
-                              <div className="h-2.5 w-2.5 text-center font-bold text-[7px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                              <div className="h-4 w-4 text-center font-bold text-[8px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                                  <button
                                     onClick={() => onBlockHeight(blockKey, h)}
                                     className={cn(
-                                      "transition-colors",
+                                      "transition-colors h-full w-full flex items-center justify-center",
                                       h === 'E'
                                         ? "hover:text-warning"
                                         : "hover:text-destructive"
@@ -290,7 +290,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                                 const slot = blockSlotsMap.get(`${street}-${h}`);
                                 
                                 if (!slot) {
-                                  return <div key={`${street}-${h}`} className="bg-muted/20 h-2.5 w-2.5 border-r border-b border-border" />;
+                                  return <div key={`${street}-${h}`} className="bg-muted/20 h-4 w-4 border-r border-b border-border" />;
                                 }
                                 
                                 const isShipFiltered = !!shipFilterSet?.has(slot.id);
@@ -309,12 +309,12 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                           ))}
                         </div>
                         <div className={cn(
-                          "text-center text-background p-1 rounded-b-md font-mono text-[7px] leading-tight",
+                          "text-center text-background p-1 rounded-b-md font-mono text-[9px] leading-tight",
                            isConditionalBlock ? "bg-destructive" : "bg-foreground"
                           )}>
-                            <div className="text-[9px]">{blockKey}</div>
+                            <div className="text-[10px]">{blockKey}</div>
                             <div className={cn(
-                              "text-[7px] font-bold",
+                              "text-[8px] font-bold",
                               availableSlotsInBlock > 0 ? "text-green-400" : "text-amber-400"
                             )}>
                                 {`Disp: ${availableSlotsInBlock}/${totalOperationalSlots}`}
