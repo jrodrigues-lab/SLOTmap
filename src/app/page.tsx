@@ -276,7 +276,7 @@ export default function Home() {
         </header>
         <main className="flex-grow px-4 sm:px-6 lg:px-8">
             <div className="flex justify-end mb-8">
-                <div className="w-full max-w-xs">
+                <div className="w-full max-w-sm">
                     <ExcelUploader onDataUpload={handleDataUpload} />
                 </div>
             </div>
@@ -359,5 +359,3 @@ export default function Home() {
     </>
   );
 }
-
-    
