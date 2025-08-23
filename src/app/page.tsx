@@ -3,7 +3,6 @@
 import { useState, useMemo } from 'react';
 import type { Slot } from '@/types';
 import SlotGrid from '@/components/slot-grid';
-import SuggestionTool from '@/components/suggestion-tool';
 import ExcelUploader, { UploadedSlotData } from '@/components/excel-uploader';
 import MisplacedContainers from '@/components/misplaced-containers';
 import { generateInitialGrid } from '@/data/layout';
@@ -140,33 +139,6 @@ export default function Home() {
     });
   };
 
-  const handleApplySuggestion = (suggestedLabels: string[]) => {
-    setSlots(prevSlots =>
-      prevSlots.map(slot => {
-        const isSuggestedAvailable = suggestedLabels.includes(slot.label);
-
-        if (slot.isBlocked && isSuggestedAvailable) {
-          return slot;
-        }
-
-        const isNowOccupied = !isSuggestedAvailable;
-        const newCargoType = isNowOccupied ? (slot.cargoType || 'dry') : undefined;
-        const isMisplaced = newCargoType === 'reefer' && slot.height === 'E';
-
-        return {
-          ...slot,
-          available: isSuggestedAvailable,
-          containerId: isNowOccupied ? (slot.containerId || `C${Math.floor(Math.random() * 900) + 100}${slot.label}`) : undefined,
-          shipName: isNowOccupied ? slot.shipName : undefined,
-          cargoType: newCargoType,
-          isMisplaced: isMisplaced,
-          isBlocked: isSuggestedAvailable ? false : slot.isBlocked,
-          isConflict: false,
-        }
-      })
-    );
-  };
-  
   const applyUpload = (uploadedData: Map<string, UploadedSlotData>, slotsToKeepBlocked: Slot[]) => {
     const baseGrid = generateInitialGrid();
     let updatedCount = 0;
@@ -315,7 +287,6 @@ export default function Home() {
             <div className="lg:col-span-1 xl:col-span-1 space-y-8">
               <MisplacedContainers slots={slots} />
               <ExcelUploader onDataUpload={handleDataUpload} />
-              <SuggestionTool slots={slots} onApplySuggestion={handleApplySuggestion} />
             </div>
           </div>
         </main>
