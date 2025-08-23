@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { X } from "lucide-react";
+import { Separator } from "./ui/separator";
 
 interface SlotGridProps {
   slots: Slot[];
@@ -22,6 +23,7 @@ interface SlotGridProps {
 
 export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStreet, onBlockHeight }: SlotGridProps) {
   const [shipFilter, setShipFilter] = useState('');
+  const hasOccupiedSlots = useMemo(() => slots.some(s => !s.available), [slots]);
   
   const shipFilterSet = useMemo(() => {
     if (shipFilter) {
@@ -105,12 +107,87 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
           </div>
         ) : (
           <div className="flex flex-col items-start gap-8 p-1">
-            {gridData.sortedModuleKeys.map(moduleKey => (
-              <div key={moduleKey} className="w-full">
-                <h3 className="text-lg font-bold font-headline text-primary tracking-tight mb-2 sticky left-0">{`Módulo ${moduleKey}`}</h3>
-                <div className="flex flex-row items-start gap-8">
-                {Object.keys(gridData.groupedByModule[moduleKey]).sort((a,b) => a.localeCompare(b)).map(blockKey => {
-                    const blockSlots = gridData.groupedByModule[moduleKey][blockKey];
+            {gridData.sortedModuleKeys.map(moduleKey => {
+              const moduleSlots = gridData.groupedByModule[moduleKey];
+              let statsDisplay;
+              
+              if (moduleKey === 'A02' && hasOccupiedSlots) {
+                  const revezamentoActive = Object.values(moduleSlots).flat().some(s => s.block === 'A0242' && s.cargoType === 'reefer');
+                  
+                  const gateSubModules = revezamentoActive
+                    ? ['06','10','14','18','22','26','30','34'] // Cap 168
+                    : ['06','10','14','18','22','26','30','34','38']; // Cap 216
+                  
+                  const gateBlockKeys = gateSubModules.map(sm => `A02${sm}`);
+                  
+                  const gateSlots = Object.values(moduleSlots).flat().filter(s => gateBlockKeys.includes(s.block) && s.height !== 'E');
+                  const revezamentoSlots = Object.values(moduleSlots).flat().filter(s => (s.block === 'A0238' || s.block === 'A0242') && s.height !== 'E');
+                  
+                  const cap = gateSlots.length; 
+                  const bloq = gateSlots.filter(s => s.isBlocked).length;
+                  const rev = revezamentoActive ? revezamentoSlots.filter(s => !s.available).length : 0;
+                  const disp = gateSlots.filter(s => s.available && !s.isBlocked).length;
+                  
+                  const uniqueShipsInGate = new Set(gateSlots.filter(s => !s.available && s.shipName).map(s => s.shipName));
+                  const nav = uniqueShipsInGate.size;
+
+                  const occupiedPercentage = cap > 0 ? ((cap - disp) / cap) * 100 : 0;
+
+                  statsDisplay = (
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] sm:text-xs">
+                        <div className="flex items-baseline gap-1.5">
+                            <span className="font-semibold text-muted-foreground">CAP</span>
+                            <span className="font-bold text-lg text-foreground">{cap}</span>
+                        </div>
+                         <div className="flex items-baseline gap-1.5">
+                            <span className="font-semibold text-muted-foreground">BLOQ</span>
+                            <span className="font-bold text-lg text-amber-500">{bloq}</span>
+                        </div>
+                        {revezamentoActive && (
+                            <div className="flex items-baseline gap-1.5">
+                                <span className="font-semibold text-muted-foreground">REV</span>
+                                <span className="font-bold text-lg text-destructive">{rev}</span>
+                            </div>
+                        )}
+                        <div className="flex items-baseline gap-1.5">
+                            <span className="font-semibold text-muted-foreground">NAV</span>
+                            <span className="font-bold text-lg text-purple-500">{nav}</span>
+                        </div>
+                        <div className="flex items-baseline gap-1.5">
+                            <span className="font-semibold text-muted-foreground">%OCUP</span>
+                            <span className="font-bold text-lg text-blue-500">{occupiedPercentage.toFixed(0)}%</span>
+                        </div>
+                        <div className="flex items-baseline gap-1.5">
+                            <span className="font-semibold text-muted-foreground">DISP</span>
+                            <span className="font-bold text-lg text-green-500">{disp}</span>
+                        </div>
+                    </div>
+                  );
+              } else {
+                 const capacitySlots = Object.values(moduleSlots).flat().filter(s => s.height !== 'E')
+                 const totalCapacity = capacitySlots.length;
+                 const availableSlotsInCapacity = capacitySlots.filter(s => s.available && !s.isBlocked).length;
+                 statsDisplay = (
+                    <span className={cn(availableSlotsInCapacity > 0 ? "text-green-500" : "text-amber-500", "font-semibold")}>
+                       {availableSlotsInCapacity}/{totalCapacity} disponíveis
+                    </span>
+                 );
+              }
+
+              const sortedBlockKeys = Object.keys(moduleSlots).sort((a,b) => a.localeCompare(b));
+
+              return (
+                <div key={moduleKey} className="w-full">
+                  <div className="mb-2">
+                    <h3 className="text-lg font-bold font-headline text-primary tracking-tight flex items-center gap-4">
+                        {moduleKey}
+                        <div className="text-xs font-medium text-muted-foreground">{statsDisplay}</div>
+                    </h3>
+                    <Separator className="mt-1 bg-border/70" />
+                  </div>
+                  <div className="flex flex-row items-start gap-2 overflow-x-auto pb-4">
+                  {sortedBlockKeys.map(blockKey => {
+                    const blockSlots = moduleSlots[blockKey];
                     const blockSlotsMap = new Map(blockSlots.map(s => [`${s.street}-${s.height}`, s]));
 
                     const streetsInBlock = [...new Set(blockSlots.map(s => s.street))].sort((a,b) => parseInt(a, 10) - parseInt(b, 10));
@@ -217,9 +294,10 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                       </div>
                     );
                   })}
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         )}
       </CardContent>
