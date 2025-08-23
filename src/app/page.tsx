@@ -6,6 +6,7 @@ import type { Slot } from '@/types';
 import SlotGrid from '@/components/slot-grid';
 import ExcelUploader, { UploadedSlotData } from '@/components/excel-uploader';
 import MisplacedContainers from '@/components/misplaced-containers';
+import RevezamentoShips from '@/components/revezamento-ships';
 import { generateInitialGrid } from '@/data/layout';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -293,8 +294,9 @@ export default function Home() {
                         />
                     </div>
                 </div>
-                <aside className="md:w-1/4 lg:w-1/5">
+                <aside className="md:w-1/4 lg:w-1/5 space-y-8">
                      <MisplacedContainers slots={slots} />
+                     <RevezamentoShips slots={slots} />
                 </aside>
             </div>
         </main>
