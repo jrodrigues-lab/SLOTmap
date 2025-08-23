@@ -275,23 +275,28 @@ export default function Home() {
           </div>
         </header>
         <main className="flex-grow px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-end gap-8 mb-8">
-            <div className="w-full max-w-xs">
-                <MisplacedContainers slots={slots} />
+            <div className="flex justify-end mb-8">
+                <div className="w-full max-w-xs">
+                    <ExcelUploader onDataUpload={handleDataUpload} />
+                </div>
             </div>
-            <div className="w-full max-w-xs">
-                <ExcelUploader onDataUpload={handleDataUpload} />
+
+            <div className="flex flex-col md:flex-row gap-8">
+                <div className="md:w-3/4 lg:w-4/5">
+                    <div className="space-y-8">
+                        <SlotGrid 
+                            slots={slots} 
+                            uniqueShips={uniqueShips} 
+                            onToggleSlot={handleToggleSlot} 
+                            onBlockStreet={handleBlockStreet}
+                            onBlockHeight={handleBlockHeight}
+                        />
+                    </div>
+                </div>
+                <aside className="md:w-1/4 lg:w-1/5">
+                     <MisplacedContainers slots={slots} />
+                </aside>
             </div>
-          </div>
-          <div className="space-y-8">
-              <SlotGrid 
-                slots={slots} 
-                uniqueShips={uniqueShips} 
-                onToggleSlot={handleToggleSlot} 
-                onBlockStreet={handleBlockStreet}
-                onBlockHeight={handleBlockHeight}
-              />
-          </div>
         </main>
         <footer className="py-6 mt-8 px-4 sm:px-6 lg:px-8">
           <div className="text-center text-sm text-muted-foreground">
@@ -353,5 +358,6 @@ export default function Home() {
       </AlertDialog>
     </>
   );
+}
 
     
