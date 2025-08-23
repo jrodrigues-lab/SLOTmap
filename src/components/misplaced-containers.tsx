@@ -122,8 +122,8 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
                              <Table>
                                <TableHeader>
                                  <TableRow>
-                                   <TableHead className="h-8">Posição</TableHead>
-                                   <TableHead className="h-8">Contêiner</TableHead>
+                                   <TableHead className="h-8 w-[80px]">Posição</TableHead>
+                                   <TableHead className="h-8 w-[110px]">Contêiner</TableHead>
                                    <TableHead className="h-8">Navio</TableHead>
                                  </TableRow>
                                </TableHeader>
