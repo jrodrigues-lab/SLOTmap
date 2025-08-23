@@ -276,10 +276,10 @@ export default function Home() {
         </header>
         <main className="flex-grow px-4 sm:px-6 lg:px-8">
           <div className="flex justify-end gap-8 mb-8">
-            <div className="w-full max-w-sm">
+            <div className="w-full max-w-xs">
                 <MisplacedContainers slots={slots} />
             </div>
-            <div className="w-full max-w-sm">
+            <div className="w-full max-w-xs">
                 <ExcelUploader onDataUpload={handleDataUpload} />
             </div>
           </div>
@@ -353,5 +353,5 @@ export default function Home() {
       </AlertDialog>
     </>
   );
-}
 
+    
