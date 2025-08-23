@@ -9,7 +9,6 @@ import { HardDriveUpload, Ship } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { Separator } from "./ui/separator";
 import { Button } from "./ui/button";
 import { X } from "lucide-react";
 
@@ -120,7 +119,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     const operationalSlots = blockSlots.filter(s => s.height !== 'E');
                     const blockedSlotsInBlock = operationalSlots.filter(s => s.isBlocked).length;
                     const availableSlotsInBlock = operationalSlots.filter(s => s.available && !s.isBlocked).length;
-                    const totalOperationalSlots = operationalSlots.length - blockedSlotsInBlock;
+                    const totalOperationalSlots = operationalSlots.length;
                     
                     const subModuleKey = blockKey.substring(3);
                     const revezamentoSubModulesA02_A04 = ['38', '42'];
@@ -212,7 +211,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                               "text-[8px] font-bold",
                               availableSlotsInBlock > 0 ? "text-green-400" : "text-amber-400"
                             )}>
-                                {`Disp: ${availableSlotsInBlock}/${totalOperationalSlots}`}
+                                {`Disp: ${availableSlotsInBlock}/${totalOperationalSlots - blockedSlotsInBlock}`}
                             </div>
                         </div>
                       </div>
