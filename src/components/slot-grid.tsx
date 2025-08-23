@@ -122,7 +122,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               let isRevezamentoBlock = false;
               if (['A02', 'A03', 'A04'].includes(moduleKey) && revezamentoSubModulesA02_A04.includes(subModuleKey)) {
                   isRevezamentoBlock = true;
-              } else if (moduleKey === 'A05' && revezamentoSubModulesA05.includes(subModuleKey)) {
+              } else if (moduleKey === 'A05' && moduleKey === 'A05' && revezamentoSubModulesA05.includes(subModuleKey)) {
                   isRevezamentoBlock = true;
               }
 
