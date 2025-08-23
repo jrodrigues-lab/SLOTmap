@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo } from 'react';
@@ -274,8 +275,15 @@ export default function Home() {
           </div>
         </header>
         <main className="flex-grow px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-8 items-start">
-            <div className="lg:col-span-2 xl:col-span-3 space-y-8">
+          <div className="flex justify-end gap-8 mb-8">
+            <div className="w-full max-w-sm">
+                <MisplacedContainers slots={slots} />
+            </div>
+            <div className="w-full max-w-sm">
+                <ExcelUploader onDataUpload={handleDataUpload} />
+            </div>
+          </div>
+          <div className="space-y-8">
               <SlotGrid 
                 slots={slots} 
                 uniqueShips={uniqueShips} 
@@ -283,11 +291,6 @@ export default function Home() {
                 onBlockStreet={handleBlockStreet}
                 onBlockHeight={handleBlockHeight}
               />
-            </div>
-            <div className="lg:col-span-1 xl:col-span-1 space-y-8">
-              <MisplacedContainers slots={slots} />
-              <ExcelUploader onDataUpload={handleDataUpload} />
-            </div>
           </div>
         </main>
         <footer className="py-6 mt-8 px-4 sm:px-6 lg:px-8">
@@ -351,3 +354,4 @@ export default function Home() {
     </>
   );
 }
+
