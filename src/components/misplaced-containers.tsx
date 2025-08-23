@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { AlertTriangle, Clipboard } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
@@ -26,7 +26,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
       const containerId = slot.containerId?.toLowerCase() || '';
       const shipName = slot.shipName?.toLowerCase() || '';
       return containerId.includes(lowerCaseFilter) || shipName.includes(lowerCaseFilter);
-    });
+    }).sort((a,b) => a.label.localeCompare(b.label));
   }, [slots, filter]);
 
   const handleCopy = () => {
@@ -61,7 +61,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
           Contêineres Fora de Posição
         </CardTitle>
         <CardDescription>
-          Lista de contêineres 'reefer' em posições sem energia (altura 'E').
+          Contêineres 'reefer' em posições sem energia. Clique para ver detalhes.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -74,32 +74,27 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
               className="w-full"
             />
             <ScrollArea className="h-[200px] border rounded-md">
-              <Table>
-                <TableHeader className="sticky top-0 bg-muted/90">
-                  <TableRow>
-                    <TableHead>Posição</TableHead>
-                    <TableHead>Contêiner</TableHead>
-                    <TableHead>Navio</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {misplacedSlots.length > 0 ? (
-                    misplacedSlots.map((slot) => (
-                      <TableRow key={slot.id}>
-                        <TableCell className="font-mono text-xs">{slot.label}</TableCell>
-                        <TableCell>{slot.containerId}</TableCell>
-                        <TableCell>{slot.shipName || 'N/A'}</TableCell>
-                      </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell colSpan={3} className="h-24 text-center">
+                {misplacedSlots.length > 0 ? (
+                    <Accordion type="single" collapsible className="w-full px-2">
+                      {misplacedSlots.map((slot) => (
+                        <AccordionItem value={slot.id} key={slot.id}>
+                          <AccordionTrigger className="text-sm font-medium hover:no-underline py-2">
+                            <div className="flex justify-between items-center w-full">
+                              <span className="font-mono text-xs">{slot.label}</span>
+                            </div>
+                          </AccordionTrigger>
+                          <AccordionContent className="pt-1 pb-2 pl-4 text-xs">
+                             <p><span className="font-semibold">Contêiner:</span> {slot.containerId}</p>
+                             <p><span className="font-semibold">Navio:</span> {slot.shipName || 'N/A'}</p>
+                          </AccordionContent>
+                        </AccordionItem>
+                      ))}
+                    </Accordion>
+                ) : (
+                    <div className="h-24 flex items-center justify-center text-center text-sm text-muted-foreground">
                         Nenhum resultado para o filtro atual.
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
+                    </div>
+                )}
             </ScrollArea>
           </div>
         ) : (
