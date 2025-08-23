@@ -54,9 +54,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         const positionKeywords = ['posição', 'posicao', 'position', 'pos'];
         const containerKeywords = ['contêiner', 'conteiner', 'container', 'unidade', 'unit nbr', 'unit'];
         const shipKeywords = ['navio', 'ship', 'ob actual visit'];
-        const typeKeywords = ['tipo', 'categoria', 'category', 'type', 'reefer'];
         const powerKeywords = ['reqs pow', 'power', 'energia'];
-
 
         const normalizeHeader = (header: string) => {
             if (!header) return "";
@@ -83,7 +81,6 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         const positionHeader = findHeader(headers, positionKeywords);
         const containerHeader = findHeader(headers, containerKeywords);
         const shipHeader = findHeader(headers, shipKeywords);
-        const typeHeader = findHeader(headers, typeKeywords);
         const powerHeader = findHeader(headers, powerKeywords);
 
         if (!positionHeader) throw new Error("Não foi possível encontrar uma coluna de 'Posição' na planilha.");
@@ -107,13 +104,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             if (powerHeader && row[powerHeader] !== null) {
                 // Primary logic: Use the "Reqs Pow" column if it exists
                 cargoType = String(row[powerHeader]).trim() === '1' ? 'reefer' : 'dry';
-            } else if (typeHeader && row[typeHeader] !== null) {
-                // Fallback logic: Use the "Type" column
-                 const typeValue = String(row[typeHeader]).toLowerCase();
-                 if (typeValue.includes('reefer') || typeValue.includes('rf')) {
-                    cargoType = 'reefer';
-                }
-            }
+            } 
             
             slotDataMap.set(parsedLabel, {
                 containerId: containerId,
@@ -169,7 +160,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 <Upload className="text-primary" />
                 Carregar Ocupação do Pátio
             </CardTitle>
-            <CardDescription>Use um arquivo Excel (.xlsx, .xls) para preencher as posições ocupadas no mapa.</CardDescription>
+            <CardDescription>Use um arquivo Excel (.xlsx, .xls) para preencher as posições ocupadas.</CardDescription>
         </CardHeader>
         <CardContent>
              <input
@@ -181,15 +172,19 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 disabled={loading}
             />
             <Button onClick={handleButtonClick} disabled={loading} className="w-full">
-                {loading ? <Loader2 className="animate-spin" /> : 'Selecionar Arquivo de Ocupação'}
+                {loading ? <Loader2 className="animate-spin" /> : 'Selecionar Arquivo'}
             </Button>
             {uploadDate && (
                 <p className="text-xs text-muted-foreground mt-2 text-center">
                     Último carregamento: {uploadDate.toLocaleString('pt-BR')}
                 </p>
             )}
-            <p className="text-xs text-muted-foreground mt-2 text-center">
-                A planilha deve ter colunas como 'Posição', 'Contêiner' e 'Reqs Pow' (1 para Reefer, 0 para Dry).
+            <p className="text-xs text-muted-foreground mt-3 text-left space-y-1">
+                <span className="font-bold">Colunas necessárias:</span>
+                <br />- <strong>Posição</strong> (ex: A020601A)
+                <br />- <strong>Contêiner</strong> (ex: ABCD1234567)
+                <br />- <strong>Reqs Pow</strong> (use '1' para Reefer, '0' ou vazio para Dry)
+                <br />- <strong>Navio</strong> (opcional, para filtro)
             </p>
         </CardContent>
     </Card>
