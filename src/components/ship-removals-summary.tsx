@@ -70,31 +70,28 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       const heightsAbove = ['D', 'C', 'B', 'A'];
       const currentHeightIndex = heightsAbove.indexOf(slot.height);
       
-      let removals = 0;
+      let hasForeignShipAbove = false;
       // Check slots above the current one in the same stack
       for (let i = 0; i < currentHeightIndex; i++) {
         const heightToCheck = heightsAbove[i];
         const slotAbove = slotsMap.get(`${slot.block}-${slot.street}-${heightToCheck}`);
         
-        // A removal is counted if there is a container above from a DIFFERENT ship
+        // A removal is needed if there is a container above from a DIFFERENT ship
         if (slotAbove && !slotAbove.available && slotAbove.shipName !== slot.shipName) {
-          removals++;
+            hasForeignShipAbove = true;
+            break; // Found a foreign ship, no need to check further up.
         }
       }
       
+      const removals = hasForeignShipAbove ? 1 : 0;
       let removalTier = '';
+
       if (removals === 0) {
         shipInfo.directAccess++;
         removalTier = 'Acesso Direto';
-      } else if (removals === 1) {
-        shipInfo.removals1++;
+      } else {
+        shipInfo.removals1++; // Any number of foreign ships above counts as 1 removal operation
         removalTier = '1ª Remoção';
-      } else if (removals === 2) {
-        shipInfo.removals2++;
-        removalTier = '2ª Remoção';
-      } else if (removals >= 3) {
-        shipInfo.removals3++;
-        removalTier = '3ª Remoção';
       }
       
       if(removals > 0) {
