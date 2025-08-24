@@ -62,12 +62,12 @@ export default function RevezamentoShips({ slots }: RevezamentoShipsProps) {
   return (
     <Card className="shadow-lg">
       <CardHeader>
-        <CardTitle className="font-headline flex items-center gap-2">
+        <CardTitle className="flex items-center gap-2">
           <Anchor className="text-primary" />
           Navios no Revezamento
         </CardTitle>
         <CardDescription>
-          Contêineres em módulos de revezamento. Clique em um navio para ver a lista.
+          Contêineres alocados em módulos de revezamento.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -76,9 +76,9 @@ export default function RevezamentoShips({ slots }: RevezamentoShipsProps) {
             <Accordion type="single" collapsible className="w-full">
               {revezamentoShips.map((ship) => (
                 <AccordionItem value={ship.name} key={ship.name}>
-                  <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 rounded-md hover:bg-muted/50">
+                  <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 rounded-md hover:bg-accent">
                     <div className="flex justify-between items-center w-full">
-                      <span>{ship.name}</span>
+                      <span className="truncate" title={ship.name}>{ship.name}</span>
                       <span className="font-mono bg-primary/10 text-primary rounded-md px-2 py-0.5 text-xs">
                         {ship.count}
                       </span>
@@ -97,7 +97,7 @@ export default function RevezamentoShips({ slots }: RevezamentoShipsProps) {
                           {ship.containers.map(c => (
                             <TableRow key={c.containerId}>
                               <TableCell className="font-mono text-xs py-1">{c.label}</TableCell>
-                              <TableCell className="py-1">{c.containerId}</TableCell>
+                              <TableCell className="py-1 text-xs">{c.containerId}</TableCell>
                             </TableRow>
                           ))}
                         </TableBody>

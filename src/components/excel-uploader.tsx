@@ -154,13 +154,13 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
   };
 
   return (
-    <Card className="shadow-lg">
+    <Card className="shadow-lg border-primary/20">
         <CardHeader>
-            <CardTitle className="font-headline flex items-center gap-2">
+            <CardTitle className="flex items-center gap-3">
                 <Upload className="text-primary" />
                 Carregar Ocupação do Pátio
             </CardTitle>
-            <CardDescription>Use um arquivo Excel (.xlsx) ou CSV. Recomendamos .xlsx para evitar erros de formatação.</CardDescription>
+            <CardDescription>Use um arquivo Excel (.xlsx) para garantir a melhor compatibilidade.</CardDescription>
         </CardHeader>
         <CardContent>
              <input
@@ -179,12 +179,12 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                     Último carregamento: {uploadDate.toLocaleString('pt-BR')}
                 </p>
             )}
-            <p className="text-xs text-muted-foreground mt-3 text-left space-y-1">
-                <span className="font-bold">Colunas necessárias:</span>
+            <p className="text-xs text-muted-foreground mt-4 text-left space-y-1 bg-muted p-3 rounded-md">
+                <span className="font-bold text-foreground">Colunas necessárias:</span>
                 <br />- <strong>Posição</strong> (ex: A020601A)
                 <br />- <strong>Contêiner</strong> (ex: ABCD1234567)
-                <br />- <strong>Reqs Pow</strong> (use '1' para Reefer, '0' ou vazio para Dry)
-                <br />- <strong>Navio</strong> (opcional, para filtro)
+                <br />- <strong>Reqs Pow</strong> (use '1' para Reefer)
+                <br />- <strong>Navio</strong> (opcional)
             </p>
         </CardContent>
     </Card>

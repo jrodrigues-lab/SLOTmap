@@ -61,7 +61,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
 
   if (!summary) {
     return (
-        <Card>
+        <Card className="shadow-lg">
             <CardHeader>
                 <CardTitle>Resumo do Pátio</CardTitle>
             </CardHeader>
@@ -78,7 +78,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
 
   return (
     <div className="space-y-8">
-      <Card>
+      <Card className="shadow-lg">
         <CardHeader>
           <CardTitle>Estatísticas Gerais do Pátio</CardTitle>
           <CardDescription>Visão geral da capacidade e ocupação (excluindo fileira E).</CardDescription>
@@ -92,22 +92,22 @@ export default function YardSummary({ slots }: YardSummaryProps) {
             <Progress value={summary.occupationPercentage} className="h-2" />
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-            <div className="p-4 bg-muted/50 rounded-lg">
+            <div className="p-4 bg-muted rounded-lg">
               <Truck className="mx-auto h-6 w-6 text-muted-foreground mb-1" />
               <p className="text-2xl font-bold">{summary.totalCapacity}</p>
               <p className="text-xs text-muted-foreground">Capacidade Total</p>
             </div>
-            <div className="p-4 bg-muted/50 rounded-lg">
+            <div className="p-4 bg-muted rounded-lg">
               <AlertCircle className="mx-auto h-6 w-6 text-blue-500 mb-1" />
               <p className="text-2xl font-bold">{summary.occupied}</p>
               <p className="text-xs text-muted-foreground">Ocupadas</p>
             </div>
-            <div className="p-4 bg-muted/50 rounded-lg">
+            <div className="p-4 bg-muted rounded-lg">
               <CheckCircle className="mx-auto h-6 w-6 text-green-500 mb-1" />
               <p className="text-2xl font-bold">{summary.available}</p>
               <p className="text-xs text-muted-foreground">Disponíveis</p>
             </div>
-            <div className="p-4 bg-muted/50 rounded-lg">
+            <div className="p-4 bg-muted rounded-lg">
               <Ban className="mx-auto h-6 w-6 text-amber-500 mb-1" />
               <p className="text-2xl font-bold">{summary.blocked}</p>
               <p className="text-xs text-muted-foreground">Bloqueadas</p>
@@ -116,7 +116,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="shadow-lg">
         <CardHeader>
           <CardTitle>Detalhes por Bloco</CardTitle>
            <CardDescription>Análise da ocupação em cada bloco principal do pátio.</CardDescription>

@@ -106,19 +106,19 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
   return (
     <Card className="shadow-lg">
       <CardHeader>
-        <CardTitle className="font-headline flex items-center gap-2">
+        <CardTitle className="flex items-center gap-2">
           <AlertTriangle className="text-destructive" />
-          Contêineres Fora de Posição
+          Fora de Posição (RH)
         </CardTitle>
         <CardDescription>
-          Contêineres 'reefer' em posições sem energia. Agrupados por bloco.
+          Contêineres 'reefer' em posições sem energia, agrupados por Bloco.
         </CardDescription>
       </CardHeader>
       <CardContent>
         {slots.some(s => s.isMisplaced) ? (
           <div className="space-y-4">
             <Input
-              placeholder="Filtrar por bloco, posição, contêiner..."
+              placeholder="Filtrar por bloco, contêiner..."
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               className="w-full"
@@ -130,7 +130,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
                         <AccordionItem value={blockKey} key={blockKey}>
                           <AccordionTrigger className="text-sm font-medium hover:no-underline py-2">
                             <div className="flex justify-between items-center w-full">
-                              <span className="font-mono text-sm font-bold">{blockKey}</span>
+                              <span className="font-mono text-sm font-bold">Bloco {blockKey}</span>
                                <span className="font-mono bg-destructive/10 text-destructive rounded-md px-2 py-0.5 text-xs">
                                 {groupedSlots[blockKey].length}
                               </span>
@@ -177,7 +177,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button className="w-full" variant="outline">
-                <Clipboard className="mr-2" />
+                <Clipboard className="mr-2 h-4 w-4" />
                 Copiar Lista...
               </Button>
             </DropdownMenuTrigger>

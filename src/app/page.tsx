@@ -25,7 +25,7 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Map, List } from 'lucide-react';
+import { Map, List, Anchor } from 'lucide-react';
 import ShipRemovalsSummary from '@/components/ship-removals-summary';
 
 
@@ -270,17 +270,20 @@ export default function Home() {
   return (
     <>
       <div className="flex flex-col min-h-screen">
-        <header className="py-4 px-4 sm:px-6 lg:px-8">
+        <header className="py-6 px-4 sm:px-6 lg:px-8 border-b">
           <div className="text-center">
-            <h1 className="text-xl font-bold font-headline text-primary tracking-tight">
-              SlotMapper
-            </h1>
-            <p className="text-xs text-muted-foreground mt-1">
+            <div className="flex items-center justify-center gap-2">
+                <Anchor className="h-8 w-8 text-primary" />
+                <h1 className="text-3xl font-bold text-primary tracking-tight">
+                SlotMapper
+                </h1>
+            </div>
+            <p className="text-sm text-muted-foreground mt-2">
               Gerencie e otimize de forma inteligente a disponibilidade de suas posições.
             </p>
           </div>
         </header>
-        <main className="flex-grow px-4 sm:px-6 lg:px-8">
+        <main className="flex-grow px-4 sm:px-6 lg:px-8 pt-8">
             <div className="flex justify-end mb-8">
                 <div className="w-full max-w-sm">
                     <ExcelUploader onDataUpload={handleDataUpload} />
@@ -298,8 +301,8 @@ export default function Home() {
                   Resumo do Pátio
                 </TabsTrigger>
               </TabsList>
-              <TabsContent value="map">
-                <div className="flex flex-col md:flex-row gap-8 mt-6">
+              <TabsContent value="map" className="mt-8">
+                <div className="flex flex-col md:flex-row gap-8">
                     <div className="md:w-3/4 lg:w-4/5">
                         <div className="space-y-8">
                             <SlotGrid 
@@ -317,8 +320,8 @@ export default function Home() {
                     </aside>
                 </div>
               </TabsContent>
-              <TabsContent value="summary">
-                  <div className="flex flex-col md:flex-row gap-8 mt-6">
+              <TabsContent value="summary" className="mt-8">
+                  <div className="flex flex-col md:flex-row gap-8">
                       <div className="flex-grow space-y-8">
                           <YardSummary slots={slots} />
                           <ShipRemovalsSummary slots={slots} />

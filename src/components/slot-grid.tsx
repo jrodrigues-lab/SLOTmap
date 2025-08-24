@@ -66,8 +66,8 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   return (
     <Card className="shadow-lg">
       <CardHeader>
-        <CardTitle className="font-headline text-xl">Mapa de Posições do Pátio</CardTitle>
-        <CardDescription className="text-xs">
+        <CardTitle className="text-xl">Mapa de Posições do Pátio</CardTitle>
+        <CardDescription>
           Clique duas vezes para ocupar/liberar. Shift + Duplo Clique para bloquear/desbloquear. Use 'X' para bloquear uma rua inteira e clique na letra da fileira para bloquear a fileira.
         </CardDescription>
         <div className="pt-4 border-t mt-4 space-y-4">
@@ -134,33 +134,15 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                   const occupiedPercentage = cap > 0 ? ((cap - disp) / cap) * 100 : 0;
 
                   statsDisplay = (
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] sm:text-xs">
-                        <div className="flex items-baseline gap-1.5">
-                            <span className="font-semibold text-muted-foreground">CAP</span>
-                            <span className="font-bold text-lg text-foreground">{cap}</span>
-                        </div>
-                         <div className="flex items-baseline gap-1.5">
-                            <span className="font-semibold text-muted-foreground">BLOQ</span>
-                            <span className="font-bold text-lg text-amber-500">{bloq}</span>
-                        </div>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground font-sans">
+                        <div className="flex items-baseline gap-1.5"><span className="font-semibold">CAP:</span><span className="font-bold text-base text-foreground">{cap}</span></div>
+                         <div className="flex items-baseline gap-1.5"><span className="font-semibold">BLOQ:</span><span className="font-bold text-base text-amber-500">{bloq}</span></div>
                         {revezamentoActive && (
-                            <div className="flex items-baseline gap-1.5">
-                                <span className="font-semibold text-muted-foreground">REV</span>
-                                <span className="font-bold text-lg text-destructive">{rev}</span>
-                            </div>
+                            <div className="flex items-baseline gap-1.5"><span className="font-semibold">REV:</span><span className="font-bold text-base text-destructive">{rev}</span></div>
                         )}
-                        <div className="flex items-baseline gap-1.5">
-                            <span className="font-semibold text-muted-foreground">NAV</span>
-                            <span className="font-bold text-lg text-purple-500">{nav}</span>
-                        </div>
-                        <div className="flex items-baseline gap-1.5">
-                            <span className="font-semibold text-muted-foreground">%OCUP</span>
-                            <span className="font-bold text-lg text-blue-500">{occupiedPercentage.toFixed(0)}%</span>
-                        </div>
-                        <div className="flex items-baseline gap-1.5">
-                            <span className="font-semibold text-muted-foreground">DISP</span>
-                            <span className="font-bold text-lg text-green-500">{disp}</span>
-                        </div>
+                        <div className="flex items-baseline gap-1.5"><span className="font-semibold">NAV:</span><span className="font-bold text-base text-purple-500">{nav}</span></div>
+                        <div className="flex items-baseline gap-1.5"><span className="font-semibold">%OCUP:</span><span className="font-bold text-base text-blue-500">{occupiedPercentage.toFixed(0)}%</span></div>
+                        <div className="flex items-baseline gap-1.5"><span className="font-semibold">DISP:</span><span className="font-bold text-base text-green-500">{disp}</span></div>
                     </div>
                   );
               } else {
@@ -168,7 +150,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                  const totalCapacity = capacitySlots.length;
                  const availableSlotsInCapacity = capacitySlots.filter(s => s.available && !s.isBlocked).length;
                  statsDisplay = (
-                    <span className={cn(availableSlotsInCapacity > 0 ? "text-green-500" : "text-amber-500", "font-semibold")}>
+                    <span className={cn(availableSlotsInCapacity > 0 ? "text-green-600" : "text-amber-600", "font-semibold")}>
                        {availableSlotsInCapacity}/{totalCapacity} disponíveis
                     </span>
                  );
@@ -179,11 +161,13 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               return (
                 <div key={blockKey} className="w-full">
                   <div className="mb-2">
-                    <h3 className="text-lg font-bold font-headline text-primary tracking-tight flex items-center gap-4">
-                        Bloco: {blockKey}
-                        <div className="text-xs font-medium text-muted-foreground">{statsDisplay}</div>
-                    </h3>
-                    <Separator className="mt-1 bg-border/70" />
+                    <div className="flex items-center gap-4">
+                      <h3 className="text-lg font-bold text-primary tracking-tight">
+                          Bloco: {blockKey}
+                      </h3>
+                      <div className="text-xs font-medium text-muted-foreground">{statsDisplay}</div>
+                    </div>
+                    <Separator className="mt-2" />
                   </div>
                   <div className="flex flex-row items-start gap-2 overflow-x-auto pb-4">
                   {sortedModuleKeys.map(moduleKey => {
@@ -223,7 +207,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                             <div key={`btn-header-${street}`} className="h-4 w-4 flex items-center justify-center bg-card border-r border-b border-border">
                               <button
                                 onClick={() => onBlockStreet(moduleKey, street)}
-                                className="bg-warning text-warning-foreground rounded-full h-3 w-3 flex items-center justify-center text-[6px] hover:bg-warning/80 transition-colors"
+                                className="bg-amber-400 text-amber-900 rounded-full h-3 w-3 flex items-center justify-center text-[6px] hover:bg-amber-500 transition-colors"
                                 aria-label={`Bloquear rua ${street} no módulo ${moduleKey}`}
                                 title={`Bloquear rua ${street}`}
                               >
@@ -248,7 +232,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                                     className={cn(
                                       "transition-colors h-full w-full flex items-center justify-center",
                                       h === 'E'
-                                        ? "hover:text-warning"
+                                        ? "hover:text-amber-600"
                                         : "hover:text-destructive"
                                     )}
                                     aria-label={`Bloquear fileira ${h} no módulo ${moduleKey}`}
@@ -280,15 +264,15 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                           ))}
                         </div>
                         <div className={cn(
-                          "text-center text-background p-1 rounded-b-md font-mono text-[9px] leading-tight",
-                            isRevezamentoModule ? "bg-destructive" : "bg-foreground"
+                          "text-center text-white p-1 rounded-b-md font-mono text-[9px] leading-tight",
+                            isRevezamentoModule ? "bg-red-700" : "bg-primary"
                           )}>
-                            <div className="text-[10px]">{moduleKey}</div>
+                            <div className="font-bold text-[10px]">{moduleKey}</div>
                             <div className={cn(
-                              "text-[8px] font-bold",
-                              availableSlotsInModule > 0 ? "text-green-400" : "text-amber-400"
+                              "text-[8px] font-bold opacity-80",
+                              availableSlotsInModule > 0 ? "text-green-300" : "text-amber-300"
                             )}>
-                                {`Disp: ${availableSlotsInModule}/${totalOperationalSlots - blockedSlotsInModule}`}
+                                {`D: ${availableSlotsInModule}/${totalOperationalSlots - blockedSlotsInModule}`}
                             </div>
                         </div>
                       </div>

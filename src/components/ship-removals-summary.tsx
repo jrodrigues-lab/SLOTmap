@@ -3,7 +3,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import type { Slot } from '@/types';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Ship, Clipboard, Search } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
@@ -144,9 +144,9 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
 
   if (!hasAnyData) {
     return (
-      <Card>
+      <Card className="shadow-lg">
         <CardHeader>
-          <CardTitle className="font-headline flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2">
             <Ship className="text-primary" />
             Análise de Remoções por Navio
           </CardTitle>
@@ -166,7 +166,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
   return (
     <Card className="shadow-lg">
       <CardHeader>
-        <CardTitle className="font-headline flex items-center gap-2">
+        <CardTitle className="flex items-center gap-2">
           <Ship className="text-primary" />
           Análise de Remoções por Navio
         </CardTitle>
@@ -178,19 +178,19 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         <div className="relative mb-4">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-                placeholder="Filtrar por navio..."
+                placeholder="Buscar navio..."
                 value={shipFilter}
                 onChange={(e) => setShipFilter(e.target.value)}
                 className="pl-10"
             />
         </div>
-        <ScrollArea className="h-[400px]">
+        <ScrollArea className="h-[400px] pr-4">
             {shipData.length > 0 ? (
                 <Accordion type="multiple" className="w-full">
                   {shipData.map(([shipName, info]) => {
                       const totalDryRemovals = info.dry.removals1 + info.dry.removals2 + info.dry.removals3 + info.dry.removals4;
                       const totalReeferRemovals = info.reefer.removals1 + info.reefer.removals2 + info.reefer.removals3 + info.reefer.removals4;
-                      if (totalDryRemovals === 0 && totalReeferRemovals === 0 && shipFilter === '') return null;
+                      if (totalDryRemovals === 0 && totalReeferRemovals === 0 && shipFilter) return null;
 
                       const totalCargo = info.dry.totalContainers + info.reefer.totalContainers;
                       const totalRemovals = totalDryRemovals + totalReeferRemovals;
@@ -200,16 +200,18 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
 
                       return (
                         <AccordionItem value={shipName} key={shipName}>
-                          <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 rounded-md hover:bg-muted/50">
+                          <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 rounded-md hover:bg-accent">
                             <div className="flex justify-between items-center w-full">
-                              <span className="font-semibold text-primary">{shipName}</span>
-                               <div className="flex items-center gap-2 text-xs font-mono">
+                              <span className="font-semibold text-primary truncate" title={shipName}>{shipName}</span>
+                               <div className="flex items-center gap-2 text-xs font-mono shrink-0 ml-2">
                                    <Badge variant="outline">Total: {totalCargo}</Badge>
-                                   <Badge variant={totalRemovals > 0 ? "destructive" : "secondary"}>Remoções: {totalRemovals}</Badge>
+                                   <Badge variant={totalRemovals > 0 ? "destructive" : "secondary"}>
+                                    Remoções: {totalRemovals} ({removalPercentage.toFixed(0)}%)
+                                    </Badge>
                                </div>
                             </div>
                           </AccordionTrigger>
-                          <AccordionContent className="pt-2 pb-0 bg-muted/30 p-2 rounded-b-md">
+                          <AccordionContent className="pt-2 pb-0 bg-muted/50 p-2 rounded-b-md">
                             <Tabs defaultValue={defaultTab} className="w-full">
                               <TabsList className="grid w-full grid-cols-2">
                                 <TabsTrigger value="dry" disabled={totalDryRemovals === 0}>Dry ({totalDryRemovals})</TabsTrigger>
@@ -384,14 +386,14 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
                     onClick={handleCopySelected}
                     disabled={selectedContainers.size === 0}
                    >
-                    <Clipboard className="mr-2" />
+                    <Clipboard className="mr-2 h-3 w-3" />
                     Copiar ({selectedContainers.size})
                   </Button>
               </div>
 
               {sortedBlocks.map((blockKey) => (
                   <div key={`${type}-${blockKey}`}>
-                      <h4 className="font-mono text-sm font-bold mb-1 ml-1">Bloco: {blockKey}</h4>
+                      <h4 className="font-mono text-sm font-bold mb-1 ml-1 text-muted-foreground">Bloco: {blockKey}</h4>
                       <Table>
                           <TableHeader>
                           <TableRow>
@@ -429,6 +431,3 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
         </div>
     );
 };
-
-    
-    

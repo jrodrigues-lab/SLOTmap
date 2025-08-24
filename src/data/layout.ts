@@ -7,23 +7,23 @@ export function generateInitialGrid(): Slot[] {
   let idCounter = 1;
   const mainBlocks = ['A02', 'A03', 'A04', 'A05', 'A06', 'A07', 'A08', 'A09'];
   
-  // Dynamically generate sub-modules. They are pairs starting from 06 and incrementing by 4, so 06, 10, 14, ..., 46.
-  const subModules: string[] = [];
+  // Dynamically generate modules. They are pairs starting from 06 and incrementing by 4, so 06, 10, 14, ..., 46.
+  const modules: string[] = [];
   for (let i = 6; i <= 46; i += 4) {
-    subModules.push(i.toString().padStart(2, '0'));
+    modules.push(i.toString().padStart(2, '0'));
   }
 
   const finalHeights = ['A', 'B', 'C', 'D', 'E'];
   const finalStreetCount = 6;
 
   mainBlocks.forEach(block => {
-    subModules.forEach(subModule => {
+    modules.forEach(module => {
       // The module key is the main block + submodule, e.g., A0206, A0310
-      const moduleKey = `${block}${subModule}`;
+      const moduleKey = `${block}${module}`;
       
       // Exclude module A0522 from generation
       if (moduleKey === 'A0522') {
-        return; // Skip this submodule for A05
+        return; // Skip this module for A05
       }
 
       for(let street = 1; street <= finalStreetCount; street++) {
@@ -39,9 +39,9 @@ export function generateInitialGrid(): Slot[] {
             label: label,
             available: !isPreBlocked,
             isBlocked: isPreBlocked,
-            module: moduleKey,
+            block: block, // e.g. A02
+            module: module, // e.g. 06
             street: street.toString(),
-            block: block,
             height: height,
             containerId: undefined,
             cargoType: undefined,
