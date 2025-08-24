@@ -22,7 +22,7 @@ interface RemovalCounts {
   removals2: number;
   removals3: number;
   removals4: number; // For containers at height 'A' with 4 containers above
-  containersByModule: { [module: string]: { label: string; containerId: string, removalTier: string, removals: number }[] };
+  containersByBlock: { [block: string]: { label: string; containerId: string, removalTier: string, removals: number }[] };
 }
 
 interface ShipData {
@@ -37,7 +37,7 @@ const initialRemovalCounts = (): RemovalCounts => ({
   removals2: 0,
   removals3: 0,
   removals4: 0,
-  containersByModule: {},
+  containersByBlock: {},
 });
 
 export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps) {
@@ -77,8 +77,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       if (currentHeightIndex > 0) { // No removals needed if it's at the top ('E' is index 0)
         for (let i = 0; i < currentHeightIndex; i++) {
             const heightToCheck = heightsAbove[i];
-            // Construct the label for the slot above, assuming street is padded
-            const labelAbove = `${slot.block}${slot.street.padStart(2, '0')}${heightToCheck}`;
+            const labelAbove = `${slot.module}${slot.street.padStart(2, '0')}${heightToCheck}`;
             const slotAbove = slotsMapByLabel.get(labelAbove);
 
             if (slotAbove && !slotAbove.available && slotAbove.shipName !== slot.shipName) {
@@ -107,10 +106,10 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       }
       
       if(removals > 0) {
-          if (!shipInfo.containersByModule[slot.module]) {
-              shipInfo.containersByModule[slot.module] = [];
+          if (!shipInfo.containersByBlock[slot.block]) {
+              shipInfo.containersByBlock[slot.block] = [];
           }
-          shipInfo.containersByModule[slot.module].push({
+          shipInfo.containersByBlock[slot.block].push({
               label: slot.label,
               containerId: slot.containerId!,
               removalTier,
@@ -121,8 +120,8 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
 
     Object.values(data).forEach(shipInfo => {
         Object.values(shipInfo).forEach(typeInfo => {
-             Object.keys(typeInfo.containersByModule).forEach(module => {
-                typeInfo.containersByModule[module].sort((a, b) => a.label.localeCompare(b.label));
+             Object.keys(typeInfo.containersByBlock).forEach(block => {
+                typeInfo.containersByBlock[block].sort((a, b) => a.label.localeCompare(b.label));
             });
         });
     });
@@ -146,7 +145,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       );
     }
     
-    const sortedModules = Object.keys(counts.containersByModule).sort((a,b) => a.localeCompare(b));
+    const sortedBlocks = Object.keys(counts.containersByBlock).sort((a,b) => a.localeCompare(b));
 
     return (
         <div className="border rounded-md p-2 space-y-4 mt-4 bg-background">
@@ -158,9 +157,9 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                 <span className="font-bold text-foreground">Total: <span className="font-bold text-base">{totalRemovals}</span></span>
           </div>
 
-          {sortedModules.map((moduleKey) => (
-              <div key={`${type}-${moduleKey}`}>
-                  <h4 className="font-mono text-sm font-bold mb-1">Módulo: {moduleKey}</h4>
+          {sortedBlocks.map((blockKey) => (
+              <div key={`${type}-${blockKey}`}>
+                  <h4 className="font-mono text-sm font-bold mb-1">Bloco: {blockKey}</h4>
                   <Table>
                       <TableHeader>
                       <TableRow>
@@ -170,7 +169,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                       </TableRow>
                       </TableHeader>
                       <TableBody>
-                      {counts.containersByModule[moduleKey].map(c => (
+                      {counts.containersByBlock[blockKey].map(c => (
                           <TableRow key={c.label}>
                           <TableCell className="font-mono text-xs py-1">{c.label}</TableCell>
                           <TableCell className="text-xs py-1">{c.containerId}</TableCell>

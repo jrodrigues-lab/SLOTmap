@@ -25,28 +25,28 @@ export default function YardSummary({ slots }: YardSummaryProps) {
       return null;
     }
 
-    const moduleStats = operationalSlots.reduce((acc, slot) => {
-      const moduleKey = slot.module;
-      if (!acc[moduleKey]) {
-        acc[moduleKey] = {
+    const blockStats = operationalSlots.reduce((acc, slot) => {
+      const blockKey = slot.block;
+      if (!acc[blockKey]) {
+        acc[blockKey] = {
           total: 0,
           occupied: 0,
           available: 0,
           blocked: 0,
         };
       }
-      acc[moduleKey].total++;
+      acc[blockKey].total++;
       if (slot.isBlocked) {
-        acc[moduleKey].blocked++;
+        acc[blockKey].blocked++;
       } else if (slot.available) {
-        acc[moduleKey].available++;
+        acc[blockKey].available++;
       } else {
-        acc[moduleKey].occupied++;
+        acc[blockKey].occupied++;
       }
       return acc;
     }, {} as { [key: string]: { total: number; occupied: number; available: number; blocked: number } });
 
-    const sortedModules = Object.keys(moduleStats).sort();
+    const sortedBlocks = Object.keys(blockStats).sort();
 
     return {
       totalCapacity,
@@ -54,8 +54,8 @@ export default function YardSummary({ slots }: YardSummaryProps) {
       available,
       blocked,
       occupationPercentage,
-      moduleStats,
-      sortedModules,
+      blockStats,
+      sortedBlocks,
     };
   }, [slots]);
 
@@ -118,14 +118,14 @@ export default function YardSummary({ slots }: YardSummaryProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Detalhes por Módulo</CardTitle>
-           <CardDescription>Análise da ocupação em cada módulo principal do pátio.</CardDescription>
+          <CardTitle>Detalhes por Bloco</CardTitle>
+           <CardDescription>Análise da ocupação em cada bloco principal do pátio.</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[100px]">Módulo</TableHead>
+                <TableHead className="w-[100px]">Bloco</TableHead>
                 <TableHead>Ocupação</TableHead>
                 <TableHead className="text-right">Ocupadas</TableHead>
                 <TableHead className="text-right">Disponíveis</TableHead>
@@ -134,12 +134,12 @@ export default function YardSummary({ slots }: YardSummaryProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {summary.sortedModules.map(moduleKey => {
-                const stats = summary.moduleStats[moduleKey];
+              {summary.sortedBlocks.map(blockKey => {
+                const stats = summary.blockStats[blockKey];
                 const percentage = stats.total > 0 ? (stats.occupied / stats.total) * 100 : 0;
                 return (
-                  <TableRow key={moduleKey}>
-                    <TableCell className="font-mono font-medium">{moduleKey}</TableCell>
+                  <TableRow key={blockKey}>
+                    <TableCell className="font-mono font-medium">{blockKey}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <Progress value={percentage} className="h-2 w-24" />
@@ -160,5 +160,3 @@ export default function YardSummary({ slots }: YardSummaryProps) {
     </div>
   );
 }
-
-    

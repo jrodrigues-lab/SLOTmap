@@ -17,8 +17,8 @@ interface SlotGridProps {
   slots: Slot[];
   uniqueShips: string[];
   onToggleSlot: (slotId: string, event: React.MouseEvent) => void;
-  onBlockStreet: (blockId: string, street: string) => void;
-  onBlockHeight: (blockId: string, height: string) => void;
+  onBlockStreet: (moduleId: string, street: string) => void;
+  onBlockHeight: (moduleId: string, height: string) => void;
 }
 
 export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStreet, onBlockHeight }: SlotGridProps) {
@@ -40,24 +40,24 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   const getGridData = () => {
     if (slots.length === 0) return null;
 
-    const groupedByModule = slots.reduce((acc, slot) => {
-      const moduleKey = slot.module;
-      if (!acc[moduleKey]) {
-        acc[moduleKey] = {};
-      }
+    const groupedByBlock = slots.reduce((acc, slot) => {
       const blockKey = slot.block;
-      if (!acc[moduleKey][blockKey]) {
-        acc[moduleKey][blockKey] = [];
+      if (!acc[blockKey]) {
+        acc[blockKey] = {};
       }
-      acc[moduleKey][blockKey].push(slot);
+      const moduleKey = slot.module;
+      if (!acc[blockKey][moduleKey]) {
+        acc[blockKey][moduleKey] = [];
+      }
+      acc[blockKey][moduleKey].push(slot);
       return acc;
-    }, {} as { [moduleKey: string]: { [blockKey: string]: Slot[] } });
+    }, {} as { [blockKey: string]: { [moduleKey: string]: Slot[] } });
 
-    const sortedModuleKeys = Object.keys(groupedByModule).sort((a, b) => a.localeCompare(b));
+    const sortedBlockKeys = Object.keys(groupedByBlock).sort((a, b) => a.localeCompare(b));
 
-    if (sortedModuleKeys.length === 0) return null;
+    if (sortedBlockKeys.length === 0) return null;
 
-    return { groupedByModule, sortedModuleKeys };
+    return { groupedByBlock, sortedBlockKeys };
   }
 
   const gridData = getGridData();
@@ -107,12 +107,12 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
           </div>
         ) : (
           <div className="flex flex-col items-start gap-8 p-1">
-            {gridData.sortedModuleKeys.map(moduleKey => {
-              const moduleSlots = gridData.groupedByModule[moduleKey];
+            {gridData.sortedBlockKeys.map(blockKey => {
+              const blockModules = gridData.groupedByBlock[blockKey];
               let statsDisplay;
               
-              if (moduleKey === 'A02' && hasOccupiedSlots) {
-                  const revezamentoActive = Object.values(moduleSlots).flat().some(s => s.block === 'A0242' && s.cargoType === 'reefer');
+              if (blockKey === 'A02' && hasOccupiedSlots) {
+                  const revezamentoActive = Object.values(blockModules).flat().some(s => s.module === 'A0242' && s.cargoType === 'reefer');
                   
                   const gateSubModules = revezamentoActive
                     ? ['06','10','14','18','22','26','30','34'] // Cap 168
@@ -120,8 +120,8 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                   
                   const gateBlockKeys = gateSubModules.map(sm => `A02${sm}`);
                   
-                  const gateSlots = Object.values(moduleSlots).flat().filter(s => gateBlockKeys.includes(s.block) && s.height !== 'E');
-                  const revezamentoSlots = Object.values(moduleSlots).flat().filter(s => (s.block === 'A0238' || s.block === 'A0242') && s.height !== 'E');
+                  const gateSlots = Object.values(blockModules).flat().filter(s => gateBlockKeys.includes(s.module) && s.height !== 'E');
+                  const revezamentoSlots = Object.values(blockModules).flat().filter(s => (s.module === 'A0238' || s.module === 'A0242') && s.height !== 'E');
                   
                   const cap = gateSlots.length; 
                   const bloq = gateSlots.filter(s => s.isBlocked).length;
@@ -164,7 +164,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     </div>
                   );
               } else {
-                 const capacitySlots = Object.values(moduleSlots).flat().filter(s => s.height !== 'E')
+                 const capacitySlots = Object.values(blockModules).flat().filter(s => s.height !== 'E')
                  const totalCapacity = capacitySlots.length;
                  const availableSlotsInCapacity = capacitySlots.filter(s => s.available && !s.isBlocked).length;
                  statsDisplay = (
@@ -174,57 +174,57 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                  );
               }
 
-              const sortedBlockKeys = Object.keys(moduleSlots).sort((a,b) => a.localeCompare(b));
+              const sortedModuleKeys = Object.keys(blockModules).sort((a,b) => a.localeCompare(b));
 
               return (
-                <div key={moduleKey} className="w-full">
+                <div key={blockKey} className="w-full">
                   <div className="mb-2">
                     <h3 className="text-lg font-bold font-headline text-primary tracking-tight flex items-center gap-4">
-                        {moduleKey}
+                        Bloco: {blockKey}
                         <div className="text-xs font-medium text-muted-foreground">{statsDisplay}</div>
                     </h3>
                     <Separator className="mt-1 bg-border/70" />
                   </div>
                   <div className="flex flex-row items-start gap-2 overflow-x-auto pb-4">
-                  {sortedBlockKeys.map(blockKey => {
-                    const blockSlots = moduleSlots[blockKey];
-                    const blockSlotsMap = new Map(blockSlots.map(s => [`${s.street}-${s.height}`, s]));
+                  {sortedModuleKeys.map(moduleKey => {
+                    const moduleSlots = blockModules[moduleKey];
+                    const moduleSlotsMap = new Map(moduleSlots.map(s => [`${s.street}-${s.height}`, s]));
 
-                    const streetsInBlock = [...new Set(blockSlots.map(s => s.street))].sort((a,b) => parseInt(a, 10) - parseInt(b, 10));
-                    const heightsInBlock = [...new Set(blockSlots.map(s => s.height))].sort((a,b) => b.localeCompare(a));
+                    const streetsInModule = [...new Set(moduleSlots.map(s => s.street))].sort((a,b) => parseInt(a, 10) - parseInt(b, 10));
+                    const heightsInModule = [...new Set(moduleSlots.map(s => s.height))].sort((a,b) => b.localeCompare(a));
                     
-                    const operationalSlots = blockSlots.filter(s => s.height !== 'E');
-                    const blockedSlotsInBlock = operationalSlots.filter(s => s.isBlocked).length;
-                    const availableSlotsInBlock = operationalSlots.filter(s => s.available && !s.isBlocked).length;
+                    const operationalSlots = moduleSlots.filter(s => s.height !== 'E');
+                    const blockedSlotsInModule = operationalSlots.filter(s => s.isBlocked).length;
+                    const availableSlotsInModule = operationalSlots.filter(s => s.available && !s.isBlocked).length;
                     const totalOperationalSlots = operationalSlots.length;
                     
-                    const subModuleKey = blockKey.substring(3);
+                    const subModuleKey = moduleKey.substring(3);
                     const revezamentoSubModulesA02_A04 = ['38', '42'];
                     const revezamentoSubModulesA05 = ['42', '46'];
                     
-                    let isRevezamentoBlock = false;
-                    if (['A02', 'A03', 'A04'].includes(moduleKey) && revezamentoSubModulesA02_A04.includes(subModuleKey)) {
-                        isRevezamentoBlock = true;
-                    } else if (moduleKey === 'A05' && revezamentoSubModulesA05.includes(subModuleKey)) {
-                        isRevezamentoBlock = true;
+                    let isRevezamentoModule = false;
+                    if (['A02', 'A03', 'A04'].includes(blockKey) && revezamentoSubModulesA02_A04.includes(subModuleKey)) {
+                        isRevezamentoModule = true;
+                    } else if (blockKey === 'A05' && revezamentoSubModulesA05.includes(subModuleKey)) {
+                        isRevezamentoModule = true;
                     }
 
                     return (
-                      <div key={blockKey} className="flex-shrink-0">
+                      <div key={moduleKey} className="flex-shrink-0">
                         <div 
                           className="grid bg-border border-l border-t border-border"
                           style={{
-                            gridTemplateColumns: `auto repeat(${streetsInBlock.length}, minmax(0, auto))`,
+                            gridTemplateColumns: `auto repeat(${streetsInModule.length}, minmax(0, auto))`,
                           }}
                         >
                           {/* Row for block buttons */}
                           <div className="bg-card border-r border-b border-border" />
-                          {streetsInBlock.map(street => (
+                          {streetsInModule.map(street => (
                             <div key={`btn-header-${street}`} className="h-4 w-4 flex items-center justify-center bg-card border-r border-b border-border">
                               <button
-                                onClick={() => onBlockStreet(blockKey, street)}
+                                onClick={() => onBlockStreet(moduleKey, street)}
                                 className="bg-warning text-warning-foreground rounded-full h-3 w-3 flex items-center justify-center text-[6px] hover:bg-warning/80 transition-colors"
-                                aria-label={`Bloquear rua ${street} no módulo ${blockKey}`}
+                                aria-label={`Bloquear rua ${street} no módulo ${moduleKey}`}
                                 title={`Bloquear rua ${street}`}
                               >
                                 <X className="h-2 w-2" />
@@ -234,31 +234,31 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                           
                           {/* Row for street numbers */}
                           <div className="bg-card border-r border-b border-border" />
-                          {streetsInBlock.map(street => (
+                          {streetsInModule.map(street => (
                             <div key={`street-header-${street}`} className="h-4 w-4 text-center font-bold text-[8px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                               {street}
                             </div>
                           ))}
 
-                          {heightsInBlock.map(h => (
+                          {heightsInModule.map(h => (
                             <React.Fragment key={h}>
                               <div className="h-4 w-4 text-center font-bold text-[8px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                                   <button
-                                    onClick={() => onBlockHeight(blockKey, h)}
+                                    onClick={() => onBlockHeight(moduleKey, h)}
                                     className={cn(
                                       "transition-colors h-full w-full flex items-center justify-center",
                                       h === 'E'
                                         ? "hover:text-warning"
                                         : "hover:text-destructive"
                                     )}
-                                    aria-label={`Bloquear fileira ${h} no módulo ${blockKey}`}
+                                    aria-label={`Bloquear fileira ${h} no módulo ${moduleKey}`}
                                     title={`Bloquear fileira ${h}`}
                                 >
                                     {h}
                                 </button>
                               </div>
-                              {streetsInBlock.map(street => {
-                                const slot = blockSlotsMap.get(`${street}-${h}`);
+                              {streetsInModule.map(street => {
+                                const slot = moduleSlotsMap.get(`${street}-${h}`);
                                 
                                 if (!slot) {
                                   return <div key={`${street}-${h}`} className="bg-muted/20 h-4 w-4 border-r border-b border-border" />;
@@ -281,14 +281,14 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                         </div>
                         <div className={cn(
                           "text-center text-background p-1 rounded-b-md font-mono text-[9px] leading-tight",
-                            isRevezamentoBlock ? "bg-destructive" : "bg-foreground"
+                            isRevezamentoModule ? "bg-destructive" : "bg-foreground"
                           )}>
-                            <div className="text-[10px]">{blockKey}</div>
+                            <div className="text-[10px]">{moduleKey}</div>
                             <div className={cn(
                               "text-[8px] font-bold",
-                              availableSlotsInBlock > 0 ? "text-green-400" : "text-amber-400"
+                              availableSlotsInModule > 0 ? "text-green-400" : "text-amber-400"
                             )}>
-                                {`Disp: ${availableSlotsInBlock}/${totalOperationalSlots - blockedSlotsInBlock}`}
+                                {`Disp: ${availableSlotsInModule}/${totalOperationalSlots - blockedSlotsInModule}`}
                             </div>
                         </div>
                       </div>

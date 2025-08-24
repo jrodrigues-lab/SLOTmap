@@ -16,13 +16,13 @@ export function generateInitialGrid(): Slot[] {
   const finalHeights = ['A', 'B', 'C', 'D', 'E'];
   const finalStreetCount = 6;
 
-  mainBlocks.forEach(mainBlock => {
+  mainBlocks.forEach(block => {
     subModules.forEach(subModule => {
-      // The block key is the main block + submodule, e.g., A0206, A0310
-      const blockKey = `${mainBlock}${subModule}`;
+      // The module key is the main block + submodule, e.g., A0206, A0310
+      const moduleKey = `${block}${subModule}`;
       
-      // Exclude block A0522 from generation
-      if (blockKey === 'A0522') {
+      // Exclude module A0522 from generation
+      if (moduleKey === 'A0522') {
         return; // Skip this submodule for A05
       }
 
@@ -30,7 +30,7 @@ export function generateInitialGrid(): Slot[] {
         for(const height of finalHeights) {
           const streetPadded = street.toString().padStart(2, '0');
           // The label is the full identifier, e.g., A020601A
-          const label = `${blockKey}${streetPadded}${height}`;
+          const label = `${moduleKey}${streetPadded}${height}`;
           
           const isPreBlocked = false; // All slots start unblocked now
 
@@ -39,9 +39,9 @@ export function generateInitialGrid(): Slot[] {
             label: label,
             available: !isPreBlocked,
             isBlocked: isPreBlocked,
-            block: blockKey,
+            module: moduleKey,
             street: street.toString(),
-            module: mainBlock,
+            block: block,
             height: height,
             containerId: undefined,
             cargoType: undefined,

@@ -98,10 +98,10 @@ export default function Home() {
     );
   };
 
-  const handleBlockStreet = (blockId: string, street: string) => {
+  const handleBlockStreet = (moduleId: string, street: string) => {
     setSlots(prevSlots =>
       prevSlots.map(slot => {
-        if (slot.block === blockId && slot.street === street) {
+        if (slot.module === moduleId && slot.street === street) {
           return {
             ...slot,
             isBlocked: true,
@@ -118,14 +118,14 @@ export default function Home() {
     );
     toast({
       title: "Rua Bloqueada",
-      description: `A rua ${street} do módulo ${blockId} foi bloqueada.`,
+      description: `A rua ${street} do módulo ${moduleId} foi bloqueada.`,
     });
   };
 
-  const handleBlockHeight = (blockId: string, height: string) => {
+  const handleBlockHeight = (moduleId: string, height: string) => {
     setSlots(prevSlots =>
       prevSlots.map(slot => {
-        if (slot.block === blockId && slot.height === height) {
+        if (slot.module === moduleId && slot.height === height) {
           return {
             ...slot,
             isBlocked: true,
@@ -142,7 +142,7 @@ export default function Home() {
     );
     toast({
       title: "Fileira Bloqueada",
-      description: `A fileira ${height} do módulo ${blockId} foi bloqueada.`,
+      description: `A fileira ${height} do módulo ${moduleId} foi bloqueada.`,
     });
   };
 

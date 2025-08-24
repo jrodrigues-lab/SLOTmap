@@ -22,21 +22,21 @@ interface ShipRevezamentoInfo {
 export default function RevezamentoShips({ slots }: RevezamentoShipsProps) {
 
   const revezamentoShips = useMemo(() => {
-    const revezamentoSubModulesA02_A04 = ['38', '42'];
-    const revezamentoSubModulesA05 = ['42', '46'];
+    const revezamentoModulesA02_A04 = ['38', '42'];
+    const revezamentoModulesA05 = ['42', '46'];
     
     const shipData: { [key: string]: { count: number; containers: { containerId: string; label: string }[] } } = {};
 
     slots.forEach(slot => {
       if (slot.available || !slot.shipName || !slot.containerId) return;
 
-      const module = slot.module;
-      const subModule = slot.block.substring(3);
+      const block = slot.block;
+      const moduleKey = slot.module;
 
       let isRevezamento = false;
-      if (['A02', 'A03', 'A04'].includes(module) && revezamentoSubModulesA02_A04.includes(subModule)) {
+      if (['A02', 'A03', 'A04'].includes(block) && revezamentoModulesA02_A04.includes(moduleKey)) {
         isRevezamento = true;
-      } else if (module === 'A05' && revezamentoSubModulesA05.includes(subModule)) {
+      } else if (block === 'A05' && revezamentoModulesA05.includes(moduleKey)) {
         isRevezamento = true;
       }
       
@@ -67,7 +67,7 @@ export default function RevezamentoShips({ slots }: RevezamentoShipsProps) {
           Navios no Revezamento
         </CardTitle>
         <CardDescription>
-          Clique em um navio para ver a lista de contêineres no revezamento.
+          Contêineres em módulos de revezamento. Clique em um navio para ver a lista.
         </CardDescription>
       </CardHeader>
       <CardContent>

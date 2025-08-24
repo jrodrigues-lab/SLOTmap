@@ -18,13 +18,13 @@ interface MisplacedContainersProps {
 }
 
 interface GroupedMisplacedSlots {
-  [module: string]: Slot[];
+  [block: string]: Slot[];
 }
 
 export default function MisplacedContainers({ slots }: MisplacedContainersProps) {
   const { toast } = useToast();
   const [filter, setFilter] = useState('');
-  const [openModules, setOpenModules] = useState<string[]>([]);
+  const [openBlocks, setOpenBlocks] = useState<string[]>([]);
 
   const { groupedSlots, totalCount } = useMemo(() => {
     const filteredSlots = slots.filter(slot => {
@@ -35,25 +35,26 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
       const shipName = slot.shipName?.toLowerCase() || '';
       const module = slot.module?.toLowerCase() || '';
       const position = slot.label?.toLowerCase() || '';
-      return containerId.includes(lowerCaseFilter) || shipName.includes(lowerCaseFilter) || module.includes(lowerCaseFilter) || position.includes(lowerCaseFilter);
+      const block = slot.block?.toLowerCase() || '';
+      return containerId.includes(lowerCaseFilter) || shipName.includes(lowerCaseFilter) || module.includes(lowerCaseFilter) || position.includes(lowerCaseFilter) || block.includes(lowerCaseFilter);
     });
 
     const grouped: GroupedMisplacedSlots = filteredSlots.reduce((acc, slot) => {
-      const moduleKey = slot.module;
-      if (!acc[moduleKey]) {
-        acc[moduleKey] = [];
+      const blockKey = slot.block;
+      if (!acc[blockKey]) {
+        acc[blockKey] = [];
       }
-      acc[moduleKey].push(slot);
+      acc[blockKey].push(slot);
       return acc;
     }, {} as GroupedMisplacedSlots);
 
     // Sort slots within each group
-    Object.keys(grouped).forEach(moduleKey => {
-      grouped[moduleKey].sort((a, b) => a.label.localeCompare(b.label));
+    Object.keys(grouped).forEach(blockKey => {
+      grouped[blockKey].sort((a, b) => a.label.localeCompare(b.label));
     });
     
     return {
-      // Sort the groups by module key
+      // Sort the groups by block key
       groupedSlots: Object.fromEntries(Object.entries(grouped).sort(([keyA], [keyB]) => keyA.localeCompare(keyB))),
       totalCount: filteredSlots.length
     };
@@ -70,10 +71,10 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
     }
     
     const tableContent = slotsToCopy.map(slot => 
-      `${slot.module}\t${slot.label}\t${slot.containerId || 'N/A'}\t${slot.shipName || 'N/A'}`
+      `${slot.block}\t${slot.label}\t${slot.containerId || 'N/A'}\t${slot.shipName || 'N/A'}`
     ).join('\n');
     
-    const header = "Módulo\tPosição\tContêiner\tNavio\n";
+    const header = "Bloco\tPosição\tContêiner\tNavio\n";
     
     navigator.clipboard.writeText(header + tableContent).then(() => {
       toast({
@@ -91,7 +92,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
   };
 
   const handleCopyVisible = () => {
-    const visibleSlots = openModules.flatMap(moduleKey => groupedSlots[moduleKey] || []);
+    const visibleSlots = openBlocks.flatMap(blockKey => groupedSlots[blockKey] || []);
     copyToClipboard(visibleSlots, 'visible');
   };
 
@@ -100,7 +101,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
     copyToClipboard(allSlots, 'all');
   };
   
-  const moduleKeys = Object.keys(groupedSlots);
+  const blockKeys = Object.keys(groupedSlots);
 
   return (
     <Card className="shadow-lg">
@@ -110,28 +111,28 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
           Contêineres Fora de Posição
         </CardTitle>
         <CardDescription>
-          Contêineres 'reefer' em posições sem energia. Agrupados por módulo.
+          Contêineres 'reefer' em posições sem energia. Agrupados por bloco.
         </CardDescription>
       </CardHeader>
       <CardContent>
         {slots.some(s => s.isMisplaced) ? (
           <div className="space-y-4">
             <Input
-              placeholder="Filtrar por módulo, posição, contêiner..."
+              placeholder="Filtrar por bloco, posição, contêiner..."
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               className="w-full"
             />
             <ScrollArea className="h-[200px] border rounded-md">
-                {moduleKeys.length > 0 ? (
-                    <Accordion type="multiple" value={openModules} onValueChange={setOpenModules} className="w-full px-2">
-                      {moduleKeys.map((moduleKey) => (
-                        <AccordionItem value={moduleKey} key={moduleKey}>
+                {blockKeys.length > 0 ? (
+                    <Accordion type="multiple" value={openBlocks} onValueChange={setOpenBlocks} className="w-full px-2">
+                      {blockKeys.map((blockKey) => (
+                        <AccordionItem value={blockKey} key={blockKey}>
                           <AccordionTrigger className="text-sm font-medium hover:no-underline py-2">
                             <div className="flex justify-between items-center w-full">
-                              <span className="font-mono text-sm font-bold">{moduleKey}</span>
+                              <span className="font-mono text-sm font-bold">{blockKey}</span>
                                <span className="font-mono bg-destructive/10 text-destructive rounded-md px-2 py-0.5 text-xs">
-                                {groupedSlots[moduleKey].length}
+                                {groupedSlots[blockKey].length}
                               </span>
                             </div>
                           </AccordionTrigger>
@@ -145,7 +146,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
                                  </TableRow>
                                </TableHeader>
                                <TableBody>
-                                 {groupedSlots[moduleKey].map(slot => (
+                                 {groupedSlots[blockKey].map(slot => (
                                    <TableRow key={slot.id}>
                                      <TableCell className="font-mono text-xs py-1">{slot.label}</TableCell>
                                      <TableCell className="text-xs py-1">{slot.containerId}</TableCell>
@@ -182,7 +183,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56">
               <DropdownMenuItem onClick={handleCopyVisible}>
-                Copiar Visíveis ({openModules.flatMap(m => groupedSlots[m] || []).length})
+                Copiar Visíveis ({openBlocks.flatMap(m => groupedSlots[m] || []).length})
               </DropdownMenuItem>
               <DropdownMenuItem onClick={handleCopyAll}>
                 Copiar Tudo ({totalCount})
