@@ -322,10 +322,10 @@ export default function Home() {
                       <div className="flex-grow space-y-8">
                           <YardSummary slots={slots} />
                           <ShipRemovalsSummary slots={slots} />
+                          <RevezamentoShips slots={slots} />
                       </div>
                       <aside className="md:w-1/3 lg:w-1/4 space-y-8">
                            <MisplacedContainers slots={slots} />
-                           <RevezamentoShips slots={slots} />
                       </aside>
                   </div>
               </TabsContent>
