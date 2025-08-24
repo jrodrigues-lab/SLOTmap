@@ -50,6 +50,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       return null;
     }
     
+    // Create a map for quick lookups of slots by their label
     const slotsMapByLabel = new Map<string, Slot>();
     slots.forEach(slot => {
       slotsMapByLabel.set(slot.label, slot);
@@ -68,14 +69,15 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       const shipInfo = data[slot.shipName!][cargoType];
       shipInfo.totalContainers++;
       
-      const heightsAbove = ['A', 'B', 'C', 'D', 'E'].reverse(); // E, D, C, B, A
+      const heightsAbove = ['E', 'D', 'C', 'B', 'A'];
       const currentHeightIndex = heightsAbove.indexOf(slot.height);
       let removals = 0;
       
       // Check slots physically above the current one
-      if (currentHeightIndex > 0) { // No removals needed if it's at the top ('E')
-        for (let i = 0; i < currentHeightIndex; i++) {
+      if (currentHeightIndex < 4) { // No removals needed if it's at the top ('E')
+        for (let i = currentHeightIndex + 1; i < heightsAbove.length; i++) {
             const heightToCheck = heightsAbove[i];
+            // Construct the label for the slot above, assuming street is padded
             const labelAbove = `${slot.block}${slot.street.padStart(2, '0')}${heightToCheck}`;
             const slotAbove = slotsMapByLabel.get(labelAbove);
 
@@ -84,6 +86,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
             }
         }
       }
+
 
       let removalTier = '';
       if (removals === 0) {
