@@ -4,6 +4,7 @@
 import { useState, useMemo } from 'react';
 import type { Slot } from '@/types';
 import SlotGrid from '@/components/slot-grid';
+import YardSummary from '@/components/yard-summary';
 import ExcelUploader, { UploadedSlotData } from '@/components/excel-uploader';
 import MisplacedContainers from '@/components/misplaced-containers';
 import RevezamentoShips from '@/components/revezamento-ships';
@@ -23,6 +24,9 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Map, ListStats } from 'lucide-react';
+
 
 export default function Home() {
   const [slots, setSlots] = useState<Slot[]>(generateInitialGrid());
@@ -282,23 +286,48 @@ export default function Home() {
                 </div>
             </div>
 
-            <div className="flex flex-col md:flex-row gap-8">
-                <div className="md:w-3/4 lg:w-4/5">
-                    <div className="space-y-8">
-                        <SlotGrid 
-                            slots={slots} 
-                            uniqueShips={uniqueShips} 
-                            onToggleSlot={handleToggleSlot} 
-                            onBlockStreet={handleBlockStreet}
-                            onBlockHeight={handleBlockHeight}
-                        />
+            <Tabs defaultValue="map" className="w-full">
+              <TabsList className="grid w-full grid-cols-2 max-w-sm mx-auto">
+                <TabsTrigger value="map">
+                  <Map className="mr-2 h-4 w-4" />
+                  Mapa do Pátio
+                </TabsTrigger>
+                <TabsTrigger value="summary">
+                  <ListStats className="mr-2 h-4 w-4" />
+                  Resumo do Pátio
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="map">
+                <div className="flex flex-col md:flex-row gap-8 mt-6">
+                    <div className="md:w-3/4 lg:w-4/5">
+                        <div className="space-y-8">
+                            <SlotGrid 
+                                slots={slots} 
+                                uniqueShips={uniqueShips} 
+                                onToggleSlot={handleToggleSlot} 
+                                onBlockStreet={handleBlockStreet}
+                                onBlockHeight={handleBlockHeight}
+                            />
+                        </div>
                     </div>
+                    <aside className="md:w-1/4 lg:w-1/5 space-y-8">
+                         <MisplacedContainers slots={slots} />
+                         <RevezamentoShips slots={slots} />
+                    </aside>
                 </div>
-                <aside className="md:w-1/4 lg:w-1/5 space-y-8">
-                     <MisplacedContainers slots={slots} />
-                     <RevezamentoShips slots={slots} />
-                </aside>
-            </div>
+              </TabsContent>
+              <TabsContent value="summary">
+                  <div className="flex flex-col md:flex-row gap-8 mt-6">
+                      <div className="flex-grow">
+                          <YardSummary slots={slots} />
+                      </div>
+                      <aside className="md:w-1/3 lg:w-1/4 space-y-8">
+                           <MisplacedContainers slots={slots} />
+                           <RevezamentoShips slots={slots} />
+                      </aside>
+                  </div>
+              </TabsContent>
+            </Tabs>
         </main>
         <footer className="py-6 mt-8 px-4 sm:px-6 lg:px-8">
           <div className="text-center text-sm text-muted-foreground">
@@ -361,3 +390,5 @@ export default function Home() {
     </>
   );
 }
+
+    
