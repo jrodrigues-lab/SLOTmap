@@ -21,6 +21,7 @@ interface RemovalCounts {
   removals1: number;
   removals2: number;
   removals3: number;
+  removals4: number; // For containers at height 'A' with 4 containers above
   containersByBlock: { [block: string]: { label: string; containerId: string, removalTier: string, removals: number }[] };
 }
 
@@ -35,6 +36,7 @@ const initialRemovalCounts = (): RemovalCounts => ({
   removals1: 0,
   removals2: 0,
   removals3: 0,
+  removals4: 0,
   containersByBlock: {},
 });
 
@@ -42,16 +44,15 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
 
   const shipData = useMemo(() => {
     const data: { [shipName: string]: ShipData } = {};
-    const occupiedSlots = slots.filter(s => !s.available && s.shipName && s.containerId && s.height !== 'E');
+    const occupiedSlots = slots.filter(s => !s.available && s.shipName && s.containerId);
 
     if (occupiedSlots.length === 0) {
       return null;
     }
     
-    // Create a map for quick lookups of slots by their position (block-street-height)
-    const slotsMap = new Map<string, Slot>();
+    const slotsMapByLabel = new Map<string, Slot>();
     slots.forEach(slot => {
-      slotsMap.set(`${slot.block}-${slot.street}-${slot.height}`, slot);
+      slotsMapByLabel.set(slot.label, slot);
     });
 
     occupiedSlots.forEach(slot => {
@@ -67,31 +68,39 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       const shipInfo = data[slot.shipName!][cargoType];
       shipInfo.totalContainers++;
       
-      const heightsAbove = ['D', 'C', 'B', 'A'];
+      const heightsAbove = ['A', 'B', 'C', 'D', 'E'].reverse(); // E, D, C, B, A
       const currentHeightIndex = heightsAbove.indexOf(slot.height);
+      let removals = 0;
       
-      let hasForeignShipAbove = false;
-      // Check slots above the current one in the same stack
-      for (let i = 0; i < currentHeightIndex; i++) {
-        const heightToCheck = heightsAbove[i];
-        const slotAbove = slotsMap.get(`${slot.block}-${slot.street}-${heightToCheck}`);
-        
-        // A removal is needed if there is a container above from a DIFFERENT ship
-        if (slotAbove && !slotAbove.available && slotAbove.shipName !== slot.shipName) {
-            hasForeignShipAbove = true;
-            break; // Found a foreign ship, no need to check further up.
+      // Check slots physically above the current one
+      if (currentHeightIndex > 0) { // No removals needed if it's at the top ('E')
+        for (let i = 0; i < currentHeightIndex; i++) {
+            const heightToCheck = heightsAbove[i];
+            const labelAbove = `${slot.block}${slot.street.padStart(2, '0')}${heightToCheck}`;
+            const slotAbove = slotsMapByLabel.get(labelAbove);
+
+            if (slotAbove && !slotAbove.available && slotAbove.shipName !== slot.shipName) {
+                removals++;
+            }
         }
       }
-      
-      const removals = hasForeignShipAbove ? 1 : 0;
-      let removalTier = '';
 
+      let removalTier = '';
       if (removals === 0) {
         shipInfo.directAccess++;
         removalTier = 'Acesso Direto';
+      } else if (removals === 1) {
+        shipInfo.removals1++;
+        removalTier = '1 Remoção';
+      } else if (removals === 2) {
+        shipInfo.removals2++;
+        removalTier = '2 Remoções';
+      } else if (removals === 3) {
+        shipInfo.removals3++;
+        removalTier = '3 Remoções';
       } else {
-        shipInfo.removals1++; // Any number of foreign ships above counts as 1 removal operation
-        removalTier = '1ª Remoção';
+        shipInfo.removals4++;
+        removalTier = '4+ Remoções';
       }
       
       if(removals > 0) {
@@ -120,12 +129,12 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
   }, [slots]);
   
   const hasRemovals = shipData && shipData.some(([,info]) => 
-    (info.dry.removals1 + info.dry.removals2 + info.dry.removals3 > 0) ||
-    (info.reefer.removals1 + info.reefer.removals2 + info.reefer.removals3 > 0)
+    (info.dry.removals1 + info.dry.removals2 + info.dry.removals3 + info.dry.removals4 > 0) ||
+    (info.reefer.removals1 + info.reefer.removals2 + info.reefer.removals3 + info.reefer.removals4 > 0)
   );
 
   const renderRemovalsContent = (counts: RemovalCounts, type: 'Dry' | 'Reefer') => {
-    const totalRemovals = counts.removals1 + counts.removals2 + counts.removals3;
+    const totalRemovals = counts.removals1 + counts.removals2 + counts.removals3 + counts.removals4;
     if (totalRemovals === 0) {
       return (
          <div className="text-center text-sm text-muted-foreground p-4 border-2 border-dashed rounded-lg mt-2">
@@ -137,9 +146,10 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
     return (
         <div className="border rounded-md p-2 space-y-4 mt-4 bg-background">
           <div className="flex justify-around items-center text-center text-xs font-mono p-2 bg-muted rounded-md">
-                <span className="text-blue-500">1ª: <span className="font-bold text-base">{counts.removals1}</span></span>
-                <span className="text-amber-500">2ª: <span className="font-bold text-base">{counts.removals2}</span></span>
-                <span className="text-destructive">3ª: <span className="font-bold text-base">{counts.removals3}</span></span>
+                <span className="text-blue-500">1: <span className="font-bold text-base">{counts.removals1}</span></span>
+                <span className="text-amber-500">2: <span className="font-bold text-base">{counts.removals2}</span></span>
+                <span className="text-destructive">3: <span className="font-bold text-base">{counts.removals3}</span></span>
+                <span className="text-purple-600">4: <span className="font-bold text-base">{counts.removals4}</span></span>
                 <span className="font-bold text-foreground">Total: <span className="font-bold text-base">{totalRemovals}</span></span>
           </div>
 
@@ -151,7 +161,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                       <TableRow>
                           <TableHead className="h-8">Posição</TableHead>
                           <TableHead className="h-8">Contêiner</TableHead>
-                          <TableHead className="h-8">Remoções</TableHead>
+                          <TableHead className="h-8 text-right">Remoções</TableHead>
                       </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -159,7 +169,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                           <TableRow key={c.label}>
                           <TableCell className="font-mono text-xs py-1">{c.label}</TableCell>
                           <TableCell className="text-xs py-1">{c.containerId}</TableCell>
-                          <TableCell className="text-xs py-1">{c.removals}</TableCell>
+                          <TableCell className="text-xs py-1 text-right">{c.removals}</TableCell>
                           </TableRow>
                       ))}
                       </TableBody>
@@ -206,8 +216,8 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         <ScrollArea className="h-[400px]">
             <Accordion type="multiple" className="w-full">
               {shipData!.map(([shipName, info]) => {
-                  const totalDryRemovals = info.dry.removals1 + info.dry.removals2 + info.dry.removals3;
-                  const totalReeferRemovals = info.reefer.removals1 + info.reefer.removals2 + info.reefer.removals3;
+                  const totalDryRemovals = info.dry.removals1 + info.dry.removals2 + info.dry.removals3 + info.dry.removals4;
+                  const totalReeferRemovals = info.reefer.removals1 + info.reefer.removals2 + info.reefer.removals3 + info.reefer.removals4;
                   if (totalDryRemovals === 0 && totalReeferRemovals === 0) return null;
 
                   const defaultTab = totalDryRemovals > 0 ? "dry" : "reefer";
