@@ -26,6 +26,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Map, List } from 'lucide-react';
+import ShipRemovalsSummary from '@/components/ship-removals-summary';
 
 
 export default function Home() {
@@ -318,8 +319,9 @@ export default function Home() {
               </TabsContent>
               <TabsContent value="summary">
                   <div className="flex flex-col md:flex-row gap-8 mt-6">
-                      <div className="flex-grow">
+                      <div className="flex-grow space-y-8">
                           <YardSummary slots={slots} />
+                          <ShipRemovalsSummary slots={slots} />
                       </div>
                       <aside className="md:w-1/3 lg:w-1/4 space-y-8">
                            <MisplacedContainers slots={slots} />
@@ -390,5 +392,3 @@ export default function Home() {
     </>
   );
 }
-
-    

@@ -1,0 +1,181 @@
+
+"use client";
+
+import { useMemo } from 'react';
+import type { Slot } from '@/types';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Ship, Anchor } from 'lucide-react';
+import { ScrollArea } from './ui/scroll-area';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+
+interface ShipRemovalsSummaryProps {
+  slots: Slot[];
+}
+
+interface RemovalInfo {
+  totalContainers: number;
+  directAccess: number; // D
+  removals1: number; // C
+  removals2: number; // B
+  removals3: number; // A
+  containersByBlock: { [block: string]: { label: string; containerId: string, removalTier: string }[] };
+}
+
+export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps) {
+
+  const shipData = useMemo(() => {
+    const data: { [shipName: string]: RemovalInfo } = {};
+    const occupiedSlots = slots.filter(s => !s.available && s.shipName && s.containerId && s.height !== 'E');
+
+    if (occupiedSlots.length === 0) {
+      return null;
+    }
+
+    occupiedSlots.forEach(slot => {
+      if (!data[slot.shipName!]) {
+        data[slot.shipName!] = {
+          totalContainers: 0,
+          directAccess: 0,
+          removals1: 0,
+          removals2: 0,
+          removals3: 0,
+          containersByBlock: {},
+        };
+      }
+
+      const shipInfo = data[slot.shipName!];
+      shipInfo.totalContainers++;
+
+      let removalTier = '';
+      switch (slot.height) {
+        case 'D':
+          shipInfo.directAccess++;
+          removalTier = 'Acesso Direto';
+          break;
+        case 'C':
+          shipInfo.removals1++;
+          removalTier = '1ª Remoção';
+          break;
+        case 'B':
+          shipInfo.removals2++;
+          removalTier = '2ª Remoção';
+          break;
+        case 'A':
+          shipInfo.removals3++;
+          removalTier = '3ª Remoção';
+          break;
+      }
+      
+      if(removalTier !== 'Acesso Direto' && removalTier !== '') {
+          if (!shipInfo.containersByBlock[slot.block]) {
+              shipInfo.containersByBlock[slot.block] = [];
+          }
+          shipInfo.containersByBlock[slot.block].push({
+              label: slot.label,
+              containerId: slot.containerId!,
+              removalTier: removalTier
+          });
+      }
+    });
+
+    Object.values(data).forEach(shipInfo => {
+        Object.keys(shipInfo.containersByBlock).forEach(block => {
+            shipInfo.containersByBlock[block].sort((a, b) => a.label.localeCompare(b.label));
+        });
+    });
+
+    return Object.entries(data).sort(([nameA], [nameB]) => nameA.localeCompare(nameB));
+
+  }, [slots]);
+  
+  const hasRemovals = shipData && shipData.some(([,info]) => info.removals1 > 0 || info.removals2 > 0 || info.removals3 > 0);
+
+  if (!hasRemovals) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline flex items-center gap-2">
+            <Ship className="text-primary" />
+            Análise de Remoções por Navio
+          </CardTitle>
+          <CardDescription>
+            Nenhuma remoção necessária para os contêineres atualmente no pátio.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+           <div className="text-center text-sm text-muted-foreground p-4 border-2 border-dashed rounded-lg">
+                Todos os contêineres estão em posições de acesso direto ou o pátio está vazio.
+            </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="shadow-lg">
+      <CardHeader>
+        <CardTitle className="font-headline flex items-center gap-2">
+          <Ship className="text-primary" />
+          Análise de Remoções por Navio
+        </CardTitle>
+        <CardDescription>
+          Contêineres que necessitam de remoções para serem acessados, agrupados por navio.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ScrollArea className="h-[400px]">
+            <Accordion type="multiple" className="w-full">
+              {shipData!.map(([shipName, info]) => {
+                  const totalRemovals = info.removals1 + info.removals2 + info.removals3;
+                  if (totalRemovals === 0) return null;
+
+                  return (
+                    <AccordionItem value={shipName} key={shipName}>
+                      <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 rounded-md hover:bg-muted/50">
+                        <div className="flex justify-between items-center w-full">
+                          <span className="font-semibold text-primary">{shipName}</span>
+                           <div className="flex items-center gap-4 text-xs font-mono">
+                              <span className="text-blue-500">1ª: {info.removals1}</span>
+                              <span className="text-amber-500">2ª: {info.removals2}</span>
+                              <span className="text-destructive">3ª: {info.removals3}</span>
+                              <span className="font-bold text-foreground">Total: {totalRemovals}</span>
+                           </div>
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent className="pt-2 pb-0">
+                         <div className="border rounded-md p-2 space-y-4">
+                            {Object.entries(info.containersByBlock).map(([block, containers]) => (
+                                <div key={block}>
+                                    <h4 className="font-mono text-sm font-bold mb-1">Bloco: {block}</h4>
+                                    <Table>
+                                        <TableHeader>
+                                        <TableRow>
+                                            <TableHead className="h-8">Posição</TableHead>
+                                            <TableHead className="h-8">Contêiner</TableHead>
+                                            <TableHead className="h-8">Remoção</TableHead>
+                                        </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                        {containers.map(c => (
+                                            <TableRow key={c.label}>
+                                            <TableCell className="font-mono text-xs py-1">{c.label}</TableCell>
+                                            <TableCell className="text-xs py-1">{c.containerId}</TableCell>
+                                            <TableCell className="text-xs py-1">{c.removalTier}</TableCell>
+                                            </TableRow>
+                                        ))}
+                                        </TableBody>
+                                    </Table>
+                                </div>
+                            ))}
+                         </div>
+                      </AccordionContent>
+                    </AccordionItem>
+                  )
+              })}
+            </Accordion>
+          </ScrollArea>
+      </CardContent>
+    </Card>
+  );
+}
