@@ -25,7 +25,7 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Map, ListStats } from 'lucide-react';
+import { Map, List } from 'lucide-react';
 
 
 export default function Home() {
@@ -293,7 +293,7 @@ export default function Home() {
                   Mapa do Pátio
                 </TabsTrigger>
                 <TabsTrigger value="summary">
-                  <ListStats className="mr-2 h-4 w-4" />
+                  <List className="mr-2 h-4 w-4" />
                   Resumo do Pátio
                 </TabsTrigger>
               </TabsList>
