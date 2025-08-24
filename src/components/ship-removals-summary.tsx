@@ -5,13 +5,14 @@ import { useState, useMemo, useEffect } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Ship, Clipboard } from 'lucide-react';
+import { Ship, Clipboard, Search } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from './ui/badge';
 import { Checkbox } from './ui/checkbox';
 import { Button } from './ui/button';
+import { Input } from './ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
@@ -53,13 +54,14 @@ const initialRemovalCounts = (): RemovalCounts => ({
 });
 
 export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps) {
+  const [shipFilter, setShipFilter] = useState('');
 
   const shipData = useMemo(() => {
     const data: { [shipName: string]: ShipData } = {};
     const occupiedSlots = slots.filter(s => !s.available && s.shipName && s.containerId);
 
     if (occupiedSlots.length === 0) {
-      return null;
+      return [];
     }
     
     const slotsMapByLabel = new Map<string, Slot>();
@@ -87,7 +89,6 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       if (currentHeightIndex > 0) { 
         for (let i = 0; i < currentHeightIndex; i++) {
             const heightToCheck = heightsAbove[i];
-            const labelAbove = `${slot.module}${slot.street.padStart(2, '0')}${slot.height.slice(0, -1)}${heightToCheck}`;
             const slotAbove = slotsMapByLabel.get(slot.label.replace(slot.height, heightToCheck));
 
             if (slotAbove && !slotAbove.available && slotAbove.shipName !== slot.shipName) {
@@ -127,21 +128,21 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
 
     Object.values(data).forEach(shipInfo => {
         Object.values(shipInfo).forEach(typeInfo => {
-            typeInfo.containers.sort((a, b) => a.label.localeCompare(b.label));
+            typeInfo.containers.sort((a, b) => a.block.localeCompare(b.block) || a.label.localeCompare(b.label));
         });
     });
 
-    return Object.entries(data).sort(([nameA], [nameB]) => nameA.localeCompare(nameB));
+    const filteredData = Object.entries(data).filter(([shipName]) => 
+        shipName.toLowerCase().includes(shipFilter.toLowerCase())
+    );
 
-  }, [slots]);
+    return filteredData.sort(([nameA], [nameB]) => nameA.localeCompare(nameB));
+
+  }, [slots, shipFilter]);
   
-  const hasRemovals = shipData && shipData.some(([,info]) => 
-    (info.dry.removals1 + info.dry.removals2 + info.dry.removals3 + info.dry.removals4 > 0) ||
-    (info.reefer.removals1 + info.reefer.removals2 + info.reefer.removals3 + info.reefer.removals4 > 0)
-  );
+  const hasAnyData = useMemo(() => slots.some(s => !s.available && s.shipName), [slots]);
 
-
-  if (!hasRemovals) {
+  if (!hasAnyData) {
     return (
       <Card>
         <CardHeader>
@@ -174,48 +175,63 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         </CardDescription>
       </CardHeader>
       <CardContent>
+        <div className="relative mb-4">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+                placeholder="Filtrar por navio..."
+                value={shipFilter}
+                onChange={(e) => setShipFilter(e.target.value)}
+                className="pl-10"
+            />
+        </div>
         <ScrollArea className="h-[400px]">
-            <Accordion type="multiple" className="w-full">
-              {shipData!.map(([shipName, info]) => {
-                  const totalDryRemovals = info.dry.removals1 + info.dry.removals2 + info.dry.removals3 + info.dry.removals4;
-                  const totalReeferRemovals = info.reefer.removals1 + info.reefer.removals2 + info.reefer.removals3 + info.reefer.removals4;
-                  if (totalDryRemovals === 0 && totalReeferRemovals === 0) return null;
+            {shipData.length > 0 ? (
+                <Accordion type="multiple" className="w-full">
+                  {shipData.map(([shipName, info]) => {
+                      const totalDryRemovals = info.dry.removals1 + info.dry.removals2 + info.dry.removals3 + info.dry.removals4;
+                      const totalReeferRemovals = info.reefer.removals1 + info.reefer.removals2 + info.reefer.removals3 + info.reefer.removals4;
+                      if (totalDryRemovals === 0 && totalReeferRemovals === 0 && shipFilter === '') return null;
 
-                  const totalCargo = info.dry.totalContainers + info.reefer.totalContainers;
-                  const totalRemovals = totalDryRemovals + totalReeferRemovals;
-                  const removalPercentage = totalCargo > 0 ? (totalRemovals / totalCargo) * 100 : 0;
+                      const totalCargo = info.dry.totalContainers + info.reefer.totalContainers;
+                      const totalRemovals = totalDryRemovals + totalReeferRemovals;
+                      const removalPercentage = totalCargo > 0 ? (totalRemovals / totalCargo) * 100 : 0;
 
-                  const defaultTab = totalDryRemovals > 0 ? "dry" : "reefer";
+                      const defaultTab = totalDryRemovals > 0 ? "dry" : "reefer";
 
-                  return (
-                    <AccordionItem value={shipName} key={shipName}>
-                      <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 rounded-md hover:bg-muted/50">
-                        <div className="flex justify-between items-center w-full">
-                          <span className="font-semibold text-primary">{shipName}</span>
-                           <div className="flex items-center gap-2 text-xs font-mono">
-                               <Badge variant="outline">Total: {totalCargo}</Badge>
-                               <Badge variant={totalRemovals > 0 ? "destructive" : "secondary"}>Remoções: {removalPercentage.toFixed(0)}%</Badge>
-                           </div>
-                        </div>
-                      </AccordionTrigger>
-                      <AccordionContent className="pt-2 pb-0 bg-muted/30 p-2 rounded-b-md">
-                        <Tabs defaultValue={defaultTab} className="w-full">
-                          <TabsList className="grid w-full grid-cols-2">
-                            <TabsTrigger value="dry" disabled={totalDryRemovals === 0}>Dry ({totalDryRemovals})</TabsTrigger>
-                            <TabsTrigger value="reefer" disabled={totalReeferRemovals === 0}>Reefer (RH) ({totalReeferRemovals})</TabsTrigger>
-                          </TabsList>
-                          <TabsContent value="dry">
-                            <RemovalsView counts={info.dry} type='Dry' shipName={shipName}/>
-                          </TabsContent>
-                          <TabsContent value="reefer">
-                             <RemovalsView counts={info.reefer} type='Reefer' shipName={shipName}/>
-                          </TabsContent>
-                        </Tabs>
-                      </AccordionContent>
-                    </AccordionItem>
-                  )
-              })}
-            </Accordion>
+                      return (
+                        <AccordionItem value={shipName} key={shipName}>
+                          <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 rounded-md hover:bg-muted/50">
+                            <div className="flex justify-between items-center w-full">
+                              <span className="font-semibold text-primary">{shipName}</span>
+                               <div className="flex items-center gap-2 text-xs font-mono">
+                                   <Badge variant="outline">Total: {totalCargo}</Badge>
+                                   <Badge variant={totalRemovals > 0 ? "destructive" : "secondary"}>Remoções: {totalRemovals}</Badge>
+                               </div>
+                            </div>
+                          </AccordionTrigger>
+                          <AccordionContent className="pt-2 pb-0 bg-muted/30 p-2 rounded-b-md">
+                            <Tabs defaultValue={defaultTab} className="w-full">
+                              <TabsList className="grid w-full grid-cols-2">
+                                <TabsTrigger value="dry" disabled={totalDryRemovals === 0}>Dry ({totalDryRemovals})</TabsTrigger>
+                                <TabsTrigger value="reefer" disabled={totalReeferRemovals === 0}>Reefer (RH) ({totalReeferRemovals})</TabsTrigger>
+                              </TabsList>
+                              <TabsContent value="dry">
+                                <RemovalsView counts={info.dry} type='Dry' shipName={shipName}/>
+                              </TabsContent>
+                              <TabsContent value="reefer">
+                                 <RemovalsView counts={info.reefer} type='Reefer' shipName={shipName}/>
+                              </TabsContent>
+                            </Tabs>
+                          </AccordionContent>
+                        </AccordionItem>
+                      )
+                  })}
+                </Accordion>
+            ) : (
+                <div className="text-center text-sm text-muted-foreground p-4">
+                    Nenhum navio encontrado para o filtro "{shipFilter}".
+                </div>
+            )}
           </ScrollArea>
       </CardContent>
     </Card>
@@ -283,7 +299,7 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
         });
     };
 
-    const handleSelectAll = (isChecked: boolean) => {
+    const handleSelectAllFiltered = (isChecked: boolean) => {
         if (isChecked) {
             setSelectedContainers(new Set(filteredContainers.map(c => c.containerId)));
         } else {
@@ -323,6 +339,8 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
       { label: '4+', count: counts.removals4, filter: 4, color: "text-purple-600" }
     ];
 
+    const isAllFilteredSelected = selectedContainers.size > 0 && selectedContainers.size === filteredContainers.length;
+
     return (
         <div className="border rounded-md p-2 space-y-4 mt-4 bg-background">
           <div className="flex justify-around items-center text-center text-xs font-mono p-2 bg-muted rounded-md flex-wrap gap-2">
@@ -348,18 +366,28 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
 
           {filteredContainers.length > 0 ? (
             <div className="space-y-4">
-              <CardFooter className="p-0">
+              <div className="flex justify-between items-center px-1">
+                 <div className="flex items-center space-x-2">
+                    <Checkbox 
+                      id={`select-all-${type}-${shipName}`}
+                      onCheckedChange={(checked) => handleSelectAllFiltered(!!checked)}
+                      checked={isAllFilteredSelected}
+                      aria-label="Selecionar todos os visíveis"
+                    />
+                     <Label htmlFor={`select-all-${type}-${shipName}`} className="text-xs">
+                        {isAllFilteredSelected ? "Limpar" : "Sel. Todos"} ({filteredContainers.length})
+                     </Label>
+                 </div>
                   <Button 
-                    className="w-full" 
                     variant="outline" 
                     size="sm"
                     onClick={handleCopySelected}
                     disabled={selectedContainers.size === 0}
                    >
                     <Clipboard className="mr-2" />
-                    Copiar Selecionados ({selectedContainers.size})
+                    Copiar ({selectedContainers.size})
                   </Button>
-              </CardFooter>
+              </div>
 
               {sortedBlocks.map((blockKey) => (
                   <div key={`${type}-${blockKey}`}>
@@ -367,13 +395,7 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
                       <Table>
                           <TableHeader>
                           <TableRow>
-                              <TableHead className="w-10 px-2">
-                                <Checkbox 
-                                  onCheckedChange={(checked) => handleSelectAll(!!checked)}
-                                  checked={selectedContainers.size > 0 && selectedContainers.size === filteredContainers.length}
-                                  aria-label="Selecionar todos"
-                                />
-                              </TableHead>
+                              <TableHead className="w-10 px-2"></TableHead>
                               <TableHead className="h-8">Posição</TableHead>
                               <TableHead className="h-8">Contêiner</TableHead>
                               <TableHead className="h-8 text-right">Remoções</TableHead>
@@ -381,7 +403,7 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
                           </TableHeader>
                           <TableBody>
                           {groupedByBlock[blockKey].map(c => (
-                              <TableRow key={c.containerId}>
+                              <TableRow key={c.containerId} data-state={selectedContainers.has(c.containerId) ? 'selected' : ''}>
                                 <TableCell className="px-2">
                                   <Checkbox 
                                      checked={selectedContainers.has(c.containerId)}
@@ -391,7 +413,7 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
                                 </TableCell>
                                 <TableCell className="font-mono text-xs py-1">{c.label}</TableCell>
                                 <TableCell className="text-xs py-1">{c.containerId}</TableCell>
-                                <TableCell className="text-xs py-1 text-right">{c.removals}</TableCell>
+                                <TableCell className="text-xs py-1 text-right font-bold">{c.removals}</TableCell>
                               </TableRow>
                           ))}
                           </TableBody>
@@ -408,4 +430,5 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
     );
 };
 
+    
     
