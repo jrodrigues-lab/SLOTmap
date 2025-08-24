@@ -17,11 +17,11 @@ interface ShipRemovalsSummaryProps {
 
 interface RemovalCounts {
   totalContainers: number;
-  directAccess: number; // D
-  removals1: number; // C
-  removals2: number; // B
-  removals3: number; // A
-  containersByBlock: { [block: string]: { label: string; containerId: string, removalTier: string }[] };
+  directAccess: number;
+  removals1: number;
+  removals2: number;
+  removals3: number;
+  containersByBlock: { [block: string]: { label: string; containerId: string, removalTier: string, removals: number }[] };
 }
 
 interface ShipData {
@@ -47,6 +47,12 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
     if (occupiedSlots.length === 0) {
       return null;
     }
+    
+    // Create a map for quick lookups of slots by their position (block-street-height)
+    const slotsMap = new Map<string, Slot>();
+    slots.forEach(slot => {
+      slotsMap.set(`${slot.block}-${slot.street}-${slot.height}`, slot);
+    });
 
     occupiedSlots.forEach(slot => {
       const cargoType = slot.cargoType || 'dry';
@@ -60,35 +66,46 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
 
       const shipInfo = data[slot.shipName!][cargoType];
       shipInfo.totalContainers++;
-
-      let removalTier = '';
-      switch (slot.height) {
-        case 'D':
-          shipInfo.directAccess++;
-          removalTier = 'Acesso Direto';
-          break;
-        case 'C':
-          shipInfo.removals1++;
-          removalTier = '1ª Remoção';
-          break;
-        case 'B':
-          shipInfo.removals2++;
-          removalTier = '2ª Remoção';
-          break;
-        case 'A':
-          shipInfo.removals3++;
-          removalTier = '3ª Remoção';
-          break;
+      
+      const heightsAbove = ['D', 'C', 'B', 'A'];
+      const currentHeightIndex = heightsAbove.indexOf(slot.height);
+      
+      let removals = 0;
+      // Check slots above the current one in the same stack
+      for (let i = 0; i < currentHeightIndex; i++) {
+        const heightToCheck = heightsAbove[i];
+        const slotAbove = slotsMap.get(`${slot.block}-${slot.street}-${heightToCheck}`);
+        
+        // A removal is counted if there is a container above from a DIFFERENT ship
+        if (slotAbove && !slotAbove.available && slotAbove.shipName !== slot.shipName) {
+          removals++;
+        }
       }
       
-      if(removalTier !== 'Acesso Direto' && removalTier !== '') {
+      let removalTier = '';
+      if (removals === 0) {
+        shipInfo.directAccess++;
+        removalTier = 'Acesso Direto';
+      } else if (removals === 1) {
+        shipInfo.removals1++;
+        removalTier = '1ª Remoção';
+      } else if (removals === 2) {
+        shipInfo.removals2++;
+        removalTier = '2ª Remoção';
+      } else if (removals >= 3) {
+        shipInfo.removals3++;
+        removalTier = '3ª Remoção';
+      }
+      
+      if(removals > 0) {
           if (!shipInfo.containersByBlock[slot.block]) {
               shipInfo.containersByBlock[slot.block] = [];
           }
           shipInfo.containersByBlock[slot.block].push({
               label: slot.label,
               containerId: slot.containerId!,
-              removalTier: removalTier
+              removalTier,
+              removals,
           });
       }
     });
@@ -137,7 +154,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                       <TableRow>
                           <TableHead className="h-8">Posição</TableHead>
                           <TableHead className="h-8">Contêiner</TableHead>
-                          <TableHead className="h-8">Remoção</TableHead>
+                          <TableHead className="h-8">Remoções</TableHead>
                       </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -145,7 +162,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                           <TableRow key={c.label}>
                           <TableCell className="font-mono text-xs py-1">{c.label}</TableCell>
                           <TableCell className="text-xs py-1">{c.containerId}</TableCell>
-                          <TableCell className="text-xs py-1">{c.removalTier}</TableCell>
+                          <TableCell className="text-xs py-1">{c.removals}</TableCell>
                           </TableRow>
                       ))}
                       </TableBody>
@@ -185,7 +202,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
           Análise de Remoções por Navio
         </CardTitle>
         <CardDescription>
-          Contêineres que necessitam de remoções para serem acessados, divididos por tipo de carga.
+          Contêineres que necessitam de remoções de outros navios para serem acessados.
         </CardDescription>
       </CardHeader>
       <CardContent>
