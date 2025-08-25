@@ -45,7 +45,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
       if (!acc[blockKey]) {
         acc[blockKey] = {};
       }
-      const moduleKey = slot.module;
+      const moduleKey = `${slot.block}${slot.module}`;
       if (!acc[blockKey][moduleKey]) {
         acc[blockKey][moduleKey] = [];
       }
@@ -112,26 +112,27 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               let statsDisplay;
               
               if (blockKey === 'A02' && hasOccupiedSlots) {
-                  const revezamentoActive = Object.values(blockModules).flat().some(s => s.module === 'A0242' && s.cargoType === 'reefer');
+                  const allBlockSlots = Object.values(blockModules).flat();
+                  const revezamentoActive = allBlockSlots.some(s => s.label.startsWith('A0242') && s.cargoType === 'reefer');
                   
                   const gateSubModules = revezamentoActive
                     ? ['06','10','14','18','22','26','30','34'] // Cap 168
                     : ['06','10','14','18','22','26','30','34','38']; // Cap 216
                   
-                  const gateBlockKeys = gateSubModules.map(sm => `A02${sm}`);
+                  const gateModuleLabels = gateSubModules.map(sm => `A02${sm}`);
                   
-                  const gateSlots = Object.values(blockModules).flat().filter(s => gateBlockKeys.includes(s.module) && s.height !== 'E');
-                  const revezamentoSlots = Object.values(blockModules).flat().filter(s => (s.module === 'A0238' || s.module === 'A0242') && s.height !== 'E');
+                  const gateSlots = allBlockSlots.filter(s => gateModuleLabels.some(label => s.label.startsWith(label)) && s.height !== 'E');
+                  const revezamentoSlots = allBlockSlots.filter(s => (s.label.startsWith('A0238') || s.label.startsWith('A0242')) && s.height !== 'E');
                   
                   const cap = gateSlots.length; 
                   const bloq = gateSlots.filter(s => s.isBlocked).length;
                   const rev = revezamentoActive ? revezamentoSlots.filter(s => !s.available).length : 0;
                   const disp = gateSlots.filter(s => s.available && !s.isBlocked).length;
                   
-                  const uniqueShipsInGate = new Set(gateSlots.filter(s => !s.available && s.shipName).map(s => s.shipName));
+                  const uniqueShipsInGate = new Set(gateSlots.filter(s => !s.available && s.shipName).map(s => s.shipName!));
                   const nav = uniqueShipsInGate.size;
 
-                  const occupiedPercentage = cap > 0 ? ((cap - disp) / cap) * 100 : 0;
+                  const occupiedPercentage = cap > 0 ? ((cap - disp - bloq) / cap) * 100 : 0;
 
                   statsDisplay = (
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground font-sans">
@@ -187,7 +188,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     const revezamentoSubModulesA05 = ['42', '46'];
                     
                     let isRevezamentoModule = false;
-                    if (['A02', 'A03', 'A04'].includes(blockKey) && revezamentoSubModulesA02_A04.includes(subModuleKey)) {
+                    if ((blockKey === 'A02' || blockKey === 'A03' || blockKey === 'A04') && revezamentoSubModulesA02_A04.includes(subModuleKey)) {
                         isRevezamentoModule = true;
                     } else if (blockKey === 'A05' && revezamentoSubModulesA05.includes(subModuleKey)) {
                         isRevezamentoModule = true;
