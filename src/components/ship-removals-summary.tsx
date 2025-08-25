@@ -75,11 +75,8 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         return true;
     });
 
-    if (relevantShips.length === 0) {
-      return [];
-    }
-    
     const allShipNames = new Set(relevantShips.map(s => s.shipName!));
+    
     allShipNames.forEach(shipName => {
       data[shipName] = { 
         dry: initialRemovalCounts(), 
@@ -90,8 +87,9 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       };
     });
     
+    // First, calculate totalDry and totalReefer for each ship
     for (const slot of relevantShips) {
-        if (slot.shipName) {
+        if (slot.shipName && data[slot.shipName]) {
             const cargoType = slot.cargoType === 'reefer' ? 'reefer' : 'dry';
             if (cargoType === 'reefer') {
                 data[slot.shipName].totalReefer++;
@@ -117,7 +115,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
     stacks.forEach(stack => {
       for (let i = 0; i < stack.length; i++) {
         const currentSlot = stack[i];
-        if (!currentSlot.shipName) continue;
+        if (!currentSlot.shipName || !data[currentSlot.shipName]) continue;
 
         const containersAbove = stack.slice(0, i);
         const blockingContainers = containersAbove.filter(s => s.shipName !== currentSlot.shipName);
@@ -126,6 +124,8 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         const shipName = currentSlot.shipName;
         const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
         const shipTypeInfo = data[shipName][cargoType];
+        
+        shipTypeInfo.totalContainers++; // This was missing before
         
         if (removals > 0) {
             if (!shipTypeInfo.removalsByCount[removals]) {
@@ -231,7 +231,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                       const totalCargo = totalDry + totalReefer;
                       if (totalCargo === 0) return null;
                       
-                      const defaultTab = totalDry > 0 ? "dry" : "reefer";
+                      const defaultTab = info.dry.containers.length > 0 ? "dry" : "reefer";
                       
                       const removalSummary = Object.entries(info.totalRemovalsByCount)
                         .sort(([removalsA], [removalsB]) => parseInt(removalsA) - parseInt(removalsB))
@@ -287,8 +287,8 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                                 </div>
                                 <Tabs defaultValue={defaultTab} className="w-full">
                                   <TabsList className="grid w-full grid-cols-2">
-                                    <TabsTrigger value="dry" disabled={totalDry === 0}>Dry ({totalDry})</TabsTrigger>
-                                    <TabsTrigger value="reefer" disabled={totalReefer === 0}>Reefer (RH) ({totalReefer})</TabsTrigger>
+                                    <TabsTrigger value="dry" disabled={info.dry.containers.length === 0}>Dry ({info.dry.containers.length})</TabsTrigger>
+                                    <TabsTrigger value="reefer" disabled={info.reefer.containers.length === 0}>Reefer (RH) ({info.reefer.containers.length})</TabsTrigger>
                                   </TabsList>
                                   <TabsContent value="dry">
                                     <RemovalsView counts={info.dry} shipName={shipName} type="dry"/>
@@ -385,10 +385,10 @@ function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
                   </SelectTrigger>
                   <SelectContent>
                       <SelectItem value="all">Todas as Remoções ({totalContainersWithRemovals})</SelectItem>
-                      <SelectItem value="1">1 Remoção</SelectItem>
-                      <SelectItem value="2">2 Remoções</SelectItem>
-                      <SelectItem value="3">3 Remoções</SelectItem>
-                      <SelectItem value="4">4 Remoções</SelectItem>
+                      <SelectItem value="1">1 Remoção ({counts.removalsByCount[1] || 0})</SelectItem>
+                      <SelectItem value="2">2 Remoções ({counts.removalsByCount[2] || 0})</SelectItem>
+                      <SelectItem value="3">3 Remoções ({counts.removalsByCount[3] || 0})</SelectItem>
+                      <SelectItem value="4">4 Remoções ({counts.removalsByCount[4] || 0})</SelectItem>
                       <SelectItem value="5">5+ Remoções</SelectItem>
                   </SelectContent>
               </Select>
@@ -461,5 +461,7 @@ function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
         </div>
     );
 };
+
+    
 
     
