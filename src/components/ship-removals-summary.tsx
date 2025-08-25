@@ -71,12 +71,15 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       data[shipName] = { dry: initialRemovalCounts(), reefer: initialRemovalCounts() };
     });
     
+    // First, count total containers per ship and type
     for (const slot of occupiedSlots) {
-        const shipName = slot.shipName!;
-        const cargoType = slot.cargoType === 'reefer' ? 'reefer' : 'dry';
-        data[shipName][cargoType].totalContainers++;
+        if (slot.shipName) {
+            const cargoType = slot.cargoType === 'reefer' ? 'reefer' : 'dry';
+            data[slot.shipName][cargoType].totalContainers++;
+        }
     }
       
+    // Group slots by stack
     const stacks = new Map<string, Slot[]>();
     for (const slot of occupiedSlots) {
       const stackKey = slot.label.slice(0, -1);
@@ -86,39 +89,42 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       stacks.get(stackKey)!.push(slot);
     }
     
+    // Sort stacks from top to bottom
     stacks.forEach(stackSlots => {
       stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(a.height) - HEIGHT_ORDER_DESC.indexOf(b.height));
     });
 
+    // Calculate removals for each container
     stacks.forEach(stack => {
       for (let i = 0; i < stack.length; i++) {
         const currentSlot = stack[i];
-        const shipName = currentSlot.shipName!;
-        const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
-        
+        if (!currentSlot.shipName) continue;
+
         const containersAbove = stack.slice(0, i);
-        const blockingContainers = containersAbove.filter(s => s.shipName !== shipName);
+        const blockingContainers = containersAbove.filter(s => s.shipName !== currentSlot.shipName);
         const removals = blockingContainers.length;
+        
+        if (removals > 0) {
+            const shipName = currentSlot.shipName;
+            const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
+            const isHighestOfShipInStack = !containersAbove.some(s => s.shipName === shipName);
 
-        const isHighestOfShipInStack = !containersAbove.some(s => s.shipName === shipName);
-
-        if (removals > 0 && isHighestOfShipInStack) {
-          const shipTypeInfo = data[shipName][cargoType];
-          let removalTier = `${removals} Remoç${removals === 1 ? 'ão' : 'ões'}`;
-          
-          if (!shipTypeInfo.removalsByCount[removals]) {
-            shipTypeInfo.removalsByCount[removals] = 0;
-          }
-          shipTypeInfo.removalsByCount[removals]++;
-          
-          shipTypeInfo.containers.push({
-            label: currentSlot.label,
-            containerId: currentSlot.containerId!,
-            removalTier,
-            removals,
-            block: currentSlot.block,
-            blockingContainers: blockingContainers.map(b => ({ containerId: b.containerId!, label: b.label })),
-          });
+            if (isHighestOfShipInStack) {
+                const shipTypeInfo = data[shipName][cargoType];
+                if (!shipTypeInfo.removalsByCount[removals]) {
+                    shipTypeInfo.removalsByCount[removals] = 0;
+                }
+                shipTypeInfo.removalsByCount[removals]++;
+                
+                shipTypeInfo.containers.push({
+                    label: currentSlot.label,
+                    containerId: currentSlot.containerId!,
+                    removalTier: `${removals} Remoç${removals === 1 ? 'ão' : 'ões'}`,
+                    removals,
+                    block: currentSlot.block,
+                    blockingContainers: blockingContainers.map(b => ({ containerId: b.containerId!, label: b.label })),
+                });
+            }
         }
       }
     });
