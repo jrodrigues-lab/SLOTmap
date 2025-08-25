@@ -38,7 +38,7 @@ interface ContainerInfo {
 
 interface RemovalCounts {
   totalContainers: number;
-  removals: number;
+  removalsByCount: Record<number, number>; // e.g. { 1: 5, 2: 3 }
   containers: ContainerInfo[];
 }
 
@@ -49,7 +49,7 @@ interface ShipData {
 
 const initialRemovalCounts = (): RemovalCounts => ({
   totalContainers: 0,
-  removals: 0,
+  removalsByCount: {},
   containers: [],
 });
 
@@ -102,13 +102,17 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
 
         if (removals > 0) {
           const shipTypeInfo = data[shipName][cargoType];
-          shipTypeInfo.removals++;
           
           let removalTier = `${removals} Remoç${removals === 1 ? 'ão' : 'ões'}`;
 
           const isHighestOfShipInStack = !containersAbove.some(s => s.shipName === shipName);
 
           if (isHighestOfShipInStack) {
+              if (!shipTypeInfo.removalsByCount[removals]) {
+                shipTypeInfo.removalsByCount[removals] = 0;
+              }
+              shipTypeInfo.removalsByCount[removals]++;
+              
               shipTypeInfo.containers.push({
                 label: currentSlot.label,
                 containerId: currentSlot.containerId!,
@@ -188,19 +192,36 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                       
                       if (totalCargo === 0) return null;
 
-                      const removalPercentage = totalCargo > 0 ? (totalContainersWithRemovals / totalCargo) * 100 : 0;
                       const defaultTab = info.dry.totalContainers > 0 ? "dry" : "reefer";
+                      
+                      const allRemovalsByCount: Record<number, number> = {};
+                      for (const num in info.dry.removalsByCount) {
+                          allRemovalsByCount[num] = (allRemovalsByCount[num] || 0) + info.dry.removalsByCount[num];
+                      }
+                      for (const num in info.reefer.removalsByCount) {
+                          allRemovalsByCount[num] = (allRemovalsByCount[num] || 0) + info.reefer.removalsByCount[num];
+                      }
+
+                      const removalSummaryString = Object.entries(allRemovalsByCount)
+                        .sort(([a], [b]) => parseInt(a) - parseInt(b))
+                        .map(([count, num]) => `${count}R: ${num}`)
+                        .join(' | ');
 
                       return (
                         <AccordionItem value={shipName} key={shipName}>
-                          <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 rounded-md hover:bg-accent">
-                            <div className="flex justify-between items-center w-full">
-                              <span className="font-semibold text-primary truncate" title={shipName}>{shipName}</span>
-                               <div className="flex items-center gap-2 text-xs font-mono shrink-0 ml-2">
+                          <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 py-3 rounded-md hover:bg-accent">
+                            <div className="flex flex-col items-start text-left w-full gap-1">
+                                <span className="font-semibold text-primary truncate" title={shipName}>{shipName}</span>
+                                <div className="flex items-center gap-2 text-xs font-mono shrink-0">
                                    <Badge variant="outline">Total: {totalCargo}</Badge>
                                    <Badge variant={totalContainersWithRemovals > 0 ? "destructive" : "secondary"}>
-                                    Remoções: {totalContainersWithRemovals} ({removalPercentage.toFixed(0)}%)
+                                    Remoções: {totalContainersWithRemovals}
                                     </Badge>
+                                    {removalSummaryString && (
+                                       <span className="text-muted-foreground text-[11px] font-semibold hidden sm:inline-block">
+                                        {removalSummaryString}
+                                       </span>
+                                    )}
                                </div>
                             </div>
                           </AccordionTrigger>
