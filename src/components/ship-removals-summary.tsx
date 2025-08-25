@@ -68,11 +68,18 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
     const data: { [shipName: string]: ShipData } = {};
     const occupiedSlots = slots.filter(s => !s.available && s.shipName && s.containerId);
 
-    if (occupiedSlots.length === 0) {
+    const relevantShips = occupiedSlots.filter(s => {
+        if (!s.shipName) return false;
+        if (s.shipName.includes('_')) return false;
+        if (s.shipName.toLowerCase() === 'inbount') return false;
+        return true;
+    });
+
+    if (relevantShips.length === 0) {
       return [];
     }
     
-    const allShipNames = new Set(occupiedSlots.map(s => s.shipName!));
+    const allShipNames = new Set(relevantShips.map(s => s.shipName!));
     allShipNames.forEach(shipName => {
       data[shipName] = { 
         dry: initialRemovalCounts(), 
@@ -83,7 +90,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       };
     });
     
-    for (const slot of occupiedSlots) {
+    for (const slot of relevantShips) {
         if (slot.shipName) {
             const cargoType = slot.cargoType === 'reefer' ? 'reefer' : 'dry';
             if (cargoType === 'reefer') {
@@ -95,7 +102,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
     }
       
     const stacks = new Map<string, Slot[]>();
-    for (const slot of occupiedSlots) {
+    for (const slot of relevantShips) {
       const stackKey = slot.label.slice(0, -1);
       if (!stacks.has(stackKey)) {
         stacks.set(stackKey, []);
@@ -153,13 +160,8 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
 
     const filteredData = Object.entries(data).filter(([shipName, shipInfo]) => {
       const totalCargo = shipInfo.totalDry + shipInfo.totalReefer;
-      
-      // Filter out ships with underscore, named "INBOUNT", with no cargo, or not matching the text filter
       if (totalCargo === 0) return false;
-      if (shipName.includes('_')) return false;
-      if (shipName.toLowerCase() === 'inbount') return false;
       if (!shipName.toLowerCase().includes(shipFilter.toLowerCase())) return false;
-      
       return true;
     });
 
@@ -246,10 +248,11 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                                       <Tooltip>
                                         <TooltipTrigger asChild>
                                            <div className="font-bold text-foreground flex items-center gap-1.5">
+                                              <Ship className="h-4 w-4"/>
                                               EMBARQUE: {totalCargo}
                                             </div>
                                         </TooltipTrigger>
-                                        <TooltipContent>Total a embarcar</TooltipContent>
+                                        <TooltipContent>Total de contêineres a embarcar</TooltipContent>
                                       </Tooltip>
                                       <Tooltip>
                                         <TooltipTrigger asChild>
@@ -458,3 +461,5 @@ function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
         </div>
     );
 };
+
+    
