@@ -64,16 +64,14 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
   const shipData = useMemo(() => {
     const data: { [shipName: string]: ShipData } = {};
     
-    const relevantSlots = slots.filter(s => {
-        if (!s.shipName || !s.containerId) return false;
-        if (s.shipName.includes('_')) return false;
-        if (s.shipName.toLowerCase() === 'inbount') return false;
-        return true;
-    });
+    // First, find all relevant ships from all slots
+    const allRelevantShipNames = new Set(
+        slots
+            .filter(s => s.shipName && !s.shipName.includes('_') && s.shipName.toLowerCase() !== 'inbount' && s.containerId)
+            .map(s => s.shipName!)
+    );
 
-    const allShipNames = new Set(relevantSlots.map(s => s.shipName!));
-    
-    allShipNames.forEach(shipName => {
+    allRelevantShipNames.forEach(shipName => {
       data[shipName] = { 
         dry: initialRemovalCounts(), 
         reefer: initialRemovalCounts(),
@@ -82,6 +80,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
       
     const stacks = new Map<string, Slot[]>();
     slots.forEach(slot => {
+      if (!slot.containerId) return; // Only consider occupied slots for stacks
       const stackKey = slot.label.slice(0, -1);
       if (!stacks.has(stackKey)) {
         stacks.set(stackKey, []);
@@ -100,29 +99,35 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
         if (!currentSlot.shipName || !data[currentSlot.shipName]) continue;
 
         const containersAbove = stack.slice(0, i);
+        
+        // A container needs removal if any container on top of it is for a different ship or has no ship
         const blockingContainers = containersAbove.filter(s => s.shipName !== currentSlot.shipName);
         const removals = blockingContainers.length;
         
         if (removals > 0) {
             const shipName = currentSlot.shipName;
             const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
-            const shipTypeInfo = data[shipName][cargoType];
             
-            shipTypeInfo.totalContainers++;
-        
-            if (!shipTypeInfo.removalsByCount[removals]) {
-                shipTypeInfo.removalsByCount[removals] = 0;
+            // This check is important, ensures we only process relevant ships
+            if (data[shipName]) {
+                const shipTypeInfo = data[shipName][cargoType];
+                
+                shipTypeInfo.totalContainers++;
+            
+                if (!shipTypeInfo.removalsByCount[removals]) {
+                    shipTypeInfo.removalsByCount[removals] = 0;
+                }
+                shipTypeInfo.removalsByCount[removals]++;
+                
+                shipTypeInfo.containers.push({
+                    label: currentSlot.label,
+                    containerId: currentSlot.containerId!,
+                    removalTier: `${removals} Remoç${removals === 1 ? 'ão' : 'ões'}`,
+                    removals,
+                    block: currentSlot.block,
+                    blockingContainers: blockingContainers.map(b => ({ containerId: b.containerId!, label: b.label })),
+                });
             }
-            shipTypeInfo.removalsByCount[removals]++;
-            
-            shipTypeInfo.containers.push({
-                label: currentSlot.label,
-                containerId: currentSlot.containerId!,
-                removalTier: `${removals} Remoç${removals === 1 ? 'ão' : 'ões'}`,
-                removals,
-                block: currentSlot.block,
-                blockingContainers: blockingContainers.map(b => ({ containerId: b.containerId!, label: b.label })),
-            });
         }
       }
     });
@@ -132,6 +137,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
       shipInfo.reefer.containers.sort((a, b) => a.block.localeCompare(b.block) || a.label.localeCompare(b.label));
     });
 
+    // Now, filter the data for presentation
     const filteredData = Object.entries(data).filter(([shipName, shipInfo]) => {
       const totalRemovals = shipInfo.dry.containers.length + shipInfo.reefer.containers.length;
       if (totalRemovals === 0) return false;
@@ -389,5 +395,7 @@ function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
         </div>
     );
 };
+
+    
 
     
