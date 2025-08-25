@@ -52,7 +52,7 @@ const initialRemovalCounts = (): RemovalCounts => ({
   containers: [],
 });
 
-const HEIGHT_ORDER = ['A', 'B', 'C', 'D', 'E'];
+const HEIGHT_ORDER_DESC = ['E', 'D', 'C', 'B', 'A'];
 
 export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps) {
   const [shipFilter, setShipFilter] = useState('');
@@ -64,14 +64,9 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
     if (occupiedSlots.length === 0) {
       return [];
     }
-
-    const allShipNames = new Set(occupiedSlots.map(s => s.shipName!));
-    allShipNames.forEach(shipName => {
-      data[shipName] = { dry: initialRemovalCounts(), reefer: initialRemovalCounts() };
-    });
-
-    const stacks = new Map<string, Slot[]>();
+    
     // Group slots by their stack position (label without height)
+    const stacks = new Map<string, Slot[]>();
     for (const slot of occupiedSlots) {
       const stackKey = slot.label.slice(0, -1);
       if (!stacks.has(stackKey)) {
@@ -80,65 +75,68 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       stacks.get(stackKey)!.push(slot);
     }
     
-    // Sort each stack by height
+    // Sort each stack from top to bottom
     stacks.forEach(stackSlots => {
-      stackSlots.sort((a, b) => HEIGHT_ORDER.indexOf(a.height) - HEIGHT_ORDER.indexOf(b.height));
+      stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(a.height) - HEIGHT_ORDER_DESC.indexOf(b.height));
     });
 
-    // Calculate removals for each slot
-    for (const slot of occupiedSlots) {
-        const shipName = slot.shipName!;
-        if (!shipName) continue;
-
+    const allShipNames = new Set(occupiedSlots.map(s => s.shipName!));
+    allShipNames.forEach(shipName => {
+      
+      data[shipName] = { dry: initialRemovalCounts(), reefer: initialRemovalCounts() };
+      
+      // Calculate total containers for this ship
+      const shipSlots = occupiedSlots.filter(s => s.shipName === shipName);
+      shipSlots.forEach(slot => {
         const cargoType = slot.cargoType === 'reefer' ? 'reefer' : 'dry';
-        const shipTypeInfo = data[shipName][cargoType];
-        shipTypeInfo.totalContainers++;
-
-        const stackKey = slot.label.slice(0, -1);
-        const stack = stacks.get(stackKey) || [];
-        const slotIndexInStack = stack.findIndex(s => s.id === slot.id);
-
-        let removals = 0;
-        if (slotIndexInStack > -1) {
-            // Iterate over slots physically above the current one
-            for (let i = slotIndexInStack + 1; i < stack.length; i++) {
-                const upperSlot = stack[i];
-                // A removal is counted if the upper slot belongs to a DIFFERENT ship
-                if (upperSlot.shipName !== shipName) {
-                    removals++;
-                }
-            }
-        }
-
-        let removalTier = '';
-        if (removals === 0) {
-            shipTypeInfo.directAccess++;
-            removalTier = 'Acesso Direto';
-        } else if (removals === 1) {
-            shipTypeInfo.removals1++;
-            removalTier = '1 Remoção';
-        } else if (removals === 2) {
-            shipTypeInfo.removals2++;
-            removalTier = '2 Remoções';
-        } else if (removals === 3) {
-            shipTypeInfo.removals3++;
-            removalTier = '3 Remoções';
-        } else {
-            shipTypeInfo.removals4++;
-            removalTier = '4+ Remoções';
-        }
+        data[shipName][cargoType].totalContainers++;
+      });
+      
+      // Analyze removals for this ship
+      stacks.forEach(stack => {
+        const containersAbove: Slot[] = [];
         
-        // Only add containers that actually have removals to the list
-        if (removals > 0) {
-            shipTypeInfo.containers.push({
-                label: slot.label,
-                containerId: slot.containerId!,
-                removalTier,
-                removals,
-                block: slot.block,
-            });
+        for (const slotInStack of stack) {
+          if (slotInStack.shipName === shipName) {
+            // Found the highest container for the current ship in this stack
+            const removals = containersAbove.filter(s => s.shipName !== shipName).length;
+            const cargoType = slotInStack.cargoType === 'reefer' ? 'reefer' : 'dry';
+            const shipTypeInfo = data[shipName][cargoType];
+            
+            let removalTier = '';
+             if (removals === 0) {
+                shipTypeInfo.directAccess++;
+                removalTier = 'Acesso Direto';
+            } else if (removals === 1) {
+                shipTypeInfo.removals1++;
+                removalTier = '1 Remoção';
+            } else if (removals === 2) {
+                shipTypeInfo.removals2++;
+                removalTier = '2 Remoções';
+            } else if (removals === 3) {
+                shipTypeInfo.removals3++;
+                removalTier = '3 Remoções';
+            } else {
+                shipTypeInfo.removals4++;
+                removalTier = '4+ Remoções';
+            }
+
+            if (removals > 0) {
+               shipTypeInfo.containers.push({
+                    label: slotInStack.label,
+                    containerId: slotInStack.containerId!,
+                    removalTier,
+                    removals,
+                    block: slotInStack.block,
+                });
+            }
+            // Stop analyzing this stack for this ship, as we've found the highest one
+            break; 
+          }
+          containersAbove.push(slotInStack);
         }
-    }
+      });
+    });
 
     Object.values(data).forEach(shipInfo => {
       Object.values(shipInfo).forEach(typeInfo => {
@@ -392,5 +390,3 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
         </div>
     );
 };
-
-    
