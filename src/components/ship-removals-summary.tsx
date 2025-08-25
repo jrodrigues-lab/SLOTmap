@@ -5,7 +5,7 @@ import { useState, useMemo } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Ship, Clipboard, Search, Info } from 'lucide-react';
+import { Ship, Clipboard, Search, Info, Snowflake, Box } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -109,23 +109,19 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         const shipTypeInfo = data[shipName][cargoType];
         
         if (removals > 0) {
-            const isHighestOfShipInStack = !containersAbove.some(s => s.shipName === shipName);
-
-            if (isHighestOfShipInStack) {
-                if (!shipTypeInfo.removalsByCount[removals]) {
-                    shipTypeInfo.removalsByCount[removals] = 0;
-                }
-                shipTypeInfo.removalsByCount[removals]++;
-                
-                shipTypeInfo.containers.push({
-                    label: currentSlot.label,
-                    containerId: currentSlot.containerId!,
-                    removalTier: `${removals} Remoç${removals === 1 ? 'ão' : 'ões'}`,
-                    removals,
-                    block: currentSlot.block,
-                    blockingContainers: blockingContainers.map(b => ({ containerId: b.containerId!, label: b.label })),
-                });
+            if (!shipTypeInfo.removalsByCount[removals]) {
+                shipTypeInfo.removalsByCount[removals] = 0;
             }
+            shipTypeInfo.removalsByCount[removals]++;
+            
+            shipTypeInfo.containers.push({
+                label: currentSlot.label,
+                containerId: currentSlot.containerId!,
+                removalTier: `${removals} Remoç${removals === 1 ? 'ão' : 'ões'}`,
+                removals,
+                block: currentSlot.block,
+                blockingContainers: blockingContainers.map(b => ({ containerId: b.containerId!, label: b.label })),
+            });
         }
       }
     });
@@ -151,15 +147,15 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Ship className="text-primary" />
-            Análise de Remoções por Navio
+            Análise de Embarque e Remoções
           </CardTitle>
           <CardDescription>
-            Nenhuma remoção necessária para os contêineres atualmente no pátio.
+            Nenhum contêiner de embarque encontrado no pátio.
           </CardDescription>
         </CardHeader>
         <CardContent>
            <div className="text-center text-sm text-muted-foreground p-4 border-2 border-dashed rounded-lg">
-                Todos os contêineres estão em posições de acesso direto ou o pátio está vazio.
+                O pátio está vazio ou sem contêineres designados para embarque.
             </div>
         </CardContent>
       </Card>
@@ -171,10 +167,10 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Ship className="text-primary" />
-          Análise de Remoções por Navio
+          Análise de Embarque e Remoções
         </CardTitle>
         <CardDescription>
-          Contêineres que necessitam de remoções de outros navios para serem acessados.
+          Resumo de contêineres a embarcar e análise de remoções necessárias.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -191,24 +187,37 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
             {shipData.length > 0 ? (
                 <Accordion type="multiple" className="w-full">
                   {shipData.map(([shipName, info]) => {
-                      const totalCargo = info.dry.totalContainers + info.reefer.totalContainers;
+                      const totalDry = info.dry.totalContainers;
+                      const totalReefer = info.reefer.totalContainers;
+                      const totalCargo = totalDry + totalReefer;
                       if (totalCargo === 0) return null;
-                      const defaultTab = info.dry.totalContainers > 0 ? "dry" : "reefer";
                       
-                      const dryRemovalsSummary = Object.entries(info.dry.removalsByCount).map(([r,c]) => `${r}R: ${c}`).join(' ');
-                      const reeferRemovalsSummary = Object.entries(info.reefer.removalsByCount).map(([r,c]) => `${r}R: ${c}`).join(' ');
+                      const defaultTab = totalDry > 0 ? "dry" : "reefer";
                       const totalRemovalsCount = info.dry.containers.length + info.reefer.containers.length;
-                      const combinedSummary = [dryRemovalsSummary, reeferRemovalsSummary].filter(Boolean).join(' | ');
-
+                      
                       return (
                         <AccordionItem value={shipName} key={shipName}>
                           <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 py-3 rounded-md hover:bg-accent">
-                            <div className="flex flex-wrap items-center justify-between w-full gap-x-4 gap-y-1">
-                                <span className="font-semibold text-primary truncate" title={shipName}>{shipName}</span>
-                                <div className="flex items-center gap-2 text-xs font-mono shrink-0">
-                                   <Badge variant="outline">QTD: {totalCargo}</Badge>
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full gap-2">
+                                <span className="font-semibold text-primary truncate text-left" title={shipName}>{shipName}</span>
+                                <div className="flex items-center gap-x-3 gap-y-1 text-xs font-mono shrink-0 flex-wrap justify-start sm:justify-end">
+                                   <div className="flex items-center gap-1" title="Total a embarcar">
+                                      <Ship className="h-4 w-4 text-primary"/>
+                                      <span className="font-bold text-sm">{totalCargo}</span>
+                                   </div>
+                                   {totalReefer > 0 && (
+                                       <div className="flex items-center gap-1" title="Contêineres Reefer (RH)">
+                                          <Snowflake className="h-4 w-4 text-blue-500"/>
+                                          <span className="font-bold text-sm text-blue-500">{totalReefer}</span>
+                                       </div>
+                                   )}
+                                   {totalDry > 0 && (
+                                       <div className="flex items-center gap-1" title="Contêineres Dry">
+                                          <Box className="h-4 w-4 text-green-600"/>
+                                          <span className="font-bold text-sm text-green-600">{totalDry}</span>
+                                       </div>
+                                   )}
                                    {totalRemovalsCount > 0 && <Badge variant="destructive">REM: {totalRemovalsCount}</Badge>}
-                                   {combinedSummary && <Badge variant="secondary" className="hidden sm:inline-flex">{combinedSummary}</Badge>}
                                </div>
                             </div>
                           </AccordionTrigger>
