@@ -100,28 +100,25 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         const blockingContainers = containersAbove.filter(s => s.shipName !== shipName);
         const removals = blockingContainers.length;
 
-        if (removals > 0) {
+        const isHighestOfShipInStack = !containersAbove.some(s => s.shipName === shipName);
+
+        if (removals > 0 && isHighestOfShipInStack) {
           const shipTypeInfo = data[shipName][cargoType];
-          
           let removalTier = `${removals} Remoç${removals === 1 ? 'ão' : 'ões'}`;
-
-          const isHighestOfShipInStack = !containersAbove.some(s => s.shipName === shipName);
-
-          if (isHighestOfShipInStack) {
-              if (!shipTypeInfo.removalsByCount[removals]) {
-                shipTypeInfo.removalsByCount[removals] = 0;
-              }
-              shipTypeInfo.removalsByCount[removals]++;
-              
-              shipTypeInfo.containers.push({
-                label: currentSlot.label,
-                containerId: currentSlot.containerId!,
-                removalTier,
-                removals,
-                block: currentSlot.block,
-                blockingContainers: blockingContainers.map(b => ({ containerId: b.containerId!, label: b.label })),
-              });
+          
+          if (!shipTypeInfo.removalsByCount[removals]) {
+            shipTypeInfo.removalsByCount[removals] = 0;
           }
+          shipTypeInfo.removalsByCount[removals]++;
+          
+          shipTypeInfo.containers.push({
+            label: currentSlot.label,
+            containerId: currentSlot.containerId!,
+            removalTier,
+            removals,
+            block: currentSlot.block,
+            blockingContainers: blockingContainers.map(b => ({ containerId: b.containerId!, label: b.label })),
+          });
         }
       }
     });
@@ -401,5 +398,3 @@ function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
         </div>
     );
 };
-
-    
