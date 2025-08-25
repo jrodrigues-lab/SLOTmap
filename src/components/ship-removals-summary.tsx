@@ -104,13 +104,14 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         const blockingContainers = containersAbove.filter(s => s.shipName !== currentSlot.shipName);
         const removals = blockingContainers.length;
         
+        const shipName = currentSlot.shipName;
+        const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
+        const shipTypeInfo = data[shipName][cargoType];
+        
         if (removals > 0) {
-            const shipName = currentSlot.shipName;
-            const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
             const isHighestOfShipInStack = !containersAbove.some(s => s.shipName === shipName);
 
             if (isHighestOfShipInStack) {
-                const shipTypeInfo = data[shipName][cargoType];
                 if (!shipTypeInfo.removalsByCount[removals]) {
                     shipTypeInfo.removalsByCount[removals] = 0;
                 }
@@ -200,8 +201,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                             <div className="flex flex-wrap items-center justify-between w-full gap-x-4 gap-y-1">
                                 <span className="font-semibold text-primary truncate" title={shipName}>EMBARQUE: {shipName}</span>
                                 <div className="flex items-center gap-2 text-xs font-mono shrink-0">
-                                   <Badge variant="outline">RH: {info.reefer.totalContainers}</Badge>
-                                   <Badge variant="secondary">DRY: {info.dry.totalContainers}</Badge>
+                                   <Badge variant="outline">QTD: {totalCargo}</Badge>
                                </div>
                             </div>
                           </AccordionTrigger>
