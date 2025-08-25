@@ -191,40 +191,17 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                 <Accordion type="multiple" className="w-full">
                   {shipData.map(([shipName, info]) => {
                       const totalCargo = info.dry.totalContainers + info.reefer.totalContainers;
-                      const totalContainersWithRemovals = info.dry.containers.length + info.reefer.containers.length;
-                      
                       if (totalCargo === 0) return null;
-
                       const defaultTab = info.dry.totalContainers > 0 ? "dry" : "reefer";
                       
-                      const allRemovalsByCount: Record<number, number> = {};
-                      for (const num in info.dry.removalsByCount) {
-                          allRemovalsByCount[num] = (allRemovalsByCount[num] || 0) + info.dry.removalsByCount[num];
-                      }
-                      for (const num in info.reefer.removalsByCount) {
-                          allRemovalsByCount[num] = (allRemovalsByCount[num] || 0) + info.reefer.removalsByCount[num];
-                      }
-
-                      const removalSummaryString = Object.entries(allRemovalsByCount)
-                        .sort(([a], [b]) => parseInt(a) - parseInt(b))
-                        .map(([count, num]) => `${count}R: ${num}`)
-                        .join(' | ');
-
                       return (
                         <AccordionItem value={shipName} key={shipName}>
                           <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 py-3 rounded-md hover:bg-accent">
-                            <div className="flex flex-col items-start text-left w-full gap-1">
-                                <span className="font-semibold text-primary truncate" title={shipName}>{shipName}</span>
+                            <div className="flex flex-wrap items-center justify-between w-full gap-x-4 gap-y-1">
+                                <span className="font-semibold text-primary truncate" title={shipName}>EMBARQUE: {shipName}</span>
                                 <div className="flex items-center gap-2 text-xs font-mono shrink-0">
-                                   <Badge variant="outline">Total: {totalCargo}</Badge>
-                                   <Badge variant={totalContainersWithRemovals > 0 ? "destructive" : "secondary"}>
-                                    Remoções: {totalContainersWithRemovals}
-                                    </Badge>
-                                    {removalSummaryString && (
-                                       <span className="text-muted-foreground text-[11px] font-semibold hidden sm:inline-block">
-                                        {removalSummaryString}
-                                       </span>
-                                    )}
+                                   <Badge variant="outline">RH: {info.reefer.totalContainers}</Badge>
+                                   <Badge variant="secondary">DRY: {info.dry.totalContainers}</Badge>
                                </div>
                             </div>
                           </AccordionTrigger>
