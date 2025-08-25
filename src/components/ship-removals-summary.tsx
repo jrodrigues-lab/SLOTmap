@@ -153,14 +153,29 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
 
     const filteredData = Object.entries(data).filter(([shipName, shipInfo]) => {
       const totalCargo = shipInfo.totalDry + shipInfo.totalReefer;
-      return totalCargo > 0 && shipName.toLowerCase().includes(shipFilter.toLowerCase());
+      
+      // Filter out ships with underscore, named "INBOUNT", with no cargo, or not matching the text filter
+      if (totalCargo === 0) return false;
+      if (shipName.includes('_')) return false;
+      if (shipName.toLowerCase() === 'inbount') return false;
+      if (!shipName.toLowerCase().includes(shipFilter.toLowerCase())) return false;
+      
+      return true;
     });
 
     return filteredData.sort(([nameA], [nameB]) => nameA.localeCompare(nameB));
   }, [slots, shipFilter]);
   
   const hasAnyData = useMemo(() => {
-      return slots.some(s => !s.available && s.shipName);
+      return slots.some(s => {
+          if (!s.available && s.shipName) {
+              if (s.shipName.includes('_') || s.shipName.toLowerCase() === 'inbount') {
+                  return false;
+              }
+              return true;
+          }
+          return false;
+      });
   }, [slots]);
 
   if (!hasAnyData) {
