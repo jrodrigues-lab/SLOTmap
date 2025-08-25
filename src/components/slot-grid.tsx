@@ -111,34 +111,35 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               const blockModules = gridData.groupedByBlock[blockKey];
               let statsDisplay;
               
-              if (blockKey === 'A02' && hasOccupiedSlots) {
+              if (hasOccupiedSlots) {
                   const allBlockSlots = Object.values(blockModules).flat();
-                  const revezamentoActive = allBlockSlots.some(s => s.label.startsWith('A0242') && s.cargoType === 'reefer');
-                  
-                  const gateSubModules = revezamentoActive
-                    ? ['06','10','14','18','22','26','30','34'] // Cap 168
-                    : ['06','10','14','18','22','26','30','34','38']; // Cap 216
-                  
-                  const gateModuleLabels = gateSubModules.map(sm => `A02${sm}`);
-                  
-                  const gateSlots = allBlockSlots.filter(s => gateModuleLabels.some(label => s.label.startsWith(label)) && s.height !== 'E');
-                  const revezamentoSlots = allBlockSlots.filter(s => (s.label.startsWith('A0238') || s.label.startsWith('A0242')) && s.height !== 'E');
-                  
-                  const cap = gateSlots.length; 
-                  const bloq = gateSlots.filter(s => s.isBlocked).length;
-                  const rev = revezamentoActive ? revezamentoSlots.filter(s => !s.available).length : 0;
-                  const disp = gateSlots.filter(s => s.available && !s.isBlocked).length;
-                  
-                  const uniqueShipsInGate = new Set(gateSlots.filter(s => !s.available && s.shipName).map(s => s.shipName!));
-                  const nav = uniqueShipsInGate.size;
+                  const operationalSlots = allBlockSlots.filter(s => s.height !== 'E');
 
-                  const occupiedPercentage = cap > 0 ? ((cap - disp - bloq) / cap) * 100 : 0;
+                  const cap = operationalSlots.length;
+                  const bloq = operationalSlots.filter(s => s.isBlocked).length;
+                  const disp = operationalSlots.filter(s => s.available && !s.isBlocked).length;
+                  const occupied = cap - disp - bloq;
+                  const occupiedPercentage = cap > 0 ? (occupied / cap) * 100 : 0;
+                  const uniqueShipsInBlock = new Set(operationalSlots.filter(s => !s.available && s.shipName).map(s => s.shipName!));
+                  const nav = uniqueShipsInBlock.size;
 
+                  const revezamentoModulesA02_A04 = ['38', '42'];
+                  const revezamentoModulesA05 = ['42', '46'];
+                  
+                  let rev = 0;
+                  if (['A02', 'A03', 'A04'].includes(blockKey)) {
+                      const revezamentoSlots = allBlockSlots.filter(s => revezamentoModulesA02_A04.includes(s.module));
+                      rev = revezamentoSlots.filter(s => !s.available).length;
+                  } else if (blockKey === 'A05') {
+                      const revezamentoSlots = allBlockSlots.filter(s => revezamentoModulesA05.includes(s.module));
+                      rev = revezamentoSlots.filter(s => !s.available).length;
+                  }
+                  
                   statsDisplay = (
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground font-sans">
                         <div className="flex items-baseline gap-1.5"><span className="font-semibold">CAP:</span><span className="font-bold text-base text-foreground">{cap}</span></div>
-                         <div className="flex items-baseline gap-1.5"><span className="font-semibold">BLOQ:</span><span className="font-bold text-base text-amber-500">{bloq}</span></div>
-                        {revezamentoActive && (
+                        <div className="flex items-baseline gap-1.5"><span className="font-semibold">BLOQ:</span><span className="font-bold text-base text-amber-500">{bloq}</span></div>
+                        {rev > 0 && (
                             <div className="flex items-baseline gap-1.5"><span className="font-semibold">REV:</span><span className="font-bold text-base text-destructive">{rev}</span></div>
                         )}
                         <div className="flex items-baseline gap-1.5"><span className="font-semibold">NAV:</span><span className="font-bold text-base text-purple-500">{nav}</span></div>
@@ -146,6 +147,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                         <div className="flex items-baseline gap-1.5"><span className="font-semibold">DISP:</span><span className="font-bold text-base text-green-500">{disp}</span></div>
                     </div>
                   );
+
               } else {
                  const capacitySlots = Object.values(blockModules).flat().filter(s => s.height !== 'E')
                  const totalCapacity = capacitySlots.length;
@@ -289,3 +291,5 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
     </Card>
   );
 }
+
+    
