@@ -195,6 +195,11 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                       if (totalCargo === 0) return null;
                       const defaultTab = info.dry.totalContainers > 0 ? "dry" : "reefer";
                       
+                      const dryRemovalsSummary = Object.entries(info.dry.removalsByCount).map(([r,c]) => `${r}R: ${c}`).join(' ');
+                      const reeferRemovalsSummary = Object.entries(info.reefer.removalsByCount).map(([r,c]) => `${r}R: ${c}`).join(' ');
+                      const totalRemovalsCount = info.dry.containers.length + info.reefer.containers.length;
+                      const combinedSummary = [dryRemovalsSummary, reeferRemovalsSummary].filter(Boolean).join(' | ');
+
                       return (
                         <AccordionItem value={shipName} key={shipName}>
                           <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 py-3 rounded-md hover:bg-accent">
@@ -202,6 +207,8 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                                 <span className="font-semibold text-primary truncate" title={shipName}>EMBARQUE: {shipName}</span>
                                 <div className="flex items-center gap-2 text-xs font-mono shrink-0">
                                    <Badge variant="outline">QTD: {totalCargo}</Badge>
+                                   {totalRemovalsCount > 0 && <Badge variant="destructive">REM: {totalRemovalsCount}</Badge>}
+                                   {combinedSummary && <Badge variant="secondary" className="hidden sm:inline-flex">{combinedSummary}</Badge>}
                                </div>
                             </div>
                           </AccordionTrigger>
