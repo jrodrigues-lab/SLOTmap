@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -10,7 +10,6 @@ import { ScrollArea } from './ui/scroll-area';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from './ui/badge';
-import { Checkbox } from './ui/checkbox';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -65,7 +64,6 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       return [];
     }
     
-    // Create a map for quick lookups of any slot by its label.
     const slotsMapByLabel = new Map<string, Slot>();
     slots.forEach(slot => {
       slotsMapByLabel.set(slot.label, slot);
@@ -89,17 +87,13 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       const currentHeightIndex = heightsAbove.indexOf(slot.height);
       let removals = 0;
       
-      // Only calculate removals for slots that are not on the top-most layer ('E')
       if (currentHeightIndex > 0) {
-        const stackBaseLabel = slot.label.slice(0, -1); // e.g., A022601
-        
-        // Iterate through the physical positions *above* the current slot
+        const stackBaseLabel = slot.label.slice(0, -1);
         for (let i = 0; i < currentHeightIndex; i++) {
             const heightToCheck = heightsAbove[i];
             const slotAboveLabel = `${stackBaseLabel}${heightToCheck}`;
             const slotAbove = slotsMapByLabel.get(slotAboveLabel);
 
-            // A removal is counted if there is a container in the slot above, AND it belongs to a different ship.
             if (slotAbove && !slotAbove.available && slotAbove.shipName !== slot.shipName) {
                 removals++;
             }
@@ -124,7 +118,6 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         removalTier = '4+ Remoções';
       }
       
-      // Only add to the list if it requires at least one removal
       if(removals > 0) {
           shipTypeInfo.containers.push({
               label: slot.label,
@@ -136,14 +129,12 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       }
     });
 
-    // Sort containers within each ship's data
     Object.values(data).forEach(shipInfo => {
         Object.values(shipInfo).forEach(typeInfo => {
             typeInfo.containers.sort((a, b) => a.block.localeCompare(b.block) || a.label.localeCompare(b.label));
         });
     });
     
-    // Filter and sort the final list of ships
     const filteredData = Object.entries(data).filter(([shipName]) => 
         shipName.toLowerCase().includes(shipFilter.toLowerCase())
     );
@@ -206,11 +197,9 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                       const totalCargo = info.dry.totalContainers + info.reefer.totalContainers;
                       const totalRemovals = totalDryRemovals + totalReeferRemovals;
 
-                      // Skip rendering if a filter is active and the ship has no removals at all
                       if (shipFilter && totalRemovals === 0) return null;
 
                       const removalPercentage = totalCargo > 0 ? (totalRemovals / totalCargo) * 100 : 0;
-
                       const defaultTab = totalDryRemovals > 0 ? "dry" : "reefer";
 
                       return (
@@ -256,7 +245,6 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
 }
 
 
-// Sub-component to handle the view for each cargo type
 interface RemovalsViewProps {
     counts: RemovalCounts;
     type: 'Dry' | 'Reefer';
@@ -266,15 +254,9 @@ interface RemovalsViewProps {
 function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
     const { toast } = useToast();
     const [activeFilters, setActiveFilters] = useState<number[]>([1, 2, 3, 4]);
-    const [selectedContainers, setSelectedContainers] = useState<Set<string>>(new Set());
 
     const totalRemovals = counts.removals1 + counts.removals2 + counts.removals3 + counts.removals4;
-
-    useEffect(() => {
-        // Reset selections when filters change or ship changes
-        setSelectedContainers(new Set());
-    }, [activeFilters, shipName, type]);
-
+    
     const handleFilterToggle = (filter: number) => {
         setActiveFilters(prev => 
             prev.includes(filter) 
@@ -303,41 +285,20 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
     }, [filteredContainers]);
 
     const sortedBlocks = Object.keys(groupedByBlock).sort((a,b) => a.localeCompare(b));
-
-    const handleSelectContainer = (containerId: string, isSelected: boolean) => {
-        setSelectedContainers(prev => {
-            const newSet = new Set(prev);
-            if (isSelected) {
-                newSet.add(containerId);
-            } else {
-                newSet.delete(containerId);
-            }
-            return newSet;
-        });
-    };
-
-    const handleSelectAllFiltered = (isChecked: boolean) => {
-        if (isChecked) {
-            setSelectedContainers(new Set(filteredContainers.map(c => c.containerId)));
-        } else {
-            setSelectedContainers(new Set());
-        }
-    };
     
-    const handleCopySelected = () => {
-      const selectedData = filteredContainers.filter(c => selectedContainers.has(c.containerId));
-      if (selectedData.length === 0) {
-        toast({ variant: 'destructive', title: 'Nenhum item selecionado', description: 'Selecione os contêineres que deseja copiar.' });
+    const handleCopyFiltered = () => {
+      if (filteredContainers.length === 0) {
+        toast({ variant: 'destructive', title: 'Nenhum item na lista', description: 'Filtre os contêineres que deseja copiar.' });
         return;
       }
       
       const header = "Bloco\tPosição\tContêiner\tRemoções\n";
-      const tableContent = selectedData.map(c => 
+      const tableContent = filteredContainers.map(c => 
         `${c.block}\t${c.label}\t${c.containerId}\t${c.removals}`
       ).join('\n');
       
       navigator.clipboard.writeText(header + tableContent).then(() => {
-        toast({ title: 'Copiado!', description: `${selectedData.length} linhas copiadas para a área de transferência.` });
+        toast({ title: 'Copiado!', description: `${filteredContainers.length} linhas copiadas para a área de transferência.` });
       });
     };
 
@@ -355,8 +316,6 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
       { label: '3', count: counts.removals3, filter: 3, color: "text-destructive" },
       { label: '4+', count: counts.removals4, filter: 4, color: "text-purple-600" }
     ];
-
-    const isAllFilteredSelected = selectedContainers.size > 0 && selectedContainers.size === filteredContainers.length;
 
     return (
         <div className="border rounded-md p-2 space-y-4 mt-4 bg-background">
@@ -383,26 +342,14 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
 
           {filteredContainers.length > 0 ? (
             <div className="space-y-4">
-              <div className="flex justify-between items-center px-1">
-                 <div className="flex items-center space-x-2">
-                    <Checkbox 
-                      id={`select-all-${type}-${shipName}`}
-                      onCheckedChange={(checked) => handleSelectAllFiltered(!!checked)}
-                      checked={isAllFilteredSelected}
-                      aria-label="Selecionar todos os visíveis"
-                    />
-                     <Label htmlFor={`select-all-${type}-${shipName}`} className="text-xs">
-                        {isAllFilteredSelected ? "Limpar" : "Sel. Todos"} ({filteredContainers.length})
-                     </Label>
-                 </div>
+              <div className="flex justify-end items-center px-1">
                   <Button 
                     variant="outline" 
                     size="sm"
-                    onClick={handleCopySelected}
-                    disabled={selectedContainers.size === 0}
+                    onClick={handleCopyFiltered}
                    >
                     <Clipboard className="mr-2 h-3 w-3" />
-                    Copiar ({selectedContainers.size})
+                    Copiar Lista ({filteredContainers.length})
                   </Button>
               </div>
 
@@ -412,7 +359,6 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
                       <Table>
                           <TableHeader>
                           <TableRow>
-                              <TableHead className="w-10 px-2"></TableHead>
                               <TableHead className="h-8">Posição</TableHead>
                               <TableHead className="h-8">Contêiner</TableHead>
                               <TableHead className="h-8 text-right">Remoções</TableHead>
@@ -420,14 +366,7 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
                           </TableHeader>
                           <TableBody>
                           {groupedByBlock[blockKey].map(c => (
-                              <TableRow key={c.containerId} data-state={selectedContainers.has(c.containerId) ? 'selected' : ''}>
-                                <TableCell className="px-2">
-                                  <Checkbox 
-                                     checked={selectedContainers.has(c.containerId)}
-                                     onCheckedChange={(checked) => handleSelectContainer(c.containerId, !!checked)}
-                                     aria-label={`Selecionar contêiner ${c.containerId}`}
-                                  />
-                                </TableCell>
+                              <TableRow key={c.containerId}>
                                 <TableCell className="font-mono text-xs py-1">{c.label}</TableCell>
                                 <TableCell className="text-xs py-1">{c.containerId}</TableCell>
                                 <TableCell className="text-xs py-1 text-right font-bold">{c.removals}</TableCell>
