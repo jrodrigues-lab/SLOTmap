@@ -159,7 +159,9 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
     return filteredData.sort(([nameA], [nameB]) => nameA.localeCompare(nameB));
   }, [slots, shipFilter]);
   
-  const hasAnyData = useMemo(() => slots.some(s => !s.available && s.shipName), [slots]);
+  const hasAnyData = useMemo(() => {
+      return slots.some(s => !s.available && s.shipName);
+  }, [slots]);
 
   if (!hasAnyData) {
     return (
@@ -215,6 +217,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                       const defaultTab = totalDry > 0 ? "dry" : "reefer";
                       
                       const removalSummary = Object.entries(info.totalRemovalsByCount)
+                        .sort(([removalsA], [removalsB]) => parseInt(removalsA) - parseInt(removalsB))
                         .map(([removals, count]) => `${removals}R: ${count}`)
                         .join(' | ');
 
@@ -224,15 +227,35 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full gap-2 text-left">
                                 <span className="font-semibold text-primary truncate flex-shrink min-w-0" title={shipName}>{shipName}</span>
                                 <div className="flex items-center gap-x-3 gap-y-1 text-xs font-mono shrink-0 flex-wrap justify-start sm:justify-end">
-                                   <div title="Total a embarcar">
-                                      <span className="font-bold text-foreground">TOTAL: {totalCargo}</span>
-                                   </div>
-                                   <div title="Contêineres Reefer (RH)">
-                                      <span className="font-bold text-blue-500">RH: {totalReefer}</span>
-                                   </div>
-                                   <div title="Contêineres Dry">
-                                      <span className="font-bold text-green-600">DRY: {totalDry}</span>
-                                   </div>
+                                   <TooltipProvider>
+                                      <Tooltip>
+                                        <TooltipTrigger asChild>
+                                           <div className="font-bold text-foreground flex items-center gap-1.5">
+                                              <Ship className="h-4 w-4 text-primary" />
+                                              TOTAL: {totalCargo}
+                                            </div>
+                                        </TooltipTrigger>
+                                        <TooltipContent>Total a embarcar</TooltipContent>
+                                      </Tooltip>
+                                      <Tooltip>
+                                        <TooltipTrigger asChild>
+                                           <div className="font-bold text-blue-500 flex items-center gap-1.5">
+                                             <Snowflake className="h-4 w-4"/>
+                                             RH: {totalReefer}
+                                            </div>
+                                        </TooltipTrigger>
+                                        <TooltipContent>Contêineres Reefer (RH)</TooltipContent>
+                                      </Tooltip>
+                                      <Tooltip>
+                                        <TooltipTrigger asChild>
+                                           <div className="font-bold text-green-600 flex items-center gap-1.5">
+                                            <Box className="h-4 w-4" />
+                                            DRY: {totalDry}
+                                           </div>
+                                        </TooltipTrigger>
+                                        <TooltipContent>Contêineres Dry</TooltipContent>
+                                      </Tooltip>
+                                    </TooltipProvider>
                                    {removalSummary && <Badge variant="destructive" className="whitespace-nowrap">{removalSummary}</Badge>}
                                </div>
                             </div>
