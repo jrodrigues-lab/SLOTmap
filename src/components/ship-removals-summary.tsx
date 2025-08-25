@@ -66,10 +66,10 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
 
   const shipData = useMemo(() => {
     const data: { [shipName: string]: ShipData } = {};
-    const occupiedSlots = slots.filter(s => !s.available && s.shipName && s.containerId);
-
-    const relevantSlots = occupiedSlots.filter(s => {
-        if (!s.shipName) return false;
+    
+    // Step 1: Filter for relevant slots for embarkation.
+    const relevantSlots = slots.filter(s => {
+        if (!s.shipName || !s.containerId) return false;
         if (s.shipName.includes('_')) return false;
         if (s.shipName.toLowerCase() === 'inbount') return false;
         return true;
@@ -77,7 +77,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
 
     const allShipNames = new Set(relevantSlots.map(s => s.shipName!));
     
-    // Step 1: Initialize data structure for all relevant ships
+    // Step 2: Initialize data structure for all relevant ships
     allShipNames.forEach(shipName => {
       data[shipName] = { 
         dry: initialRemovalCounts(), 
@@ -88,7 +88,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
       };
     });
     
-    // Step 2: Calculate correct totals for EMBARQUE for every ship.
+    // Step 3: Calculate correct totals for EMBARKATION for every ship.
     // This is the definitive count.
     for (const slot of relevantSlots) {
         if (slot.shipName && data[slot.shipName]) {
@@ -100,7 +100,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
         }
     }
       
-    // Step 3: Group slots by stack to calculate removals.
+    // Step 4: Group slots by stack to calculate removals.
     const stacks = new Map<string, Slot[]>();
     for (const slot of relevantSlots) {
       const stackKey = slot.label.slice(0, -1);
@@ -114,7 +114,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
       stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(a.height) - HEIGHT_ORDER_DESC.indexOf(b.height));
     });
 
-    // Step 4: Calculate removals and populate removal details.
+    // Step 5: Calculate removals and populate removal details.
     // This only affects the .containers array and removal counts, not totalDry/totalReefer.
     stacks.forEach(stack => {
       for (let i = 0; i < stack.length; i++) {
@@ -234,11 +234,6 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
                       
                       const defaultTab = info.dry.containers.length > 0 ? "dry" : "reefer";
                       
-                      const removalSummary = Object.entries(info.totalRemovalsByCount)
-                        .sort(([removalsA], [removalsB]) => parseInt(removalsA) - parseInt(removalsB))
-                        .map(([removals, count]) => `${removals}R: ${count}`)
-                        .join(' | ');
-
                       return (
                         <AccordionItem value={shipName} key={shipName}>
                           <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 py-3 rounded-md hover:bg-accent">
@@ -274,7 +269,6 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
                                         <TooltipContent>Contêineres Dry</TooltipContent>
                                       </Tooltip>
                                     </TooltipProvider>
-                                   {removalSummary && <Badge variant="destructive" className="whitespace-nowrap">{removalSummary}</Badge>}
                                </div>
                             </div>
                           </AccordionTrigger>
