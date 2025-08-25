@@ -125,7 +125,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
         const shipTypeInfo = data[shipName][cargoType];
         
-        shipTypeInfo.totalContainers++; // This was missing before
+        shipTypeInfo.totalContainers++;
         
         if (removals > 0) {
             if (!shipTypeInfo.removalsByCount[removals]) {
@@ -461,7 +461,5 @@ function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
         </div>
     );
 };
-
-    
 
     
