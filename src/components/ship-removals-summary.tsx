@@ -145,9 +145,10 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       });
     });
 
-    const filteredData = Object.entries(data).filter(([shipName]) =>
-      shipName.toLowerCase().includes(shipFilter.toLowerCase())
-    );
+    const filteredData = Object.entries(data).filter(([shipName, shipInfo]) => {
+      const totalCargo = shipInfo.totalDry + shipInfo.totalReefer;
+      return totalCargo > 0 && shipName.toLowerCase().includes(shipFilter.toLowerCase());
+    });
 
     return filteredData.sort(([nameA], [nameB]) => nameA.localeCompare(nameB));
   }, [slots, shipFilter]);
@@ -418,3 +419,5 @@ function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
         </div>
     );
 };
+
+    
