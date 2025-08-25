@@ -53,6 +53,8 @@ const initialRemovalCounts = (): RemovalCounts => ({
   containers: [],
 });
 
+const HEIGHT_ORDER = ['E', 'D', 'C', 'B', 'A'];
+
 export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps) {
   const [shipFilter, setShipFilter] = useState('');
 
@@ -63,84 +65,97 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
     if (occupiedSlots.length === 0) {
       return [];
     }
+
+    // Initialize data structure for all ships
+    const allShipNames = new Set(occupiedSlots.map(s => s.shipName!));
+    allShipNames.forEach(shipName => {
+        if (!data[shipName]) {
+            data[shipName] = {
+                dry: initialRemovalCounts(),
+                reefer: initialRemovalCounts(),
+            };
+        }
+    });
     
-    const slotsMapByLabel = new Map<string, Slot>();
-    slots.forEach(slot => {
-      slotsMapByLabel.set(slot.label, slot);
+    // Group slots by stack (e.g., A020601)
+    const stacks = new Map<string, Slot[]>();
+    occupiedSlots.forEach(slot => {
+        const stackKey = slot.label.slice(0, -1); // "A020601A" -> "A020601"
+        if (!stacks.has(stackKey)) {
+            stacks.set(stackKey, []);
+        }
+        stacks.get(stackKey)!.push(slot);
     });
 
+    // Sort each stack by height
+    stacks.forEach(stackSlots => {
+        stackSlots.sort((a, b) => HEIGHT_ORDER.indexOf(a.height) - HEIGHT_ORDER.indexOf(b.height));
+    });
+
+    // Calculate removals for each slot
     occupiedSlots.forEach(slot => {
-      const cargoType = slot.cargoType || 'dry';
-      const shipName = slot.shipName!;
+        const cargoType = slot.cargoType || 'dry';
+        const shipName = slot.shipName!;
+        
+        // Increment total container count for its ship and type
+        data[shipName][cargoType].totalContainers++;
 
-      if (!data[shipName]) {
-        data[shipName] = {
-          dry: initialRemovalCounts(),
-          reefer: initialRemovalCounts(),
-        };
-      }
+        const stackKey = slot.label.slice(0, -1);
+        const stack = stacks.get(stackKey) || [];
+        const slotIndexInStack = stack.findIndex(s => s.id === slot.id);
 
-      const shipTypeInfo = data[shipName][cargoType];
-      shipTypeInfo.totalContainers++;
-      
-      const heightsAbove = ['E', 'D', 'C', 'B', 'A'];
-      const currentHeightIndex = heightsAbove.indexOf(slot.height);
-      let removals = 0;
-      
-      if (currentHeightIndex > 0) {
-        const stackBaseLabel = slot.label.slice(0, -1);
-        for (let i = 0; i < currentHeightIndex; i++) {
-            const heightToCheck = heightsAbove[i];
-            const slotAboveLabel = `${stackBaseLabel}${heightToCheck}`;
-            const slotAbove = slotsMapByLabel.get(slotAboveLabel);
-
-            if (slotAbove && !slotAbove.available && slotAbove.shipName !== slot.shipName) {
-                removals++;
+        let removals = 0;
+        if (slotIndexInStack !== -1) {
+            // Check only slots physically above the current one
+            for (let i = 0; i < slotIndexInStack; i++) {
+                if (stack[i].shipName !== slot.shipName) {
+                    removals++;
+                }
             }
         }
-      }
+        
+        const shipTypeInfo = data[shipName][cargoType];
+        let removalTier = '';
 
-      let removalTier = '';
-      if (removals === 0) {
-        shipTypeInfo.directAccess++;
-        removalTier = 'Acesso Direto';
-      } else if (removals === 1) {
-        shipTypeInfo.removals1++;
-        removalTier = '1 Remoção';
-      } else if (removals === 2) {
-        shipTypeInfo.removals2++;
-        removalTier = '2 Remoções';
-      } else if (removals === 3) {
-        shipTypeInfo.removals3++;
-        removalTier = '3 Remoções';
-      } else {
-        shipTypeInfo.removals4++;
-        removalTier = '4+ Remoções';
-      }
-      
-      if(removals > 0) {
-          shipTypeInfo.containers.push({
-              label: slot.label,
-              containerId: slot.containerId!,
-              removalTier,
-              removals,
-              block: slot.block,
-          });
-      }
+        if (removals === 0) {
+            shipTypeInfo.directAccess++;
+            removalTier = 'Acesso Direto';
+        } else if (removals === 1) {
+            shipTypeInfo.removals1++;
+            removalTier = '1 Remoção';
+        } else if (removals === 2) {
+            shipTypeInfo.removals2++;
+            removalTier = '2 Remoções';
+        } else if (removals === 3) {
+            shipTypeInfo.removals3++;
+            removalTier = '3 Remoções';
+        } else {
+            shipTypeInfo.removals4++;
+            removalTier = '4+ Remoções';
+        }
+
+        if (removals > 0) {
+            shipTypeInfo.containers.push({
+                label: slot.label,
+                containerId: slot.containerId!,
+                removalTier,
+                removals,
+                block: slot.block,
+            });
+        }
     });
 
     Object.values(data).forEach(shipInfo => {
-        Object.values(shipInfo).forEach(typeInfo => {
-            typeInfo.containers.sort((a, b) => a.block.localeCompare(b.block) || a.label.localeCompare(b.label));
-        });
+      Object.values(shipInfo).forEach(typeInfo => {
+        typeInfo.containers.sort((a, b) => a.block.localeCompare(b.block) || a.label.localeCompare(b.label));
+      });
     });
-    
-    const filteredData = Object.entries(data).filter(([shipName]) => 
-        shipName.toLowerCase().includes(shipFilter.toLowerCase())
+
+    const filteredData = Object.entries(data).filter(([shipName]) =>
+      shipName.toLowerCase().includes(shipFilter.toLowerCase())
     );
 
     return filteredData.sort(([nameA], [nameB]) => nameA.localeCompare(nameB));
-
   }, [slots, shipFilter]);
   
   const hasAnyData = useMemo(() => slots.some(s => !s.available && s.shipName), [slots]);
@@ -197,7 +212,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                       const totalCargo = info.dry.totalContainers + info.reefer.totalContainers;
                       const totalRemovals = totalDryRemovals + totalReeferRemovals;
 
-                      if (shipFilter && totalRemovals === 0) return null;
+                      if (totalCargo === 0) return null; // Don't show ships with no cargo
 
                       const removalPercentage = totalCargo > 0 ? (totalRemovals / totalCargo) * 100 : 0;
                       const defaultTab = totalDryRemovals > 0 ? "dry" : "reefer";
@@ -218,8 +233,8 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                           <AccordionContent className="pt-2 pb-0 bg-muted/50 p-2 rounded-b-md">
                             <Tabs defaultValue={defaultTab} className="w-full">
                               <TabsList className="grid w-full grid-cols-2">
-                                <TabsTrigger value="dry" disabled={totalDryRemovals === 0}>Dry ({totalDryRemovals})</TabsTrigger>
-                                <TabsTrigger value="reefer" disabled={totalReeferRemovals === 0}>Reefer (RH) ({totalReeferRemovals})</TabsTrigger>
+                                <TabsTrigger value="dry" disabled={info.dry.totalContainers === 0}>Dry ({info.dry.totalContainers})</TabsTrigger>
+                                <TabsTrigger value="reefer" disabled={info.reefer.totalContainers === 0}>Reefer (RH) ({info.reefer.totalContainers})</TabsTrigger>
                               </TabsList>
                               <TabsContent value="dry">
                                 <RemovalsView counts={info.dry} type='Dry' shipName={shipName}/>
@@ -251,7 +266,7 @@ interface RemovalsViewProps {
     shipName: string;
 }
 
-function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
+function RemovalsView({ counts, type }: RemovalsViewProps) {
     const { toast } = useToast();
     const [activeFilters, setActiveFilters] = useState<number[]>([1, 2, 3, 4]);
 
@@ -385,3 +400,5 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
         </div>
     );
 };
+
+    
