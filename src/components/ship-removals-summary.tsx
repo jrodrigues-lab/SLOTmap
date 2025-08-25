@@ -59,7 +59,7 @@ const initialRemovalCounts = (): RemovalCounts => ({
 
 const HEIGHT_ORDER_DESC = ['E', 'D', 'C', 'B', 'A'];
 
-export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps) {
+export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
   const [shipFilter, setShipFilter] = useState('');
   const contentRefs = useRef<Map<string, HTMLDivElement | null>>(new Map());
 
