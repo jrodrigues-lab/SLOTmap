@@ -232,10 +232,10 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                                 <TabsTrigger value="reefer" disabled={info.reefer.totalContainers === 0}>Reefer (RH) ({info.reefer.totalContainers})</TabsTrigger>
                               </TabsList>
                               <TabsContent value="dry">
-                                <RemovalsView counts={info.dry} shipName={shipName}/>
+                                <RemovalsView counts={info.dry} shipName={shipName} type="dry"/>
                               </TabsContent>
                               <TabsContent value="reefer">
-                                 <RemovalsView counts={info.reefer} shipName={shipName}/>
+                                 <RemovalsView counts={info.reefer} shipName={shipName} type="reefer"/>
                               </TabsContent>
                             </Tabs>
                           </AccordionContent>
@@ -258,9 +258,10 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
 interface RemovalsViewProps {
     counts: RemovalCounts;
     shipName: string;
+    type: 'dry' | 'reefer';
 }
 
-function RemovalsView({ counts, shipName }: RemovalsViewProps) {
+function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
     const { toast } = useToast();
     const [removalFilter, setRemovalFilter] = useState('all');
 
@@ -346,7 +347,7 @@ function RemovalsView({ counts, shipName }: RemovalsViewProps) {
           {filteredContainers.length > 0 ? (
             <div className="space-y-4">
               {sortedBlocks.map((blockKey) => (
-                  <div key={`${shipName}-${blockKey}`}>
+                  <div key={`${shipName}-${type}-${blockKey}`}>
                       <h4 className="font-mono text-sm font-bold mb-1 ml-1 text-muted-foreground">Bloco: {blockKey}</h4>
                       <Table>
                           <TableHeader>
@@ -400,3 +401,5 @@ function RemovalsView({ counts, shipName }: RemovalsViewProps) {
         </div>
     );
 };
+
+    
