@@ -5,7 +5,7 @@ import { useState, useMemo } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Ship, Clipboard, Search } from 'lucide-react';
+import { Ship, Clipboard, Search, Info } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -14,9 +14,16 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+
 
 interface ShipRemovalsSummaryProps {
   slots: Slot[];
+}
+
+interface BlockingContainer {
+  containerId: string;
+  label: string;
 }
 
 interface ContainerInfo {
@@ -25,6 +32,7 @@ interface ContainerInfo {
   removalTier: string;
   removals: number;
   block: string;
+  blockingContainers: BlockingContainer[];
 }
 
 interface RemovalCounts {
@@ -65,20 +73,17 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       return [];
     }
     
-    // Initialize data structure for all ships
     const allShipNames = new Set(occupiedSlots.map(s => s.shipName!));
     allShipNames.forEach(shipName => {
       data[shipName] = { dry: initialRemovalCounts(), reefer: initialRemovalCounts() };
     });
 
-    // Count total containers per ship and type
     for (const slot of occupiedSlots) {
         const shipName = slot.shipName!;
         const cargoType = slot.cargoType === 'reefer' ? 'reefer' : 'dry';
         data[shipName][cargoType].totalContainers++;
     }
       
-    // Group slots by their stack position (label without height)
     const stacks = new Map<string, Slot[]>();
     for (const slot of occupiedSlots) {
       const stackKey = slot.label.slice(0, -1);
@@ -88,12 +93,10 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       stacks.get(stackKey)!.push(slot);
     }
     
-    // Sort each stack from top to bottom
     stacks.forEach(stackSlots => {
-      stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(a.height) - HEIGHT_ORDER_DESC.indexOf(b.height));
+      stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(b.height) - HEIGHT_ORDER_DESC.indexOf(a.height));
     });
 
-    // Analyze removals for each slot in each stack
     stacks.forEach(stack => {
       for (let i = 0; i < stack.length; i++) {
         const currentSlot = stack[i];
@@ -101,11 +104,9 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
         const shipTypeInfo = data[shipName][cargoType];
         
-        // Containers above the current one in the same stack
         const containersAbove = stack.slice(0, i);
-        
-        // Count removals only from different ships
-        const removals = containersAbove.filter(s => s.shipName !== shipName).length;
+        const blockingContainers = containersAbove.filter(s => s.shipName !== shipName);
+        const removals = blockingContainers.length;
         
         let removalTier = '';
         if (removals === 0) {
@@ -125,19 +126,16 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
           removalTier = '4+ Remoções';
         }
 
-        // Only add containers that need removals to the list
-        if (removals > 0) {
-           // Check if this is the highest container of this ship in this stack that needs removals
-           const highestContainerOfShipInStack = stack.find(s => s.shipName === shipName);
-           if (currentSlot.id === highestContainerOfShipInStack?.id) {
-             shipTypeInfo.containers.push({
-                label: currentSlot.label,
-                containerId: currentSlot.containerId!,
-                removalTier,
-                removals,
-                block: currentSlot.block,
-              });
-           }
+        const highestContainerOfShipInStack = stack.find(s => s.shipName === shipName);
+        if (removals > 0 && currentSlot.id === highestContainerOfShipInStack?.id) {
+            shipTypeInfo.containers.push({
+              label: currentSlot.label,
+              containerId: currentSlot.containerId!,
+              removalTier,
+              removals,
+              block: currentSlot.block,
+              blockingContainers: blockingContainers.map(b => ({ containerId: b.containerId!, label: b.label })),
+            });
         }
       }
     });
@@ -262,7 +260,7 @@ interface RemovalsViewProps {
 
 function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
     const { toast } = useToast();
-    const [activeFilters, setActiveFilters] = useState<number[]>([1, 2, 3, 4]);
+    const [activeFilters, setActiveFilters] = useState<number[]>([1, 2, 3, 4, 5]);
 
     const totalContainersWithRemovals = counts.containers.length;
     
@@ -277,7 +275,7 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
     const filteredContainers = useMemo(() => {
         return counts.containers.filter(c => {
             const removals = c.removals;
-            if (removals >= 4) return activeFilters.includes(4);
+            if (removals >= 5) return activeFilters.includes(5);
             return activeFilters.includes(removals);
         });
     }, [counts.containers, activeFilters]);
@@ -301,10 +299,11 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
         return;
       }
       
-      const header = "Bloco\tPosição\tContêiner\tRemoções\n";
-      const tableContent = filteredContainers.map(c => 
-        `${c.block}\t${c.label}\t${c.containerId}\t${c.removals}`
-      ).join('\n');
+      const header = "Bloco\tPosição\tContêiner\tRemoções\tBloqueado Por\n";
+      const tableContent = filteredContainers.map(c => {
+        const blockingInfo = c.blockingContainers.map(b => `${b.containerId} (${b.label})`).join(', ');
+        return `${c.block}\t${c.label}\t${c.containerId}\t${c.removals}\t${blockingInfo}`;
+      }).join('\n');
       
       navigator.clipboard.writeText(header + tableContent).then(() => {
         toast({ title: 'Copiado!', description: `${filteredContainers.length} linhas copiadas para a área de transferência.` });
@@ -323,8 +322,13 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
       { label: '1', count: counts.removals1, filter: 1, color: "text-blue-500" },
       { label: '2', count: counts.removals2, filter: 2, color: "text-amber-500" },
       { label: '3', count: counts.removals3, filter: 3, color: "text-destructive" },
-      { label: '4+', count: counts.removals4, filter: 4, color: "text-purple-600" }
+      { label: '4', count: counts.removals4, filter: 4, color: "text-purple-600" },
+      { label: '5+', count: 0, filter: 5, color: "text-pink-600" }
     ];
+    
+    // Calculate 5+ removals
+    removalCounts[4].count = counts.containers.filter(c => c.removals >= 5).length;
+
 
     return (
         <div className="border rounded-md p-2 space-y-4 mt-4 bg-background">
@@ -374,13 +378,36 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
                           </TableRow>
                           </TableHeader>
                           <TableBody>
+                          <TooltipProvider>
                           {groupedByBlock[blockKey].map(c => (
                               <TableRow key={c.containerId}>
                                 <TableCell className="font-mono text-xs py-1">{c.label}</TableCell>
                                 <TableCell className="text-xs py-1">{c.containerId}</TableCell>
-                                <TableCell className="text-xs py-1 text-right font-bold">{c.removals}</TableCell>
+                                <TableCell className="text-xs py-1 text-right font-bold">
+                                   <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <span className="flex items-center justify-end gap-1 cursor-help">
+                                                {c.removals}
+                                                <Info className="h-3 w-3 text-muted-foreground"/>
+                                            </span>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <div className="p-2 text-sm">
+                                                <p className="font-bold mb-2">Bloqueado por:</p>
+                                                <ul className="list-disc pl-4 space-y-1">
+                                                {c.blockingContainers.map(b => (
+                                                    <li key={b.containerId}>
+                                                        <span className="font-semibold">{b.containerId}</span> na posição <span className="font-mono">{b.label}</span>
+                                                    </li>
+                                                ))}
+                                                </ul>
+                                            </div>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </TableCell>
                               </TableRow>
                           ))}
+                          </TooltipProvider>
                           </TableBody>
                       </Table>
                   </div>
@@ -394,4 +421,3 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
         </div>
     );
 };
-
