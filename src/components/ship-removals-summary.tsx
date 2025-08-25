@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -16,6 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import PdfExportButton from './pdf-export-button';
 
 
 interface ShipRemovalsSummaryProps {
@@ -38,13 +39,15 @@ interface ContainerInfo {
 
 interface RemovalCounts {
   totalContainers: number;
-  removalsByCount: Record<number, number>; // e.g. { 1: 5, 2: 3 }
+  removalsByCount: Record<number, number>; 
   containers: ContainerInfo[];
 }
 
 interface ShipData {
   dry: RemovalCounts;
   reefer: RemovalCounts;
+  totalDry: number;
+  totalReefer: number;
 }
 
 const initialRemovalCounts = (): RemovalCounts => ({
@@ -57,6 +60,8 @@ const HEIGHT_ORDER_DESC = ['E', 'D', 'C', 'B', 'A'];
 
 export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps) {
   const [shipFilter, setShipFilter] = useState('');
+  const contentRefs = useRef<Map<string, HTMLDivElement | null>>(new Map());
+
 
   const shipData = useMemo(() => {
     const data: { [shipName: string]: ShipData } = {};
@@ -68,18 +73,26 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
     
     const allShipNames = new Set(occupiedSlots.map(s => s.shipName!));
     allShipNames.forEach(shipName => {
-      data[shipName] = { dry: initialRemovalCounts(), reefer: initialRemovalCounts() };
+      data[shipName] = { 
+        dry: initialRemovalCounts(), 
+        reefer: initialRemovalCounts(),
+        totalDry: 0,
+        totalReefer: 0
+      };
     });
     
-    // First, count total containers per ship and type
     for (const slot of occupiedSlots) {
         if (slot.shipName) {
             const cargoType = slot.cargoType === 'reefer' ? 'reefer' : 'dry';
             data[slot.shipName][cargoType].totalContainers++;
+            if (cargoType === 'reefer') {
+                data[slot.shipName].totalReefer++;
+            } else {
+                data[slot.shipName].totalDry++;
+            }
         }
     }
       
-    // Group slots by stack
     const stacks = new Map<string, Slot[]>();
     for (const slot of occupiedSlots) {
       const stackKey = slot.label.slice(0, -1);
@@ -89,12 +102,10 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       stacks.get(stackKey)!.push(slot);
     }
     
-    // Sort stacks from top to bottom
     stacks.forEach(stackSlots => {
       stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(a.height) - HEIGHT_ORDER_DESC.indexOf(b.height));
     });
 
-    // Calculate removals for each container
     stacks.forEach(stack => {
       for (let i = 0; i < stack.length; i++) {
         const currentSlot = stack[i];
@@ -128,7 +139,9 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
 
     Object.values(data).forEach(shipInfo => {
       Object.values(shipInfo).forEach(typeInfo => {
-        typeInfo.containers.sort((a, b) => a.block.localeCompare(b.block) || a.label.localeCompare(b.label));
+        if (typeof typeInfo === 'object' && typeInfo.containers) {
+            typeInfo.containers.sort((a, b) => a.block.localeCompare(b.block) || a.label.localeCompare(b.label));
+        }
       });
     });
 
@@ -170,7 +183,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
           Análise de Embarque e Remoções
         </CardTitle>
         <CardDescription>
-          Resumo de contêineres a embarcar e análise de remoções necessárias.
+          Resumo de contêineres a embarcar e análise de remoções necessárias. Clique no navio para ver os detalhes e gerar PDF.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -187,8 +200,8 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
             {shipData.length > 0 ? (
                 <Accordion type="multiple" className="w-full">
                   {shipData.map(([shipName, info]) => {
-                      const totalDry = info.dry.totalContainers;
-                      const totalReefer = info.reefer.totalContainers;
+                      const totalDry = info.totalDry;
+                      const totalReefer = info.totalReefer;
                       const totalCargo = totalDry + totalReefer;
                       if (totalCargo === 0) return null;
                       
@@ -222,18 +235,26 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                             </div>
                           </AccordionTrigger>
                           <AccordionContent className="pt-2 pb-0 bg-muted/50 p-2 rounded-b-md">
-                            <Tabs defaultValue={defaultTab} className="w-full">
-                              <TabsList className="grid w-full grid-cols-2">
-                                <TabsTrigger value="dry" disabled={info.dry.totalContainers === 0}>Dry ({info.dry.totalContainers})</TabsTrigger>
-                                <TabsTrigger value="reefer" disabled={info.reefer.totalContainers === 0}>Reefer (RH) ({info.reefer.totalContainers})</TabsTrigger>
-                              </TabsList>
-                              <TabsContent value="dry">
-                                <RemovalsView counts={info.dry} shipName={shipName} type="dry"/>
-                              </TabsContent>
-                              <TabsContent value="reefer">
-                                 <RemovalsView counts={info.reefer} shipName={shipName} type="reefer"/>
-                              </TabsContent>
-                            </Tabs>
+                            <div ref={el => contentRefs.current.set(shipName, el)}>
+                                <div className="flex justify-end mb-2">
+                                    <PdfExportButton 
+                                      elementRef={() => contentRefs.current.get(shipName)} 
+                                      fileName={`Remoções_${shipName}.pdf`}
+                                    />
+                                </div>
+                                <Tabs defaultValue={defaultTab} className="w-full">
+                                  <TabsList className="grid w-full grid-cols-2">
+                                    <TabsTrigger value="dry" disabled={totalDry === 0}>Dry ({totalDry})</TabsTrigger>
+                                    <TabsTrigger value="reefer" disabled={totalReefer === 0}>Reefer (RH) ({totalReefer})</TabsTrigger>
+                                  </TabsList>
+                                  <TabsContent value="dry">
+                                    <RemovalsView counts={info.dry} shipName={shipName} type="dry"/>
+                                  </TabsContent>
+                                  <TabsContent value="reefer">
+                                     <RemovalsView counts={info.reefer} shipName={shipName} type="reefer"/>
+                                  </TabsContent>
+                                </Tabs>
+                            </div>
                           </AccordionContent>
                         </AccordionItem>
                       )
@@ -397,5 +418,3 @@ function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
         </div>
     );
 };
-
-    
