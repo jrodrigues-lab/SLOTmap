@@ -204,7 +204,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                         <AccordionItem value={shipName} key={shipName}>
                           <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 py-3 rounded-md hover:bg-accent">
                             <div className="flex flex-wrap items-center justify-between w-full gap-x-4 gap-y-1">
-                                <span className="font-semibold text-primary truncate" title={shipName}>EMBARQUE: {shipName}</span>
+                                <span className="font-semibold text-primary truncate" title={shipName}>{shipName}</span>
                                 <div className="flex items-center gap-2 text-xs font-mono shrink-0">
                                    <Badge variant="outline">QTD: {totalCargo}</Badge>
                                    {totalRemovalsCount > 0 && <Badge variant="destructive">REM: {totalRemovalsCount}</Badge>}
