@@ -46,9 +46,6 @@ interface RemovalCounts {
 interface ShipData {
   dry: RemovalCounts;
   reefer: RemovalCounts;
-  totalDry: number;
-  totalReefer: number;
-  totalRemovalsByCount: Record<number, number>;
 }
 
 const initialRemovalCounts = (): RemovalCounts => ({
@@ -82,46 +79,33 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
       data[shipName] = { 
         dry: initialRemovalCounts(), 
         reefer: initialRemovalCounts(),
-        totalDry: 0,
-        totalReefer: 0,
-        totalRemovalsByCount: {},
       };
     });
-    
-    // Step 3: Calculate correct totals for EMBARKATION for every ship.
-    // This is the definitive count.
-    for (const slot of relevantSlots) {
-        if (slot.shipName && data[slot.shipName]) {
-            if (slot.cargoType === 'reefer') {
-                data[slot.shipName].totalReefer++;
-            } else {
-                data[slot.shipName].totalDry++;
-            }
-        }
-    }
       
-    // Step 4: Group slots by stack to calculate removals.
+    // Step 3: Group slots by stack to calculate removals.
     const stacks = new Map<string, Slot[]>();
-    for (const slot of relevantSlots) {
+    slots.forEach(slot => { // Use all slots to find blockers, not just relevant ones
       const stackKey = slot.label.slice(0, -1);
       if (!stacks.has(stackKey)) {
         stacks.set(stackKey, []);
       }
       stacks.get(stackKey)!.push(slot);
-    }
+    });
     
     stacks.forEach(stackSlots => {
       stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(a.height) - HEIGHT_ORDER_DESC.indexOf(b.height));
     });
 
-    // Step 5: Calculate removals and populate removal details.
-    // This only affects the .containers array and removal counts, not totalDry/totalReefer.
+    // Step 4: Calculate removals and populate removal details.
     stacks.forEach(stack => {
       for (let i = 0; i < stack.length; i++) {
         const currentSlot = stack[i];
+        
+        // We only care about calculating removals FOR the relevant slots
         if (!currentSlot.shipName || !data[currentSlot.shipName]) continue;
 
         const containersAbove = stack.slice(0, i);
+        // A blocking container is one that is NOT for the same ship.
         const blockingContainers = containersAbove.filter(s => s.shipName !== currentSlot.shipName);
         const removals = blockingContainers.length;
         
@@ -136,11 +120,6 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
                 shipTypeInfo.removalsByCount[removals] = 0;
             }
             shipTypeInfo.removalsByCount[removals]++;
-
-            if (!data[shipName].totalRemovalsByCount[removals]) {
-              data[shipName].totalRemovalsByCount[removals] = 0;
-            }
-            data[shipName].totalRemovalsByCount[removals]++;
             
             shipTypeInfo.containers.push({
                 label: currentSlot.label,
@@ -160,8 +139,8 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
     });
 
     const filteredData = Object.entries(data).filter(([shipName, shipInfo]) => {
-      const totalCargo = shipInfo.totalDry + shipInfo.totalReefer;
-      if (totalCargo === 0) return false;
+      const totalRemovals = shipInfo.dry.containers.length + shipInfo.reefer.containers.length;
+      if (totalRemovals === 0) return false;
       if (!shipName.toLowerCase().includes(shipFilter.toLowerCase())) return false;
       return true;
     });
@@ -170,16 +149,8 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
   }, [slots, shipFilter]);
   
   const hasAnyData = useMemo(() => {
-      return slots.some(s => {
-          if (!s.available && s.shipName) {
-              if (s.shipName.includes('_') || s.shipName.toLowerCase() === 'inbount') {
-                  return false;
-              }
-              return true;
-          }
-          return false;
-      });
-  }, [slots]);
+      return shipData.length > 0;
+  }, [shipData]);
 
   if (!hasAnyData) {
     return (
@@ -187,15 +158,15 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Ship className="text-primary" />
-            Análise de Embarque e Remoções
+            Análise de Remoções
           </CardTitle>
           <CardDescription>
-            Nenhum contêiner de embarque encontrado no pátio.
+            Nenhum contêiner com necessidade de remoção encontrado no pátio.
           </CardDescription>
         </CardHeader>
         <CardContent>
            <div className="text-center text-sm text-muted-foreground p-4 border-2 border-dashed rounded-lg">
-                O pátio está vazio ou sem contêineres designados para embarque.
+                O pátio não possui contêineres de embarque bloqueados.
             </div>
         </CardContent>
       </Card>
@@ -207,10 +178,10 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Ship className="text-primary" />
-          Análise de Embarque e Remoções
+          Análise de Remoções
         </CardTitle>
         <CardDescription>
-          Resumo de contêineres a embarcar e análise de remoções. Clique no navio para ver os detalhes e gerar PDF.
+          Detalhes de contêineres de embarque que necessitam de remoções.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -227,49 +198,19 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
             {shipData.length > 0 ? (
                 <Accordion type="multiple" className="w-full">
                   {shipData.map(([shipName, info]) => {
-                      const totalDry = info.totalDry;
-                      const totalReefer = info.totalReefer;
-                      const totalCargo = totalDry + totalReefer;
-                      if (totalCargo === 0) return null;
+                      const totalRemovals = info.dry.containers.length + info.reefer.containers.length;
+                      if (totalRemovals === 0) return null;
                       
                       const defaultTab = info.dry.containers.length > 0 ? "dry" : "reefer";
                       
                       return (
                         <AccordionItem value={shipName} key={shipName}>
                           <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 py-3 rounded-md hover:bg-accent">
-                            <div className="flex flex-col w-full text-left">
+                            <div className="flex justify-between items-center w-full">
                                 <span className="font-semibold text-base text-primary truncate" title={shipName}>{shipName}</span>
-                                <div className="flex items-center gap-x-3 gap-y-1 text-xs font-mono shrink-0 flex-wrap justify-start mt-2">
-                                   <TooltipProvider>
-                                      <Tooltip>
-                                        <TooltipTrigger asChild>
-                                           <div className="font-bold text-foreground flex items-center gap-1.5">
-                                              <Ship className="h-4 w-4"/>
-                                              EMBARQUE: {totalCargo}
-                                            </div>
-                                        </TooltipTrigger>
-                                        <TooltipContent>Total de contêineres a embarcar</TooltipContent>
-                                      </Tooltip>
-                                      <Tooltip>
-                                        <TooltipTrigger asChild>
-                                           <div className="font-bold text-blue-500 flex items-center gap-1.5">
-                                             <Snowflake className="h-4 w-4"/>
-                                             RH: {totalReefer}
-                                            </div>
-                                        </TooltipTrigger>
-                                        <TooltipContent>Contêineres Reefer (RH)</TooltipContent>
-                                      </Tooltip>
-                                      <Tooltip>
-                                        <TooltipTrigger asChild>
-                                           <div className="font-bold text-green-600 flex items-center gap-1.5">
-                                            <Box className="h-4 w-4" />
-                                            DRY: {totalDry}
-                                           </div>
-                                        </TooltipTrigger>
-                                        <TooltipContent>Contêineres Dry</TooltipContent>
-                                      </Tooltip>
-                                    </TooltipProvider>
-                               </div>
+                                <div className="flex items-center gap-x-2 text-xs font-mono shrink-0">
+                                   <Badge variant="destructive">{totalRemovals} {totalRemovals === 1 ? 'remoção' : 'remoções'}</Badge>
+                                </div>
                             </div>
                           </AccordionTrigger>
                           <AccordionContent className="pt-2 pb-0 bg-muted/50 p-2 rounded-b-md">
