@@ -14,6 +14,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { Label } from './ui/label';
 
 interface ShipRemovalsSummaryProps {
   slots: Slot[];
@@ -70,22 +71,19 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       data[shipName] = { dry: initialRemovalCounts(), reefer: initialRemovalCounts() };
     });
 
-    // Group slots by stack (e.g., A020601)
     const stacks = new Map<string, Slot[]>();
     for (const slot of occupiedSlots) {
-      const stackKey = slot.label.slice(0, -1); // "A020601A" -> "A020601"
+      const stackKey = slot.label.slice(0, -1); 
       if (!stacks.has(stackKey)) {
         stacks.set(stackKey, []);
       }
       stacks.get(stackKey)!.push(slot);
     }
 
-    // Sort each stack from ground up
     stacks.forEach(stackSlots => {
       stackSlots.sort((a, b) => HEIGHT_ORDER.indexOf(a.height) - HEIGHT_ORDER.indexOf(b.height));
     });
 
-    // Calculate removals for each container
     for (const slot of occupiedSlots) {
       const shipName = slot.shipName!;
       const cargoType = slot.cargoType || 'dry';
@@ -98,9 +96,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       const slotIndexInStack = stack.findIndex(s => s.id === slot.id);
 
       let removals = 0;
-      // Iterate over containers physically ABOVE the current one
       for (let i = slotIndexInStack + 1; i < stack.length; i++) {
-        // A removal is counted ONLY if the container above is from a DIFFERENT ship
         if (stack[i].shipName !== slot.shipName) {
           removals++;
         }
@@ -124,7 +120,6 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         removalTier = '4+ Remoções';
       }
       
-      // Only add containers that require removals to the list
       if (removals > 0) {
         shipTypeInfo.containers.push({
           label: slot.label,
@@ -197,13 +192,10 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
             {shipData.length > 0 ? (
                 <Accordion type="multiple" className="w-full">
                   {shipData.map(([shipName, info]) => {
-                      const totalDryRemovals = info.dry.removals1 + info.dry.removals2 + info.dry.removals3 + info.dry.removals4;
-                      const totalReeferRemovals = info.reefer.removals1 + info.reefer.removals2 + info.reefer.removals3 + info.reefer.removals4;
-                      
                       const totalCargo = info.dry.totalContainers + info.reefer.totalContainers;
                       const totalContainersWithRemovals = info.dry.containers.length + info.reefer.containers.length;
                       
-                      if (totalCargo === 0) return null; // Don't show ships with no cargo
+                      if (totalCargo === 0) return null;
 
                       const removalPercentage = totalCargo > 0 ? (totalContainersWithRemovals / totalCargo) * 100 : 0;
                       const defaultTab = info.dry.totalContainers > 0 ? "dry" : "reefer";
@@ -257,7 +249,7 @@ interface RemovalsViewProps {
     shipName: string;
 }
 
-function RemovalsView({ counts }: RemovalsViewProps) {
+function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
     const { toast } = useToast();
     const [activeFilters, setActiveFilters] = useState<number[]>([1, 2, 3, 4]);
 
@@ -391,5 +383,3 @@ function RemovalsView({ counts }: RemovalsViewProps) {
         </div>
     );
 };
-
-    
