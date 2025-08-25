@@ -102,10 +102,10 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             
             let cargoType: Slot['cargoType'] = 'dry';
 
+            // Logic based on user feedback: 'Reqs Power' column is the source of truth.
             const requiresPower = powerHeader && row[powerHeader] !== null && String(row[powerHeader]).trim() === '1';
-            const isReeferContainerId = containerId.toUpperCase().startsWith('RH');
 
-            if (requiresPower || isReeferContainerId) {
+            if (requiresPower) {
                 cargoType = 'reefer';
             }
             
@@ -186,8 +186,8 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 <span className="font-bold text-foreground">Colunas necessárias:</span>
                 <br />- <strong>Posição</strong> (ex: A020601A)
                 <br />- <strong>Contêiner</strong> (ex: ABCD1234567 ou RHXX1234567)
-                <br />- <strong>Reqs Pow</strong> (opcional, use '1' para Reefer)
-                <br />- <strong>Navio</strong> (opcional)
+                <br />- <strong>OB Actual Visit</strong> (Navio)
+                <br />- <strong>Reqs Pow</strong> (use '1' para Reefer)
             </p>
         </CardContent>
     </Card>
