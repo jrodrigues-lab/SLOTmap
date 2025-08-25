@@ -68,15 +68,16 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
     const data: { [shipName: string]: ShipData } = {};
     const occupiedSlots = slots.filter(s => !s.available && s.shipName && s.containerId);
 
-    const relevantShips = occupiedSlots.filter(s => {
+    const relevantSlots = occupiedSlots.filter(s => {
         if (!s.shipName) return false;
         if (s.shipName.includes('_')) return false;
         if (s.shipName.toLowerCase() === 'inbount') return false;
         return true;
     });
 
-    const allShipNames = new Set(relevantShips.map(s => s.shipName!));
+    const allShipNames = new Set(relevantSlots.map(s => s.shipName!));
     
+    // Step 1: Initialize data structure for all relevant ships
     allShipNames.forEach(shipName => {
       data[shipName] = { 
         dry: initialRemovalCounts(), 
@@ -87,12 +88,11 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       };
     });
     
-    // First, calculate totalDry and totalReefer for each ship by iterating through ALL relevant ships.
-    // This is the definitive count for "EMBARQUE".
-    for (const slot of relevantShips) {
+    // Step 2: Calculate correct totals for EMBARQUE for every ship.
+    // This is the definitive count.
+    for (const slot of relevantSlots) {
         if (slot.shipName && data[slot.shipName]) {
-            const cargoType = slot.cargoType === 'reefer' ? 'reefer' : 'dry';
-            if (cargoType === 'reefer') {
+            if (slot.cargoType === 'reefer') {
                 data[slot.shipName].totalReefer++;
             } else {
                 data[slot.shipName].totalDry++;
@@ -100,8 +100,9 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         }
     }
       
+    // Step 3: Group slots by stack to calculate removals.
     const stacks = new Map<string, Slot[]>();
-    for (const slot of relevantShips) {
+    for (const slot of relevantSlots) {
       const stackKey = slot.label.slice(0, -1);
       if (!stacks.has(stackKey)) {
         stacks.set(stackKey, []);
@@ -113,8 +114,8 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(a.height) - HEIGHT_ORDER_DESC.indexOf(b.height));
     });
 
-    // Second, calculate removals. This part only populates the removal details.
-    // The totals for EMBARQUE are already correctly calculated above.
+    // Step 4: Calculate removals and populate removal details.
+    // This only affects the .containers array and removal counts, not totalDry/totalReefer.
     stacks.forEach(stack => {
       for (let i = 0; i < stack.length; i++) {
         const currentSlot = stack[i];
@@ -129,7 +130,6 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
             const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
             const shipTypeInfo = data[shipName][cargoType];
             
-            // This is the count of containers *with* removals.
             shipTypeInfo.totalContainers++;
         
             if (!shipTypeInfo.removalsByCount[removals]) {
@@ -155,11 +155,8 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
     });
 
     Object.values(data).forEach(shipInfo => {
-      Object.values(shipInfo).forEach(typeInfo => {
-        if (typeof typeInfo === 'object' && typeInfo.containers) {
-            typeInfo.containers.sort((a, b) => a.block.localeCompare(b.block) || a.label.localeCompare(b.label));
-        }
-      });
+      shipInfo.dry.containers.sort((a, b) => a.block.localeCompare(b.block) || a.label.localeCompare(b.label));
+      shipInfo.reefer.containers.sort((a, b) => a.block.localeCompare(b.block) || a.label.localeCompare(b.label));
     });
 
     const filteredData = Object.entries(data).filter(([shipName, shipInfo]) => {
@@ -465,5 +462,7 @@ function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
         </div>
     );
 };
+
+    
 
     
