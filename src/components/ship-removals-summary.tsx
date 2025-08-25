@@ -14,7 +14,6 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { Label } from '@/components/ui/label';
 
 interface ShipRemovalsSummaryProps {
   slots: Slot[];
@@ -74,67 +73,67 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
     // Group slots by stack (e.g., A020601)
     const stacks = new Map<string, Slot[]>();
     for (const slot of occupiedSlots) {
-        const stackKey = slot.label.slice(0, -1); // "A020601A" -> "A020601"
-        if (!stacks.has(stackKey)) {
-            stacks.set(stackKey, []);
-        }
-        stacks.get(stackKey)!.push(slot);
+      const stackKey = slot.label.slice(0, -1); // "A020601A" -> "A020601"
+      if (!stacks.has(stackKey)) {
+        stacks.set(stackKey, []);
+      }
+      stacks.get(stackKey)!.push(slot);
     }
 
     // Sort each stack from ground up
     stacks.forEach(stackSlots => {
-        stackSlots.sort((a, b) => HEIGHT_ORDER.indexOf(a.height) - HEIGHT_ORDER.indexOf(b.height));
+      stackSlots.sort((a, b) => HEIGHT_ORDER.indexOf(a.height) - HEIGHT_ORDER.indexOf(b.height));
     });
 
     // Calculate removals for each container
     for (const slot of occupiedSlots) {
-        const shipName = slot.shipName!;
-        const cargoType = slot.cargoType || 'dry';
-        const shipTypeInfo = data[shipName][cargoType];
-        
-        shipTypeInfo.totalContainers++;
+      const shipName = slot.shipName!;
+      const cargoType = slot.cargoType || 'dry';
+      const shipTypeInfo = data[shipName][cargoType];
+      
+      shipTypeInfo.totalContainers++;
 
-        const stackKey = slot.label.slice(0, -1);
-        const stack = stacks.get(stackKey) || [];
-        const slotIndexInStack = stack.findIndex(s => s.id === slot.id);
+      const stackKey = slot.label.slice(0, -1);
+      const stack = stacks.get(stackKey) || [];
+      const slotIndexInStack = stack.findIndex(s => s.id === slot.id);
 
-        let removals = 0;
-        // Iterate over containers physically ABOVE the current one
-        for (let i = slotIndexInStack + 1; i < stack.length; i++) {
-            // A removal is counted ONLY if the container above is from a DIFFERENT ship
-            if (stack[i].shipName !== slot.shipName) {
-                removals++;
-            }
+      let removals = 0;
+      // Iterate over containers physically ABOVE the current one
+      for (let i = slotIndexInStack + 1; i < stack.length; i++) {
+        // A removal is counted ONLY if the container above is from a DIFFERENT ship
+        if (stack[i].shipName !== slot.shipName) {
+          removals++;
         }
+      }
 
-        let removalTier = '';
-        if (removals === 0) {
-            shipTypeInfo.directAccess++;
-            removalTier = 'Acesso Direto';
-        } else if (removals === 1) {
-            shipTypeInfo.removals1++;
-            removalTier = '1 Remoção';
-        } else if (removals === 2) {
-            shipTypeInfo.removals2++;
-            removalTier = '2 Remoções';
-        } else if (removals === 3) {
-            shipTypeInfo.removals3++;
-            removalTier = '3 Remoções';
-        } else {
-            shipTypeInfo.removals4++;
-            removalTier = '4+ Remoções';
-        }
-        
-        // Only add containers that require removals to the list
-        if (removals > 0) {
-            shipTypeInfo.containers.push({
-                label: slot.label,
-                containerId: slot.containerId!,
-                removalTier,
-                removals,
-                block: slot.block,
-            });
-        }
+      let removalTier = '';
+      if (removals === 0) {
+        shipTypeInfo.directAccess++;
+        removalTier = 'Acesso Direto';
+      } else if (removals === 1) {
+        shipTypeInfo.removals1++;
+        removalTier = '1 Remoção';
+      } else if (removals === 2) {
+        shipTypeInfo.removals2++;
+        removalTier = '2 Remoções';
+      } else if (removals === 3) {
+        shipTypeInfo.removals3++;
+        removalTier = '3 Remoções';
+      } else {
+        shipTypeInfo.removals4++;
+        removalTier = '4+ Remoções';
+      }
+      
+      // Only add containers that require removals to the list
+      if (removals > 0) {
+        shipTypeInfo.containers.push({
+          label: slot.label,
+          containerId: slot.containerId!,
+          removalTier,
+          removals,
+          block: slot.block,
+        });
+      }
     }
 
     Object.values(data).forEach(shipInfo => {
@@ -202,11 +201,11 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                       const totalReeferRemovals = info.reefer.removals1 + info.reefer.removals2 + info.reefer.removals3 + info.reefer.removals4;
                       
                       const totalCargo = info.dry.totalContainers + info.reefer.totalContainers;
-                      const totalRemovals = totalDryRemovals + totalReeferRemovals;
-
+                      const totalContainersWithRemovals = info.dry.containers.length + info.reefer.containers.length;
+                      
                       if (totalCargo === 0) return null; // Don't show ships with no cargo
 
-                      const removalPercentage = totalCargo > 0 ? (totalRemovals / totalCargo) * 100 : 0;
+                      const removalPercentage = totalCargo > 0 ? (totalContainersWithRemovals / totalCargo) * 100 : 0;
                       const defaultTab = info.dry.totalContainers > 0 ? "dry" : "reefer";
 
                       return (
@@ -216,8 +215,8 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                               <span className="font-semibold text-primary truncate" title={shipName}>{shipName}</span>
                                <div className="flex items-center gap-2 text-xs font-mono shrink-0 ml-2">
                                    <Badge variant="outline">Total: {totalCargo}</Badge>
-                                   <Badge variant={totalRemovals > 0 ? "destructive" : "secondary"}>
-                                    Remoções: {totalRemovals} ({removalPercentage.toFixed(0)}%)
+                                   <Badge variant={totalContainersWithRemovals > 0 ? "destructive" : "secondary"}>
+                                    Remoções: {totalContainersWithRemovals} ({removalPercentage.toFixed(0)}%)
                                     </Badge>
                                </div>
                             </div>
@@ -258,11 +257,11 @@ interface RemovalsViewProps {
     shipName: string;
 }
 
-function RemovalsView({ counts, type }: RemovalsViewProps) {
+function RemovalsView({ counts }: RemovalsViewProps) {
     const { toast } = useToast();
     const [activeFilters, setActiveFilters] = useState<number[]>([1, 2, 3, 4]);
 
-    const totalRemovals = counts.removals1 + counts.removals2 + counts.removals3 + counts.removals4;
+    const totalContainersWithRemovals = counts.containers.length;
     
     const handleFilterToggle = (filter: number) => {
         setActiveFilters(prev => 
@@ -309,10 +308,10 @@ function RemovalsView({ counts, type }: RemovalsViewProps) {
       });
     };
 
-    if (totalRemovals === 0) {
+    if (totalContainersWithRemovals === 0) {
       return (
          <div className="text-center text-sm text-muted-foreground p-4 border-2 border-dashed rounded-lg mt-2">
-           Nenhuma remoção necessária para contêineres {type}.
+           Nenhuma remoção necessária para contêineres {counts.totalContainers > 0 ? 'deste tipo.' : 'Dry.'}
         </div>
       );
     }
@@ -343,7 +342,7 @@ function RemovalsView({ counts, type }: RemovalsViewProps) {
               ))}
                 <div className="flex items-baseline gap-1.5 p-1 rounded-md">
                     <span className="font-bold text-foreground">Total:</span>
-                    <span className="font-bold text-base">{totalRemovals}</span>
+                    <span className="font-bold text-base">{totalContainersWithRemovals}</span>
                 </div>
           </div>
 
