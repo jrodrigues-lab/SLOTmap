@@ -87,7 +87,8 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       };
     });
     
-    // First, calculate totalDry and totalReefer for each ship
+    // First, calculate totalDry and totalReefer for each ship by iterating through ALL relevant ships.
+    // This is the definitive count for "EMBARQUE".
     for (const slot of relevantShips) {
         if (slot.shipName && data[slot.shipName]) {
             const cargoType = slot.cargoType === 'reefer' ? 'reefer' : 'dry';
@@ -112,6 +113,8 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(a.height) - HEIGHT_ORDER_DESC.indexOf(b.height));
     });
 
+    // Second, calculate removals. This part only populates the removal details.
+    // The totals for EMBARQUE are already correctly calculated above.
     stacks.forEach(stack => {
       for (let i = 0; i < stack.length; i++) {
         const currentSlot = stack[i];
@@ -121,13 +124,14 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         const blockingContainers = containersAbove.filter(s => s.shipName !== currentSlot.shipName);
         const removals = blockingContainers.length;
         
-        const shipName = currentSlot.shipName;
-        const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
-        const shipTypeInfo = data[shipName][cargoType];
-        
-        shipTypeInfo.totalContainers++;
-        
         if (removals > 0) {
+            const shipName = currentSlot.shipName;
+            const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
+            const shipTypeInfo = data[shipName][cargoType];
+            
+            // This is the count of containers *with* removals.
+            shipTypeInfo.totalContainers++;
+        
             if (!shipTypeInfo.removalsByCount[removals]) {
                 shipTypeInfo.removalsByCount[removals] = 0;
             }
