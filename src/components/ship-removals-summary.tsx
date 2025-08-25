@@ -53,7 +53,7 @@ const initialRemovalCounts = (): RemovalCounts => ({
   containers: [],
 });
 
-const HEIGHT_ORDER = ['E', 'D', 'C', 'B', 'A'];
+const HEIGHT_ORDER = ['A', 'B', 'C', 'D', 'E'];
 
 export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps) {
   const [shipFilter, setShipFilter] = useState('');
@@ -66,57 +66,48 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       return [];
     }
 
-    // Initialize data structure for all ships
     const allShipNames = new Set(occupiedSlots.map(s => s.shipName!));
     allShipNames.forEach(shipName => {
-        if (!data[shipName]) {
-            data[shipName] = {
-                dry: initialRemovalCounts(),
-                reefer: initialRemovalCounts(),
-            };
-        }
+      data[shipName] = { dry: initialRemovalCounts(), reefer: initialRemovalCounts() };
     });
-    
+
     // Group slots by stack (e.g., A020601)
     const stacks = new Map<string, Slot[]>();
-    occupiedSlots.forEach(slot => {
+    for (const slot of occupiedSlots) {
         const stackKey = slot.label.slice(0, -1); // "A020601A" -> "A020601"
         if (!stacks.has(stackKey)) {
             stacks.set(stackKey, []);
         }
         stacks.get(stackKey)!.push(slot);
-    });
+    }
 
-    // Sort each stack by height
+    // Sort each stack from ground up
     stacks.forEach(stackSlots => {
         stackSlots.sort((a, b) => HEIGHT_ORDER.indexOf(a.height) - HEIGHT_ORDER.indexOf(b.height));
     });
 
-    // Calculate removals for each slot
-    occupiedSlots.forEach(slot => {
-        const cargoType = slot.cargoType || 'dry';
+    // Calculate removals for each container
+    for (const slot of occupiedSlots) {
         const shipName = slot.shipName!;
+        const cargoType = slot.cargoType || 'dry';
+        const shipTypeInfo = data[shipName][cargoType];
         
-        // Increment total container count for its ship and type
-        data[shipName][cargoType].totalContainers++;
+        shipTypeInfo.totalContainers++;
 
         const stackKey = slot.label.slice(0, -1);
         const stack = stacks.get(stackKey) || [];
         const slotIndexInStack = stack.findIndex(s => s.id === slot.id);
 
         let removals = 0;
-        if (slotIndexInStack !== -1) {
-            // Check only slots physically above the current one
-            for (let i = 0; i < slotIndexInStack; i++) {
-                if (stack[i].shipName !== slot.shipName) {
-                    removals++;
-                }
+        // Iterate over containers physically ABOVE the current one
+        for (let i = slotIndexInStack + 1; i < stack.length; i++) {
+            // A removal is counted ONLY if the container above is from a DIFFERENT ship
+            if (stack[i].shipName !== slot.shipName) {
+                removals++;
             }
         }
-        
-        const shipTypeInfo = data[shipName][cargoType];
-        let removalTier = '';
 
+        let removalTier = '';
         if (removals === 0) {
             shipTypeInfo.directAccess++;
             removalTier = 'Acesso Direto';
@@ -133,7 +124,8 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
             shipTypeInfo.removals4++;
             removalTier = '4+ Remoções';
         }
-
+        
+        // Only add containers that require removals to the list
         if (removals > 0) {
             shipTypeInfo.containers.push({
                 label: slot.label,
@@ -143,7 +135,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                 block: slot.block,
             });
         }
-    });
+    }
 
     Object.values(data).forEach(shipInfo => {
       Object.values(shipInfo).forEach(typeInfo => {
@@ -215,7 +207,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                       if (totalCargo === 0) return null; // Don't show ships with no cargo
 
                       const removalPercentage = totalCargo > 0 ? (totalRemovals / totalCargo) * 100 : 0;
-                      const defaultTab = totalDryRemovals > 0 ? "dry" : "reefer";
+                      const defaultTab = info.dry.totalContainers > 0 ? "dry" : "reefer";
 
                       return (
                         <AccordionItem value={shipName} key={shipName}>
@@ -268,7 +260,7 @@ interface RemovalsViewProps {
 
 function RemovalsView({ counts, type }: RemovalsViewProps) {
     const { toast } = useToast();
-    const [activeFilters, setActiveFilters] = useState<number[]>([1, 2, 3, 4]);
+    const [activeFilters, setActiveFilters] = useState<number[]>([1, 2, 3, 4, 5]);
 
     const totalRemovals = counts.removals1 + counts.removals2 + counts.removals3 + counts.removals4;
     
@@ -283,7 +275,7 @@ function RemovalsView({ counts, type }: RemovalsViewProps) {
     const filteredContainers = useMemo(() => {
         return counts.containers.filter(c => {
             const removals = c.removals;
-            if (removals >= 4) return activeFilters.includes(4);
+            if (removals >= 4) return activeFilters.includes(4); // Group 4 and 5+ into 4
             return activeFilters.includes(removals);
         });
     }, [counts.containers, activeFilters]);
