@@ -15,6 +15,7 @@ import { Input } from './ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 
 interface ShipRemovalsSummaryProps {
@@ -37,11 +38,7 @@ interface ContainerInfo {
 
 interface RemovalCounts {
   totalContainers: number;
-  directAccess: number;
-  removals1: number;
-  removals2: number;
-  removals3: number;
-  removals4: number;
+  removals: number;
   containers: ContainerInfo[];
 }
 
@@ -52,11 +49,7 @@ interface ShipData {
 
 const initialRemovalCounts = (): RemovalCounts => ({
   totalContainers: 0,
-  directAccess: 0,
-  removals1: 0,
-  removals2: 0,
-  removals3: 0,
-  removals4: 0,
+  removals: 0,
   containers: [],
 });
 
@@ -77,7 +70,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
     allShipNames.forEach(shipName => {
       data[shipName] = { dry: initialRemovalCounts(), reefer: initialRemovalCounts() };
     });
-
+    
     for (const slot of occupiedSlots) {
         const shipName = slot.shipName!;
         const cargoType = slot.cargoType === 'reefer' ? 'reefer' : 'dry';
@@ -94,7 +87,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
     }
     
     stacks.forEach(stackSlots => {
-      stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(b.height) - HEIGHT_ORDER_DESC.indexOf(a.height));
+      stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(a.height) - HEIGHT_ORDER_DESC.indexOf(b.height));
     });
 
     stacks.forEach(stack => {
@@ -102,40 +95,29 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         const currentSlot = stack[i];
         const shipName = currentSlot.shipName!;
         const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
-        const shipTypeInfo = data[shipName][cargoType];
         
         const containersAbove = stack.slice(0, i);
         const blockingContainers = containersAbove.filter(s => s.shipName !== shipName);
         const removals = blockingContainers.length;
-        
-        let removalTier = '';
-        if (removals === 0) {
-          shipTypeInfo.directAccess++;
-          removalTier = 'Acesso Direto';
-        } else if (removals === 1) {
-          shipTypeInfo.removals1++;
-          removalTier = '1 Remoção';
-        } else if (removals === 2) {
-          shipTypeInfo.removals2++;
-          removalTier = '2 Remoções';
-        } else if (removals === 3) {
-          shipTypeInfo.removals3++;
-          removalTier = '3 Remoções';
-        } else {
-          shipTypeInfo.removals4++;
-          removalTier = '4+ Remoções';
-        }
 
-        const highestContainerOfShipInStack = stack.find(s => s.shipName === shipName);
-        if (removals > 0 && currentSlot.id === highestContainerOfShipInStack?.id) {
-            shipTypeInfo.containers.push({
-              label: currentSlot.label,
-              containerId: currentSlot.containerId!,
-              removalTier,
-              removals,
-              block: currentSlot.block,
-              blockingContainers: blockingContainers.map(b => ({ containerId: b.containerId!, label: b.label })),
-            });
+        if (removals > 0) {
+          const shipTypeInfo = data[shipName][cargoType];
+          shipTypeInfo.removals++;
+          
+          let removalTier = `${removals} Remoç${removals === 1 ? 'ão' : 'ões'}`;
+
+          const isHighestOfShipInStack = !containersAbove.some(s => s.shipName === shipName);
+
+          if (isHighestOfShipInStack) {
+              shipTypeInfo.containers.push({
+                label: currentSlot.label,
+                containerId: currentSlot.containerId!,
+                removalTier,
+                removals,
+                block: currentSlot.block,
+                blockingContainers: blockingContainers.map(b => ({ containerId: b.containerId!, label: b.label })),
+              });
+          }
         }
       }
     });
@@ -229,10 +211,10 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                                 <TabsTrigger value="reefer" disabled={info.reefer.totalContainers === 0}>Reefer (RH) ({info.reefer.totalContainers})</TabsTrigger>
                               </TabsList>
                               <TabsContent value="dry">
-                                <RemovalsView counts={info.dry} type="dry" shipName={shipName}/>
+                                <RemovalsView counts={info.dry} shipName={shipName}/>
                               </TabsContent>
                               <TabsContent value="reefer">
-                                 <RemovalsView counts={info.reefer} type="reefer" shipName={shipName}/>
+                                 <RemovalsView counts={info.reefer} shipName={shipName}/>
                               </TabsContent>
                             </Tabs>
                           </AccordionContent>
@@ -254,31 +236,25 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
 
 interface RemovalsViewProps {
     counts: RemovalCounts;
-    type: 'dry' | 'reefer';
     shipName: string;
 }
 
-function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
+function RemovalsView({ counts, shipName }: RemovalsViewProps) {
     const { toast } = useToast();
-    const [activeFilters, setActiveFilters] = useState<number[]>([1, 2, 3, 4, 5]);
+    const [removalFilter, setRemovalFilter] = useState('all');
 
     const totalContainersWithRemovals = counts.containers.length;
     
-    const handleFilterToggle = (filter: number) => {
-        setActiveFilters(prev => 
-            prev.includes(filter) 
-            ? prev.filter(f => f !== filter)
-            : [...prev, filter]
-        );
-    }
-    
     const filteredContainers = useMemo(() => {
-        return counts.containers.filter(c => {
-            const removals = c.removals;
-            if (removals >= 5) return activeFilters.includes(5);
-            return activeFilters.includes(removals);
-        });
-    }, [counts.containers, activeFilters]);
+        if (removalFilter === 'all') {
+            return counts.containers;
+        }
+        const filterNum = parseInt(removalFilter, 10);
+        if (filterNum === 5) { // '5+' case
+             return counts.containers.filter(c => c.removals >= 5);
+        }
+        return counts.containers.filter(c => c.removals === filterNum);
+    }, [counts.containers, removalFilter]);
 
     const groupedByBlock = useMemo(() => {
        return filteredContainers.reduce((acc, container) => {
@@ -313,61 +289,43 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
     if (totalContainersWithRemovals === 0) {
       return (
          <div className="text-center text-sm text-muted-foreground p-4 border-2 border-dashed rounded-lg mt-2">
-           Nenhuma remoção necessária para contêineres {type === 'dry' ? 'Dry' : 'Reefer'}.
+           Nenhuma remoção necessária.
         </div>
       );
     }
-    
-    const removalCounts = [
-      { label: '1', count: counts.removals1, filter: 1, color: "text-blue-500" },
-      { label: '2', count: counts.removals2, filter: 2, color: "text-amber-500" },
-      { label: '3', count: counts.removals3, filter: 3, color: "text-destructive" },
-      { label: '4', count: counts.removals4, filter: 4, color: "text-purple-600" },
-      { label: '5+', count: 0, filter: 5, color: "text-pink-600" }
-    ];
-    
-    // Calculate 5+ removals
-    removalCounts[4].count = counts.containers.filter(c => c.removals >= 5).length;
-
 
     return (
         <div className="border rounded-md p-2 space-y-4 mt-4 bg-background">
-          <div className="flex justify-around items-center text-center text-xs font-mono p-2 bg-muted rounded-md flex-wrap gap-2">
-              {removalCounts.map(item => item.count > 0 && (
-                <button 
-                  key={item.label}
-                  onClick={() => handleFilterToggle(item.filter)}
-                  className={cn(
-                    "flex items-baseline gap-1.5 p-1 rounded-md transition-all",
-                    item.color,
-                    activeFilters.includes(item.filter) ? 'bg-background shadow-sm' : 'opacity-50 hover:opacity-100'
-                  )}
-                >
-                  <span>{item.label}:</span>
-                  <span className="font-bold text-base">{item.count}</span>
-                </button>
-              ))}
-                <div className="flex items-baseline gap-1.5 p-1 rounded-md">
-                    <span className="font-bold text-foreground">Total:</span>
-                    <span className="font-bold text-base">{totalContainersWithRemovals}</span>
-                </div>
+          <div className="flex items-center justify-between gap-4 px-1">
+              <Select value={removalFilter} onValueChange={setRemovalFilter}>
+                  <SelectTrigger className="w-full sm:w-[200px]">
+                      <SelectValue placeholder="Filtrar por remoções..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                      <SelectItem value="all">Todas as Remoções ({totalContainersWithRemovals})</SelectItem>
+                      <SelectItem value="1">1 Remoção</SelectItem>
+                      <SelectItem value="2">2 Remoções</SelectItem>
+                      <SelectItem value="3">3 Remoções</SelectItem>
+                      <SelectItem value="4">4 Remoções</SelectItem>
+                      <SelectItem value="5">5+ Remoções</SelectItem>
+                  </SelectContent>
+              </Select>
+              
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={handleCopyFiltered}
+                disabled={filteredContainers.length === 0}
+               >
+                <Clipboard className="mr-2 h-3 w-3" />
+                Copiar ({filteredContainers.length})
+              </Button>
           </div>
 
           {filteredContainers.length > 0 ? (
             <div className="space-y-4">
-              <div className="flex justify-end items-center px-1">
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={handleCopyFiltered}
-                   >
-                    <Clipboard className="mr-2 h-3 w-3" />
-                    Copiar Lista ({filteredContainers.length})
-                  </Button>
-              </div>
-
               {sortedBlocks.map((blockKey) => (
-                  <div key={`${shipName}-${type}-${blockKey}`}>
+                  <div key={`${shipName}-${blockKey}`}>
                       <h4 className="font-mono text-sm font-bold mb-1 ml-1 text-muted-foreground">Bloco: {blockKey}</h4>
                       <Table>
                           <TableHeader>
