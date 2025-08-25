@@ -64,7 +64,6 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
   const shipData = useMemo(() => {
     const data: { [shipName: string]: ShipData } = {};
     
-    // Step 1: Filter for relevant slots for embarkation.
     const relevantSlots = slots.filter(s => {
         if (!s.shipName || !s.containerId) return false;
         if (s.shipName.includes('_')) return false;
@@ -74,7 +73,6 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
 
     const allShipNames = new Set(relevantSlots.map(s => s.shipName!));
     
-    // Step 2: Initialize data structure for all relevant ships
     allShipNames.forEach(shipName => {
       data[shipName] = { 
         dry: initialRemovalCounts(), 
@@ -82,9 +80,8 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
       };
     });
       
-    // Step 3: Group slots by stack to calculate removals.
     const stacks = new Map<string, Slot[]>();
-    slots.forEach(slot => { // Use all slots to find blockers, not just relevant ones
+    slots.forEach(slot => {
       const stackKey = slot.label.slice(0, -1);
       if (!stacks.has(stackKey)) {
         stacks.set(stackKey, []);
@@ -96,16 +93,13 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
       stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(a.height) - HEIGHT_ORDER_DESC.indexOf(b.height));
     });
 
-    // Step 4: Calculate removals and populate removal details.
     stacks.forEach(stack => {
       for (let i = 0; i < stack.length; i++) {
         const currentSlot = stack[i];
         
-        // We only care about calculating removals FOR the relevant slots
         if (!currentSlot.shipName || !data[currentSlot.shipName]) continue;
 
         const containersAbove = stack.slice(0, i);
-        // A blocking container is one that is NOT for the same ship.
         const blockingContainers = containersAbove.filter(s => s.shipName !== currentSlot.shipName);
         const removals = blockingContainers.length;
         
@@ -198,19 +192,17 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
             {shipData.length > 0 ? (
                 <Accordion type="multiple" className="w-full">
                   {shipData.map(([shipName, info]) => {
-                      const totalRemovals = info.dry.containers.length + info.reefer.containers.length;
-                      if (totalRemovals === 0) return null;
+                      const totalContainersWithRemovals = info.dry.containers.length + info.reefer.containers.length;
+                      if (totalContainersWithRemovals === 0) return null;
                       
-                      const defaultTab = info.dry.containers.length > 0 ? "dry" : "reefer";
+                      const defaultTab = info.dry.containers.length >= info.reefer.containers.length ? "dry" : "reefer";
                       
                       return (
                         <AccordionItem value={shipName} key={shipName}>
                           <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 py-3 rounded-md hover:bg-accent">
                             <div className="flex justify-between items-center w-full">
                                 <span className="font-semibold text-base text-primary truncate" title={shipName}>{shipName}</span>
-                                <div className="flex items-center gap-x-2 text-xs font-mono shrink-0">
-                                   <Badge variant="destructive">{totalRemovals} {totalRemovals === 1 ? 'remoção' : 'remoções'}</Badge>
-                                </div>
+                                <Badge variant="destructive">{totalContainersWithRemovals} {totalContainersWithRemovals === 1 ? 'com remoção' : 'com remoções'}</Badge>
                             </div>
                           </AccordionTrigger>
                           <AccordionContent className="pt-2 pb-0 bg-muted/50 p-2 rounded-b-md">
@@ -397,3 +389,5 @@ function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
         </div>
     );
 };
+
+    
