@@ -239,9 +239,9 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                       return (
                         <AccordionItem value={shipName} key={shipName}>
                           <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 py-3 rounded-md hover:bg-accent">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full gap-2 text-left">
-                                <span className="font-semibold text-primary truncate flex-shrink min-w-0" title={shipName}>{shipName}</span>
-                                <div className="flex items-center gap-x-3 gap-y-1 text-xs font-mono shrink-0 flex-wrap justify-start sm:justify-end">
+                            <div className="flex flex-col w-full text-left">
+                                <span className="font-semibold text-base text-primary truncate" title={shipName}>{shipName}</span>
+                                <div className="flex items-center gap-x-3 gap-y-1 text-xs font-mono shrink-0 flex-wrap justify-start mt-2">
                                    <TooltipProvider>
                                       <Tooltip>
                                         <TooltipTrigger asChild>
