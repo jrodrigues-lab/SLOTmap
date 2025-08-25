@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef } from 'react';
@@ -101,10 +102,12 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             
             let cargoType: Slot['cargoType'] = 'dry';
 
-            if (powerHeader && row[powerHeader] !== null) {
-                // Primary logic: Use the "Reqs Pow" column if it exists
-                cargoType = String(row[powerHeader]).trim() === '1' ? 'reefer' : 'dry';
-            } 
+            const requiresPower = powerHeader && row[powerHeader] !== null && String(row[powerHeader]).trim() === '1';
+            const isReeferContainerId = containerId.toUpperCase().startsWith('RH');
+
+            if (requiresPower || isReeferContainerId) {
+                cargoType = 'reefer';
+            }
             
             slotDataMap.set(parsedLabel, {
                 containerId: containerId,
@@ -182,8 +185,8 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             <p className="text-xs text-muted-foreground mt-4 text-left space-y-1 bg-muted p-3 rounded-md">
                 <span className="font-bold text-foreground">Colunas necessárias:</span>
                 <br />- <strong>Posição</strong> (ex: A020601A)
-                <br />- <strong>Contêiner</strong> (ex: ABCD1234567)
-                <br />- <strong>Reqs Pow</strong> (use '1' para Reefer)
+                <br />- <strong>Contêiner</strong> (ex: ABCD1234567 ou RHXX1234567)
+                <br />- <strong>Reqs Pow</strong> (opcional, use '1' para Reefer)
                 <br />- <strong>Navio</strong> (opcional)
             </p>
         </CardContent>
