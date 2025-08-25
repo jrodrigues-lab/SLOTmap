@@ -71,26 +71,21 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       data[shipName] = { dry: initialRemovalCounts(), reefer: initialRemovalCounts() };
     });
 
-    // Group slots by their horizontal position (stack)
     const stacks = new Map<string, Slot[]>();
     for (const slot of occupiedSlots) {
-      const stackKey = slot.label.slice(0, -1); // e.g., A020601 from A020601A
+      const stackKey = slot.label.slice(0, -1);
       if (!stacks.has(stackKey)) {
         stacks.set(stackKey, []);
       }
       stacks.get(stackKey)!.push(slot);
     }
 
-    // Sort each stack by height, from bottom to top
     stacks.forEach(stackSlots => {
       stackSlots.sort((a, b) => HEIGHT_ORDER.indexOf(a.height) - HEIGHT_ORDER.indexOf(b.height));
     });
 
-    // Calculate removals for each slot
     for (const slot of occupiedSlots) {
         const shipName = slot.shipName!;
-        if (!shipName) continue;
-
         const cargoType = slot.cargoType === 'reefer' ? 'reefer' : 'dry';
         const shipTypeInfo = data[shipName][cargoType];
         shipTypeInfo.totalContainers++;
@@ -100,11 +95,11 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         const slotIndexInStack = stack.findIndex(s => s.id === slot.id);
 
         let removals = 0;
-        // Check containers physically above the current one
-        for (let i = slotIndexInStack + 1; i < stack.length; i++) {
-            // Only count if the ship name is different
-            if (stack[i].shipName !== shipName) {
-                removals++;
+        if (slotIndexInStack > -1) {
+            for (let i = slotIndexInStack + 1; i < stack.length; i++) {
+                if (stack[i].shipName !== shipName) {
+                    removals++;
+                }
             }
         }
 
@@ -125,8 +120,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
             shipTypeInfo.removals4++;
             removalTier = '4+ Remoções';
         }
-
-        // Only add containers that require removals to the list
+        
         if (removals > 0) {
             shipTypeInfo.containers.push({
                 label: slot.label,
