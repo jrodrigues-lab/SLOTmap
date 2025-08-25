@@ -65,6 +65,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       return [];
     }
     
+    // Create a map for quick lookups of any slot by its label.
     const slotsMapByLabel = new Map<string, Slot>();
     slots.forEach(slot => {
       slotsMapByLabel.set(slot.label, slot);
@@ -72,26 +73,33 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
 
     occupiedSlots.forEach(slot => {
       const cargoType = slot.cargoType || 'dry';
+      const shipName = slot.shipName!;
 
-      if (!data[slot.shipName!]) {
-        data[slot.shipName!] = {
+      if (!data[shipName]) {
+        data[shipName] = {
           dry: initialRemovalCounts(),
           reefer: initialRemovalCounts(),
         };
       }
 
-      const shipTypeInfo = data[slot.shipName!][cargoType];
+      const shipTypeInfo = data[shipName][cargoType];
       shipTypeInfo.totalContainers++;
       
       const heightsAbove = ['E', 'D', 'C', 'B', 'A'];
       const currentHeightIndex = heightsAbove.indexOf(slot.height);
       let removals = 0;
       
-      if (currentHeightIndex > 0) { 
+      // Only calculate removals for slots that are not on the top-most layer ('E')
+      if (currentHeightIndex > 0) {
+        const stackBaseLabel = slot.label.slice(0, -1); // e.g., A022601
+        
+        // Iterate through the physical positions *above* the current slot
         for (let i = 0; i < currentHeightIndex; i++) {
             const heightToCheck = heightsAbove[i];
-            const slotAbove = slotsMapByLabel.get(slot.label.replace(slot.height, heightToCheck));
+            const slotAboveLabel = `${stackBaseLabel}${heightToCheck}`;
+            const slotAbove = slotsMapByLabel.get(slotAboveLabel);
 
+            // A removal is counted if there is a container in the slot above, AND it belongs to a different ship.
             if (slotAbove && !slotAbove.available && slotAbove.shipName !== slot.shipName) {
                 removals++;
             }
@@ -116,6 +124,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         removalTier = '4+ Remoções';
       }
       
+      // Only add to the list if it requires at least one removal
       if(removals > 0) {
           shipTypeInfo.containers.push({
               label: slot.label,
@@ -127,12 +136,14 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       }
     });
 
+    // Sort containers within each ship's data
     Object.values(data).forEach(shipInfo => {
         Object.values(shipInfo).forEach(typeInfo => {
             typeInfo.containers.sort((a, b) => a.block.localeCompare(b.block) || a.label.localeCompare(b.label));
         });
     });
-
+    
+    // Filter and sort the final list of ships
     const filteredData = Object.entries(data).filter(([shipName]) => 
         shipName.toLowerCase().includes(shipFilter.toLowerCase())
     );
@@ -191,10 +202,13 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                   {shipData.map(([shipName, info]) => {
                       const totalDryRemovals = info.dry.removals1 + info.dry.removals2 + info.dry.removals3 + info.dry.removals4;
                       const totalReeferRemovals = info.reefer.removals1 + info.reefer.removals2 + info.reefer.removals3 + info.reefer.removals4;
-                      if (totalDryRemovals === 0 && totalReeferRemovals === 0 && shipFilter) return null;
-
+                      
                       const totalCargo = info.dry.totalContainers + info.reefer.totalContainers;
                       const totalRemovals = totalDryRemovals + totalReeferRemovals;
+
+                      // Skip rendering if a filter is active and the ship has no removals at all
+                      if (shipFilter && totalRemovals === 0) return null;
+
                       const removalPercentage = totalCargo > 0 ? (totalRemovals / totalCargo) * 100 : 0;
 
                       const defaultTab = totalDryRemovals > 0 ? "dry" : "reefer";
@@ -251,7 +265,7 @@ interface RemovalsViewProps {
 
 function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
     const { toast } = useToast();
-    const [activeFilters, setActiveFilters] = useState<number[]>([1, 2, 3, 4, 5]);
+    const [activeFilters, setActiveFilters] = useState<number[]>([1, 2, 3, 4]);
     const [selectedContainers, setSelectedContainers] = useState<Set<string>>(new Set());
 
     const totalRemovals = counts.removals1 + counts.removals2 + counts.removals3 + counts.removals4;
@@ -259,7 +273,7 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
     useEffect(() => {
         // Reset selections when filters change or ship changes
         setSelectedContainers(new Set());
-    }, [activeFilters, shipName]);
+    }, [activeFilters, shipName, type]);
 
     const handleFilterToggle = (filter: number) => {
         setActiveFilters(prev => 
