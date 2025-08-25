@@ -246,8 +246,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                                       <Tooltip>
                                         <TooltipTrigger asChild>
                                            <div className="font-bold text-foreground flex items-center gap-1.5">
-                                              <Ship className="h-4 w-4 text-primary" />
-                                              TOTAL: {totalCargo}
+                                              EMBARQUE: {totalCargo}
                                             </div>
                                         </TooltipTrigger>
                                         <TooltipContent>Total a embarcar</TooltipContent>
