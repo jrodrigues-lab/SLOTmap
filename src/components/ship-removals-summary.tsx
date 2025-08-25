@@ -14,7 +14,6 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { Label } from '@/components/ui/label';
 
 interface ShipRemovalsSummaryProps {
   slots: Slot[];
@@ -72,6 +71,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
     });
 
     const stacks = new Map<string, Slot[]>();
+    // Group slots by their stack position (label without height)
     for (const slot of occupiedSlots) {
       const stackKey = slot.label.slice(0, -1);
       if (!stacks.has(stackKey)) {
@@ -79,25 +79,32 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       }
       stacks.get(stackKey)!.push(slot);
     }
-
+    
+    // Sort each stack by height
     stacks.forEach(stackSlots => {
       stackSlots.sort((a, b) => HEIGHT_ORDER.indexOf(a.height) - HEIGHT_ORDER.indexOf(b.height));
     });
 
+    // Calculate removals for each slot
     for (const slot of occupiedSlots) {
         const shipName = slot.shipName!;
+        if (!shipName) continue;
+
         const cargoType = slot.cargoType === 'reefer' ? 'reefer' : 'dry';
         const shipTypeInfo = data[shipName][cargoType];
         shipTypeInfo.totalContainers++;
-        
+
         const stackKey = slot.label.slice(0, -1);
         const stack = stacks.get(stackKey) || [];
         const slotIndexInStack = stack.findIndex(s => s.id === slot.id);
 
         let removals = 0;
         if (slotIndexInStack > -1) {
+            // Iterate over slots physically above the current one
             for (let i = slotIndexInStack + 1; i < stack.length; i++) {
-                if (stack[i].shipName !== shipName) {
+                const upperSlot = stack[i];
+                // A removal is counted if the upper slot belongs to a DIFFERENT ship
+                if (upperSlot.shipName !== shipName) {
                     removals++;
                 }
             }
@@ -121,6 +128,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
             removalTier = '4+ Remoções';
         }
         
+        // Only add containers that actually have removals to the list
         if (removals > 0) {
             shipTypeInfo.containers.push({
                 label: slot.label,
@@ -384,3 +392,5 @@ function RemovalsView({ counts, type, shipName }: RemovalsViewProps) {
         </div>
     );
 };
+
+    
