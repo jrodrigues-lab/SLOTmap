@@ -260,7 +260,7 @@ interface RemovalsViewProps {
 
 function RemovalsView({ counts, type }: RemovalsViewProps) {
     const { toast } = useToast();
-    const [activeFilters, setActiveFilters] = useState<number[]>([1, 2, 3, 4, 5]);
+    const [activeFilters, setActiveFilters] = useState<number[]>([1, 2, 3, 4]);
 
     const totalRemovals = counts.removals1 + counts.removals2 + counts.removals3 + counts.removals4;
     
@@ -275,7 +275,7 @@ function RemovalsView({ counts, type }: RemovalsViewProps) {
     const filteredContainers = useMemo(() => {
         return counts.containers.filter(c => {
             const removals = c.removals;
-            if (removals >= 4) return activeFilters.includes(4); // Group 4 and 5+ into 4
+            if (removals >= 4) return activeFilters.includes(4);
             return activeFilters.includes(removals);
         });
     }, [counts.containers, activeFilters]);
