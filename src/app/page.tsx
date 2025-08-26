@@ -27,7 +27,6 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Map, List, Anchor } from 'lucide-react';
 import ShipRemovalsSummary from '@/components/ship-removals-summary';
-import ShipEmbarkationSummary from '@/components/ship-embarkation-summary';
 
 
 export default function Home() {
@@ -325,7 +324,6 @@ export default function Home() {
                   <div className="flex flex-col md:flex-row gap-8">
                       <div className="flex-grow space-y-8">
                           <YardSummary slots={slots} />
-                          <ShipEmbarkationSummary slots={slots} />
                           <ShipRemovalsSummary slots={slots} />
                           <RevezamentoShips slots={slots} />
                       </div>
