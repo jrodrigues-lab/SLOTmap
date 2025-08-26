@@ -24,6 +24,16 @@ export default function PdfExportButton({ elementRef, fileName }: PdfExportButto
 
         setLoading(true);
 
+        // Find all scrollable areas within the element and temporarily remove height restrictions
+        const scrollAreas = input.querySelectorAll('[data-radix-scroll-area-viewport]');
+        const originalHeights: string[] = [];
+        scrollAreas.forEach((area, index) => {
+            const viewport = area as HTMLElement;
+            originalHeights[index] = viewport.style.height;
+            viewport.style.height = 'auto';
+        });
+
+
         try {
             const canvas = await html2canvas(input, {
                 scale: 2, // Aumenta a resolução para melhor qualidade
@@ -57,7 +67,7 @@ export default function PdfExportButton({ elementRef, fileName }: PdfExportButto
             }
 
             const x = (pdfWidth - imgWidth) / 2;
-            const y = (pdfHeight - imgHeight) / 2;
+            const y = margin; // Start from top margin
 
             pdf.addImage(imgData, 'PNG', x, y, imgWidth, imgHeight);
 
@@ -75,6 +85,11 @@ export default function PdfExportButton({ elementRef, fileName }: PdfExportButto
         } catch (error) {
             console.error("Error generating PDF", error);
         } finally {
+            // Restore original heights of scrollable areas
+            scrollAreas.forEach((area, index) => {
+                const viewport = area as HTMLElement;
+                viewport.style.height = originalHeights[index];
+            });
             setLoading(false);
         }
     };
