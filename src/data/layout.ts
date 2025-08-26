@@ -8,10 +8,11 @@ export function generateInitialGrid(): Slot[] {
 
   // Combine old and new blocks
   const allBlocks = {
-    'A02': 5, 'A03': 5, 'A04': 5, 'A05': 5, // Blocos antigos com 5 alturas
-    'B03': 5, 'B04': 5, 'B05': 5,           // Novos blocos com 5 alturas
-    'B06': 4, 'B07': 4,                     // Novos blocos com 4 alturas
-    'C02': 5, 'C03': 5, 'C04': 5            // Novos blocos com 5 alturas
+    'A02': 5, 'A03': 5, 'A04': 5, 'A05': 5,
+    'A06': 4, 'A07': 4, 'A08': 4, 'A09': 4,
+    'B03': 5, 'B04': 5, 'B05': 5,
+    'B06': 4, 'B07': 4,
+    'C02': 5, 'C03': 5, 'C04': 5
   };
 
   const allHeights = ['A', 'B', 'C', 'D', 'E'];
