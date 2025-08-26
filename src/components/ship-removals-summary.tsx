@@ -63,6 +63,7 @@ const HEIGHT_ORDER_DESC = ['E', 'D', 'C', 'B', 'A'];
 export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps) {
   const [shipFilter, setShipFilter] = useState('');
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const scrollAreaRef = useRef<HTMLDivElement | null>(null);
 
 
   const shipData = useMemo(() => {
@@ -249,7 +250,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                 className="pl-10"
             />
         </div>
-        <ScrollArea className="h-[400px] pr-4">
+        <ScrollArea className="h-[400px] pr-4" ref={scrollAreaRef}>
             {shipData.length > 0 ? (
                 <Accordion type="multiple" className="w-full">
                   {shipData.map(([shipName, info]) => {
@@ -444,5 +445,7 @@ function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
         </div>
     );
 };
+
+    
 
     
