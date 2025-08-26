@@ -62,7 +62,7 @@ const HEIGHT_ORDER_DESC = ['E', 'D', 'C', 'B', 'A'];
 
 export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
   const [shipFilter, setShipFilter] = useState('');
-  const contentRefs = useRef<Map<string, HTMLDivElement | null>>(new Map());
+  const cardRef = useRef<HTMLDivElement | null>(null);
 
 
   const shipData = useMemo(() => {
@@ -221,15 +221,23 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
 
 
   return (
-    <Card className="shadow-lg">
+    <Card className="shadow-lg" ref={cardRef}>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Ship className="text-primary" />
-          Análise de Remoções
-        </CardTitle>
-        <CardDescription>
-          Detalhes de contêineres de embarque que necessitam de remoções.
-        </CardDescription>
+        <div className="flex justify-between items-start">
+            <div>
+                <CardTitle className="flex items-center gap-2">
+                <Ship className="text-primary" />
+                Análise de Remoções
+                </CardTitle>
+                <CardDescription>
+                Detalhes de contêineres de embarque que necessitam de remoções.
+                </CardDescription>
+            </div>
+            <PdfExportButton 
+                elementRef={() => cardRef.current} 
+                fileName={`Analise_Remocoes_Completa.pdf`}
+            />
+        </div>
       </CardHeader>
       <CardContent>
         <div className="relative mb-4">
@@ -259,13 +267,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
                             </div>
                           </AccordionTrigger>
                           <AccordionContent className="pt-2 pb-0 bg-muted/50 p-2 rounded-b-md">
-                            <div ref={el => contentRefs.current.set(shipName, el)}>
-                                <div className="flex justify-end mb-2">
-                                    <PdfExportButton 
-                                      elementRef={() => contentRefs.current.get(shipName)} 
-                                      fileName={`Remoções_${shipName}.pdf`}
-                                    />
-                                </div>
+                            <div>
                                 <Tabs defaultValue={defaultTab} className="w-full">
                                   <TabsList className="grid w-full grid-cols-2">
                                     <TabsTrigger value="dry" disabled={info.dry.containers.length === 0}>Dry ({info.dry.containers.length})</TabsTrigger>
@@ -448,6 +450,8 @@ function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
     
 
 
+
+    
 
     
 
