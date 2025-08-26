@@ -188,28 +188,27 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
   }
 
   const renderSummary = (summary: ShipData['summary']) => {
-    const drySummary = Object.entries(summary.dry.removals)
-      .sort(([a], [b]) => parseInt(a, 10) - parseInt(b, 10))
-      .map(([removals, count]) => `${removals}R: ${count}`)
-      .join(', ');
-
-    const reeferSummary = Object.entries(summary.reefer.removals)
-      .sort(([a], [b]) => parseInt(a, 10) - parseInt(b, 10))
-      .map(([removals, count]) => `${removals}R: ${count}`)
-      .join(', ');
-
+    const renderBadges = (removals: Record<number, number>, baseColor: string) =>
+      Object.entries(removals)
+        .sort(([a], [b]) => parseInt(a, 10) - parseInt(b, 10))
+        .map(([removals, count]) => (
+          <Badge key={`${removals}R`} variant="secondary" className={cn("text-xs font-mono", baseColor)}>
+            {`${removals}R: ${count}`}
+          </Badge>
+        ));
+  
     return (
-      <div className="text-xs font-mono space-y-1 text-right">
+      <div className="flex flex-col items-end gap-1">
         {summary.dry.count > 0 && (
-          <div className="flex items-center justify-end gap-2">
-             <span className="text-muted-foreground text-[10px] bg-green-100 text-green-800 px-1.5 py-0.5 rounded-full">{drySummary}</span>
-             <Badge variant="secondary" className="bg-green-600/80 text-white w-14 justify-center">{summary.dry.count} DRY</Badge>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">{renderBadges(summary.dry.removals, 'bg-green-100 text-green-800')}</div>
+            <Badge variant="secondary" className="bg-green-600/80 text-white w-16 justify-center">{summary.dry.count} DRY</Badge>
           </div>
         )}
         {summary.reefer.count > 0 && (
-          <div className="flex items-center justify-end gap-2">
-            <span className="text-muted-foreground text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded-full">{reeferSummary}</span>
-            <Badge variant="secondary" className="bg-blue-600/80 text-white w-14 justify-center">{summary.reefer.count} RH</Badge>
+          <div className="flex items-center gap-2">
+             <div className="flex items-center gap-1.5">{renderBadges(summary.reefer.removals, 'bg-blue-100 text-blue-800')}</div>
+            <Badge variant="secondary" className="bg-blue-600/80 text-white w-16 justify-center">{summary.reefer.count} RH</Badge>
           </div>
         )}
       </div>
@@ -443,3 +442,4 @@ function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
     
 
     
+
