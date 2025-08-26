@@ -60,7 +60,7 @@ const initialRemovalCounts = (): RemovalCounts => ({
 
 const HEIGHT_ORDER_DESC = ['E', 'D', 'C', 'B', 'A'];
 
-export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
+export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps) {
   const [shipFilter, setShipFilter] = useState('');
   const cardRef = useRef<HTMLDivElement | null>(null);
 
@@ -444,17 +444,5 @@ function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
         </div>
     );
 };
-
-    
-
-    
-
-
-
-    
-
-    
-
-    
 
     
