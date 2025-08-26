@@ -5,7 +5,7 @@ import type { Slot } from '@/types';
 export function generateInitialGrid(): Slot[] {
   const finalSlots: Slot[] = [];
   let idCounter = 1;
-  const mainBlocks = ['A02', 'A03', 'A04', 'A05', 'A06', 'A07', 'A08', 'A09'];
+  const mainBlocks = ['B03', 'B04', 'B05', 'B06', 'B07', 'C02', 'C03', 'C04'];
   
   // Dynamically generate modules. They are pairs starting from 06 and incrementing by 4, so 06, 10, 14, ..., 46.
   const modules: string[] = [];
