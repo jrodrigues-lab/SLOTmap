@@ -46,19 +46,30 @@ export default function PdfExportButton({ elementRef, fileName }: PdfExportButto
             const canvasHeight = canvas.height;
             const ratio = canvasWidth / canvasHeight;
             
-            let imgWidth = pdfWidth;
-            let imgHeight = pdfWidth / ratio;
+            // Adjust image dimensions to fit within a margin
+            const margin = 10;
+            let imgWidth = pdfWidth - margin * 2;
+            let imgHeight = imgWidth / ratio;
 
-            // Se a imagem for muito alta, ajusta pela altura
-            if (imgHeight > pdfHeight) {
-                imgHeight = pdfHeight;
-                imgWidth = pdfHeight * ratio;
+            if (imgHeight > pdfHeight - margin * 2) {
+                imgHeight = pdfHeight - margin * 2;
+                imgWidth = imgHeight * ratio;
             }
 
             const x = (pdfWidth - imgWidth) / 2;
             const y = (pdfHeight - imgHeight) / 2;
 
             pdf.addImage(imgData, 'PNG', x, y, imgWidth, imgHeight);
+
+            // Add date and time footer
+            const now = new Date();
+            const dateTimeString = `Gerado em: ${now.toLocaleString('pt-BR')}`;
+            pdf.setFontSize(8);
+            pdf.setTextColor(150);
+            // Position footer at the bottom left with a margin
+            pdf.text(dateTimeString, margin, pdfHeight - 5);
+
+
             pdf.save(fileName);
 
         } catch (error) {
