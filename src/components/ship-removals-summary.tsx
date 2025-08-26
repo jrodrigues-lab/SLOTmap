@@ -46,6 +46,10 @@ interface RemovalCounts {
 interface ShipData {
   dry: RemovalCounts;
   reefer: RemovalCounts;
+  summary: {
+    dry: { count: number, removals: Record<number, number> };
+    reefer: { count: number, removals: Record<number, number> };
+  };
 }
 
 const initialRemovalCounts = (): RemovalCounts => ({
@@ -75,6 +79,10 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
       data[shipName] = { 
         dry: initialRemovalCounts(), 
         reefer: initialRemovalCounts(),
+        summary: {
+          dry: { count: 0, removals: {} },
+          reefer: { count: 0, removals: {} },
+        }
       };
     });
       
@@ -113,6 +121,12 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
                 const shipTypeInfo = data[shipName][cargoType];
                 
                 shipTypeInfo.totalContainers++;
+
+                if (!data[shipName].summary[cargoType].removals[removals]) {
+                  data[shipName].summary[cargoType].removals[removals] = 0;
+                }
+                data[shipName].summary[cargoType].removals[removals]++;
+                data[shipName].summary[cargoType].count++;
             
                 if (!shipTypeInfo.removalsByCount[removals]) {
                     shipTypeInfo.removalsByCount[removals] = 0;
@@ -173,6 +187,36 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
     );
   }
 
+  const renderSummary = (summary: ShipData['summary']) => {
+    const drySummary = Object.entries(summary.dry.removals)
+      .sort(([a], [b]) => parseInt(a, 10) - parseInt(b, 10))
+      .map(([removals, count]) => `${removals}R: ${count}`)
+      .join(', ');
+
+    const reeferSummary = Object.entries(summary.reefer.removals)
+      .sort(([a], [b]) => parseInt(a, 10) - parseInt(b, 10))
+      .map(([removals, count]) => `${removals}R: ${count}`)
+      .join(', ');
+
+    return (
+      <div className="text-xs font-mono space-y-1 text-right">
+        {summary.dry.count > 0 && (
+          <div className="flex items-center justify-end gap-2">
+             <span className="text-muted-foreground text-[10px] bg-green-100 text-green-800 px-1.5 py-0.5 rounded-full">{drySummary}</span>
+             <Badge variant="secondary" className="bg-green-600/80 text-white w-14 justify-center">{summary.dry.count} DRY</Badge>
+          </div>
+        )}
+        {summary.reefer.count > 0 && (
+          <div className="flex items-center justify-end gap-2">
+            <span className="text-muted-foreground text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded-full">{reeferSummary}</span>
+            <Badge variant="secondary" className="bg-blue-600/80 text-white w-14 justify-center">{summary.reefer.count} RH</Badge>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+
   return (
     <Card className="shadow-lg">
       <CardHeader>
@@ -208,7 +252,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsProps) {
                           <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 py-3 rounded-md hover:bg-accent">
                             <div className="flex justify-between items-center w-full">
                                 <span className="font-semibold text-base text-primary truncate" title={shipName}>{shipName}</span>
-                                <Badge variant="destructive">{totalContainersWithRemovals} {totalContainersWithRemovals === 1 ? 'com remoção' : 'com remoções'}</Badge>
+                                {renderSummary(info.summary)}
                             </div>
                           </AccordionTrigger>
                           <AccordionContent className="pt-2 pb-0 bg-muted/50 p-2 rounded-b-md">
