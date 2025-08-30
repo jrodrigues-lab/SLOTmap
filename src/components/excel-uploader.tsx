@@ -54,23 +54,22 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         // Keywords to find the correct columns, resilient to case variations and accents.
         const positionKeywords = ['posição', 'posicao', 'position', 'pos'];
         const containerKeywords = ['contêiner', 'conteiner', 'container', 'unidade', 'unit nbr', 'unit'];
-        const shipKeywords = ['navio', 'ship', 'ob actual visit'];
+        const shipKeywords = ['navio', 'ship', 'OB Actual Visit'];
         const powerKeywords = ['reqs pow', 'power', 'energia'];
 
         const normalizeHeader = (header: string) => {
             if (!header) return "";
             return header
-                .toLowerCase()
                 .trim()
-                .normalize("NFD") // Decompose accents
-                .replace(/[\u0300-\u036f]/g, ""); // Remove accent characters
+                .normalize("NFD") 
+                .replace(/[\u0300-\u036f]/g, ""); 
         };
-
+        
         const findHeader = (headers: string[], keywords: string[]) => {
             for (const header of headers) {
                 const normalizedHeader = normalizeHeader(header);
                 for (const keyword of keywords) {
-                    if (normalizedHeader.includes(keyword)) {
+                    if (normalizedHeader.toLowerCase().includes(keyword.toLowerCase())) {
                         return header; // Return original header name
                     }
                 }
