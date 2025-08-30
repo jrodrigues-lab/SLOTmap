@@ -36,7 +36,7 @@ export function generateInitialGrid(): Slot[] {
       if (moduleKey === 'A0522') {
         return; // Skip this module for A05
       }
-
+      
       for(let street = 1; street <= finalStreetCount; street++) {
         for(const height of heightsForBlock) {
           const streetPadded = street.toString().padStart(2, '0');
