@@ -7,7 +7,7 @@ export function generateInitialGrid(): Slot[] {
   let idCounter = 1;
 
   // Define the structure of the yard, with specific modules for each block.
-  const YARD_STRUCTURE = {
+  const YARD_STRUCTURE: { [block: string]: { modules: string[]; maxHeight: number; streets: number } } = {
     'A02': { modules: ['06', '10', '14', '18', '26', '30', '34', '38', '42', '46'], maxHeight: 5, streets: 6 },
     'A03': { modules: ['06', '10', '14', '18', '26', '30', '34', '38', '42', '46'], maxHeight: 5, streets: 6 },
     'A04': { modules: ['06', '10', '14', '18', '26', '30', '34', '38', '42', '46'], maxHeight: 5, streets: 6 },
@@ -28,10 +28,10 @@ export function generateInitialGrid(): Slot[] {
 
   const allHeights = ['A', 'B', 'C', 'D', 'E'];
 
-  Object.entries(YARD_STRUCTURE).forEach(([block, { modules, maxHeight, streets }]) => {
+  for (const [block, { modules, maxHeight, streets }] of Object.entries(YARD_STRUCTURE)) {
     const heightsForBlock = allHeights.slice(0, maxHeight);
 
-    modules.forEach(module => {
+    for (const module of modules) {
       // Specific rule for C02 module 30, which has only 4 streets.
       const streetsForModule = (block === 'C02' && module === '30') ? 4 : streets;
 
@@ -55,8 +55,8 @@ export function generateInitialGrid(): Slot[] {
           });
         }
       }
-    });
-  });
+    }
+  }
 
   return finalSlots;
 }
