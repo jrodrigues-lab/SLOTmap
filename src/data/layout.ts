@@ -6,52 +6,48 @@ export function generateInitialGrid(): Slot[] {
   const finalSlots: Slot[] = [];
   let idCounter = 1;
 
-  // Combine old and new blocks
-  const allBlocks = {
-    'A02': 5, 'A03': 5, 'A04': 5, 'A05': 5,
-    'A06': 4, 'A07': 4, 'A08': 4, 'A09': 4,
-    'B03': 5, 'B04': 5, 'B05': 5,
-    'B06': 4, 'B07': 4,
-    'C02': 5, 'C03': 5, 'C04': 5
+  // Define the structure of the yard, with specific modules for each block.
+  const YARD_STRUCTURE = {
+    'A02': { modules: ['06', '10', '14', '18', '26', '30', '34', '38', '42', '46'], maxHeight: 5, streets: 6 },
+    'A03': { modules: ['06', '10', '14', '18', '26', '30', '34', '38', '42', '46'], maxHeight: 5, streets: 6 },
+    'A04': { modules: ['06', '10', '14', '18', '26', '30', '34', '38', '42', '46'], maxHeight: 5, streets: 6 },
+    'A05': { modules: ['06', '10', '14', '18', '26', '30', '34', '38', '42', '46'], maxHeight: 5, streets: 6 },
+    'A06': { modules: ['06', '10', '14', '18', '26', '30', '34', '38', '42', '46'], maxHeight: 4, streets: 6 },
+    'A07': { modules: ['06', '10', '14', '18', '26', '30', '34', '38', '42', '46'], maxHeight: 4, streets: 6 },
+    'A08': { modules: ['06', '10', '14', '18', '26', '30', '34', '38', '42', '46'], maxHeight: 4, streets: 6 },
+    'A09': { modules: ['06', '10', '14', '18', '26', '30', '34', '38', '42', '46'], maxHeight: 4, streets: 6 },
+    'B03': { modules: ['06', '10', '14', '18', '26', '30', '34', '38', '42', '46'], maxHeight: 5, streets: 6 },
+    'B04': { modules: ['06', '10', '14', '18', '26', '30', '34', '38', '42', '46'], maxHeight: 5, streets: 6 },
+    'B05': { modules: ['06', '10', '14', '18', '26', '30', '34', '38', '42', '46'], maxHeight: 5, streets: 6 },
+    'B06': { modules: ['06', '10', '14', '18', '26', '30', '34', '38', '42', '46'], maxHeight: 4, streets: 6 },
+    'B07': { modules: ['06', '10', '14', '18', '26', '30', '34', '38', '42', '46'], maxHeight: 4, streets: 6 },
+    'C02': { modules: ['06', '10', '14', '18', '22', '26', '30'], maxHeight: 5, streets: 6 },
+    'C03': { modules: ['06', '10', '14', '18', '22', '26', '30'], maxHeight: 5, streets: 6 },
+    'C04': { modules: ['06', '10', '14', '18', '22', '26', '30'], maxHeight: 5, streets: 6 },
   };
 
   const allHeights = ['A', 'B', 'C', 'D', 'E'];
-  
-  // Dynamically generate modules. They are pairs starting from 06 and incrementing by 4, so 06, 10, 14, ..., 46.
-  const modules: string[] = [];
-  for (let i = 6; i <= 46; i += 4) {
-    modules.push(i.toString().padStart(2, '0'));
-  }
 
-  const finalStreetCount = 6;
-
-  Object.entries(allBlocks).forEach(([block, maxHeight]) => {
+  Object.entries(YARD_STRUCTURE).forEach(([block, { modules, maxHeight, streets }]) => {
     const heightsForBlock = allHeights.slice(0, maxHeight);
 
     modules.forEach(module => {
-      // The module key is the main block + submodule, e.g., A0206, A0310
       const moduleKey = `${block}${module}`;
       
-      // Exclude module A0522 from generation
-      if (moduleKey === 'A0522') {
-        return; // Skip this module for A05
-      }
-      
-      for(let street = 1; street <= finalStreetCount; street++) {
-        for(const height of heightsForBlock) {
+      const streetsForModule = (block === 'C02' && module === '30') ? 4 : streets;
+
+      for (let street = 1; street <= streetsForModule; street++) {
+        for (const height of heightsForBlock) {
           const streetPadded = street.toString().padStart(2, '0');
-          // The label is the full identifier, e.g., A020601A
           const label = `${moduleKey}${streetPadded}${height}`;
-          
-          const isPreBlocked = false; // All slots start unblocked now
 
           finalSlots.push({
             id: `slot-layout-${idCounter++}`,
             label: label,
-            available: !isPreBlocked,
-            isBlocked: isPreBlocked,
-            block: block, // e.g. A02
-            module: module, // e.g. 06
+            available: true,
+            isBlocked: false,
+            block: block,
+            module: module,
             street: street.toString(),
             height: height,
             containerId: undefined,
@@ -60,7 +56,7 @@ export function generateInitialGrid(): Slot[] {
           });
         }
       }
-    })
+    });
   });
 
   return finalSlots;
