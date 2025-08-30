@@ -2,10 +2,10 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import SlotComponent from "@/components/slot";
 import type { Slot } from "@/types";
-import { HardDriveUpload, Ship } from "lucide-react";
+import { HardDriveUpload, Ship, Warehouse, Ban, CheckCircle, Percent, Trucks, icons, AlertCircle } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
@@ -20,6 +20,19 @@ interface SlotGridProps {
   onBlockStreet: (moduleId: string, street: string) => void;
   onBlockHeight: (moduleId: string, height: string) => void;
 }
+
+const StatCard = ({ title, value, Icon, colorClass, description }: { title: string; value: string | number; Icon: React.ElementType; colorClass?: string; description?: string }) => (
+  <Card className="flex-1">
+    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+      <CardTitle className="text-sm font-medium">{title}</CardTitle>
+      <Icon className={cn("h-4 w-4 text-muted-foreground", colorClass)} />
+    </CardHeader>
+    <CardContent>
+      <div className="text-2xl font-bold">{value}</div>
+      {description && <p className="text-xs text-muted-foreground">{description}</p>}
+    </CardContent>
+  </Card>
+);
 
 export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStreet, onBlockHeight }: SlotGridProps) {
   const [shipFilter, setShipFilter] = useState('');
@@ -63,7 +76,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   const gridData = getGridData();
   const showEmptyState = !gridData;
 
-  const getStatsDisplay = (slotsForStats: Slot[]) => {
+  const getStatsDisplay = (slotsForStats: Slot[], isOverall: boolean) => {
     const operationalSlots = slotsForStats.filter(s => s.height !== 'E');
 
     const cap = operationalSlots.length;
@@ -73,6 +86,19 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
     const occupiedPercentage = cap > 0 ? (occupied / cap) * 100 : 0;
     const uniqueShipsInBlock = new Set(operationalSlots.filter(s => !s.available && s.shipName).map(s => s.shipName!));
     const nav = uniqueShipsInBlock.size;
+
+     if(isOverall) {
+      return (
+        <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-6">
+            <StatCard title="Capacidade Total" value={cap} Icon={Warehouse} />
+            <StatCard title="Ocupadas" value={occupied} Icon={AlertCircle} colorClass="text-blue-500" />
+            <StatCard title="Disponíveis" value={disp} Icon={CheckCircle} colorClass="text-green-500" />
+            <StatCard title="Bloqueadas" value={bloq} Icon={Ban} colorClass="text-amber-500" />
+            <StatCard title="Ocupação" value={`${occupiedPercentage.toFixed(0)}%`} Icon={Percent} colorClass="text-blue-500" />
+            <StatCard title="Navios" value={nav} Icon={Ship} colorClass="text-purple-500" />
+        </div>
+      )
+    }
 
     return (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground font-sans">
@@ -87,7 +113,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   
   const overallStatsDisplay = useMemo(() => {
     if (!hasOccupiedSlots) return null;
-    return getStatsDisplay(slots);
+    return getStatsDisplay(slots, true);
   }, [slots, hasOccupiedSlots]);
 
 
@@ -101,7 +127,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
 
         {overallStatsDisplay && (
            <div className="pt-4 border-t mt-4 space-y-2">
-                <h4 className="text-sm font-semibold text-primary">Estatísticas Gerais do Pátio</h4>
+                <h4 className="text-sm font-semibold text-primary mb-2">Estatísticas Gerais do Pátio</h4>
                 {overallStatsDisplay}
            </div>
         )}
@@ -146,7 +172,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
             {gridData.sortedBlockKeys.map(blockKey => {
               const blockModules = gridData.groupedByBlock[blockKey];
               const blockSlots = Object.values(blockModules).flat();
-              const statsDisplay = hasOccupiedSlots ? getStatsDisplay(blockSlots) : null;
+              const statsDisplay = hasOccupiedSlots ? getStatsDisplay(blockSlots, false) : null;
               const sortedModuleKeys = Object.keys(blockModules).sort((a,b) => a.localeCompare(b));
 
               return (

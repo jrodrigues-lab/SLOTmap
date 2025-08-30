@@ -310,19 +310,17 @@ export default function Home() {
                 </TabsTrigger>
               </TabsList>
               <TabsContent value="map" className="mt-8">
-                <div className="flex flex-col md:flex-row gap-8">
-                    <div className="md:w-3/4 lg:w-4/5">
-                        <div className="space-y-8">
-                            <SlotGrid 
-                                slots={slots} 
-                                uniqueShips={uniqueShips} 
-                                onToggleSlot={handleToggleSlot} 
-                                onBlockStreet={handleBlockStreet}
-                                onBlockHeight={handleBlockHeight}
-                            />
-                        </div>
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+                    <div className="md:col-span-3 space-y-8">
+                        <SlotGrid 
+                            slots={slots} 
+                            uniqueShips={uniqueShips} 
+                            onToggleSlot={handleToggleSlot} 
+                            onBlockStreet={handleBlockStreet}
+                            onBlockHeight={handleBlockHeight}
+                        />
                     </div>
-                    <aside className="md:w-1/4 lg:w-1/5 space-y-8">
+                    <aside className="md:col-span-1 space-y-8">
                          <MisplacedContainers slots={slots} />
                          <RevezamentoShips slots={slots} />
                     </aside>
