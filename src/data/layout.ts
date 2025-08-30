@@ -12,7 +12,7 @@ export function generateInitialGrid(): Slot[] {
     'A02': { modules: [6, 10, 14, 18, 26, 30, 34, 38, 42, 46], maxHeight: 5, streets: 6 },
     'A03': { modules: [6, 10, 14, 18, 26, 30, 34, 38, 42, 46], maxHeight: 5, streets: 6 },
     'A04': { modules: [6, 10, 14, 18, 26, 30, 34, 38, 42, 46], maxHeight: 5, streets: 6 },
-    'A05': { modules: [6, 10, 14, 18, 26, 30, 34, 38, 42, 46], maxHeight: 5, streets: 6 },
+    'A05': { modules: [6, 10, 14, 18, 30, 34, 38, 42, 46], maxHeight: 5, streets: 6 },
     'A06': { modules: [6, 10, 14, 18, 26, 30, 34, 38, 42, 46], maxHeight: 4, streets: 6 },
     'A07': { modules: [6, 10, 14, 18, 26, 30, 34, 38, 42, 46], maxHeight: 4, streets: 6 },
     'A08': { modules: [6, 10, 14, 18, 26, 30, 34, 38, 42, 46], maxHeight: 4, streets: 6 },
