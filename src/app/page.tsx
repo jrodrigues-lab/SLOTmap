@@ -150,6 +150,7 @@ export default function Home() {
     const baseGrid = generateInitialGrid();
     let updatedCount = 0;
     let conflictCount = 0;
+    let notFoundCount = 0;
     const blockedLabels = new Set(slotsToKeepBlocked.map(s => s.label));
 
     const finalSlots = baseGrid.map(gridSlot => {
@@ -205,20 +206,27 @@ export default function Home() {
       return gridSlot;
     });
 
+    const gridLabels = new Set(baseGrid.map(s => s.label));
+    uploadedData.forEach((_, label) => {
+        if (!gridLabels.has(label)) {
+            notFoundCount++;
+        }
+    });
+
     setSlots(finalSlots);
     setPendingUpload(null);
     setKeepBlockedSelection(new Set());
 
-    if (uploadedData.size > 0 && updatedCount === 0 && conflictCount === 0) {
+    if (updatedCount === 0 && conflictCount === 0 && notFoundCount > 0) {
        toast({
         variant: "destructive",
         title: "Nenhuma Posição Correspondente",
-        description: "Os dados da planilha foram carregados, mas nenhuma posição corresponde ao layout do pátio.",
+        description: `Os dados foram carregados, mas ${notFoundCount} posições da planilha não existem no layout do pátio.`,
       });
     } else {
        toast({
         title: "Sucesso!",
-        description: `${updatedCount} posições atualizadas. ${conflictCount > 0 ? `${conflictCount} conflitos encontrados.` : ''}`,
+        description: `${updatedCount} posições atualizadas. ${conflictCount > 0 ? `${conflictCount} conflitos.` : ''} ${notFoundCount > 0 ? `${notFoundCount} não encontradas.` : ''}`,
       });
     }
   };

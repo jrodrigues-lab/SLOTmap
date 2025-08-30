@@ -34,6 +34,7 @@ export function generateInitialGrid(): Slot[] {
     modules.forEach(module => {
       const moduleKey = `${block}${module}`;
       
+      // Specific rule for C02 module 30
       const streetsForModule = (block === 'C02' && module === '30') ? 4 : streets;
 
       for (let street = 1; street <= streetsForModule; street++) {
