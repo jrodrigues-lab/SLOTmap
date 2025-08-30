@@ -63,9 +63,8 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   const gridData = getGridData();
   const showEmptyState = !gridData;
 
-  const getStatsDisplay = (blockModules: { [moduleKey: string]: Slot[] }) => {
-    const allBlockSlots = Object.values(blockModules).flat();
-    const operationalSlots = allBlockSlots.filter(s => s.height !== 'E');
+  const getStatsDisplay = (slotsForStats: Slot[]) => {
+    const operationalSlots = slotsForStats.filter(s => s.height !== 'E');
 
     const cap = operationalSlots.length;
     const bloq = operationalSlots.filter(s => s.isBlocked).length;
@@ -85,6 +84,11 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
         </div>
     );
   };
+  
+  const overallStatsDisplay = useMemo(() => {
+    if (!hasOccupiedSlots) return null;
+    return getStatsDisplay(slots);
+  }, [slots, hasOccupiedSlots]);
 
 
   return (
@@ -94,6 +98,14 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
         <CardDescription>
           Clique duas vezes para ocupar/liberar. Shift + Duplo Clique para bloquear/desbloquear. Use 'X' para bloquear uma rua inteira e clique na letra da fileira para bloquear a fileira.
         </CardDescription>
+
+        {overallStatsDisplay && (
+           <div className="pt-4 border-t mt-4 space-y-2">
+                <h4 className="text-sm font-semibold text-primary">Estatísticas Gerais do Pátio</h4>
+                {overallStatsDisplay}
+           </div>
+        )}
+
         <div className="pt-4 border-t mt-4 space-y-4">
             <div className="flex items-center gap-2 sm:gap-4 flex-wrap">
               <Label className="flex items-center gap-2 font-semibold text-sm mr-2 shrink-0">
@@ -133,7 +145,8 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
           <div className="flex flex-col items-start gap-8 p-1">
             {gridData.sortedBlockKeys.map(blockKey => {
               const blockModules = gridData.groupedByBlock[blockKey];
-              const statsDisplay = hasOccupiedSlots ? getStatsDisplay(blockModules) : null;
+              const blockSlots = Object.values(blockModules).flat();
+              const statsDisplay = hasOccupiedSlots ? getStatsDisplay(blockSlots) : null;
               const sortedModuleKeys = Object.keys(blockModules).sort((a,b) => a.localeCompare(b));
 
               return (

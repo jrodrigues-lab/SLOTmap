@@ -119,7 +119,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
       <Card className="shadow-lg">
         <CardHeader>
           <CardTitle>Detalhes por Bloco</CardTitle>
-           <CardDescription>Análise da ocupação em cada bloco principal do pátio.</CardDescription>
+           <CardDescription>Análise da ocupação em cada bloco do pátio (excluindo fileira E).</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
