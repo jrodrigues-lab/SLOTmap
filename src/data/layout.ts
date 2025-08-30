@@ -32,7 +32,7 @@ export function generateInitialGrid(): Slot[] {
     const heightsForBlock = allHeights.slice(0, maxHeight);
 
     modules.forEach(module => {
-      // Specific rule for C02 module 30
+      // Specific rule for C02 module 30, which has only 4 streets.
       const streetsForModule = (block === 'C02' && module === '30') ? 4 : streets;
 
       for (let street = 1; street <= streetsForModule; street++) {
