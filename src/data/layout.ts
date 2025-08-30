@@ -32,15 +32,13 @@ export function generateInitialGrid(): Slot[] {
     const heightsForBlock = allHeights.slice(0, maxHeight);
 
     modules.forEach(module => {
-      const moduleKey = `${block}${module}`;
-      
       // Specific rule for C02 module 30
       const streetsForModule = (block === 'C02' && module === '30') ? 4 : streets;
 
       for (let street = 1; street <= streetsForModule; street++) {
         for (const height of heightsForBlock) {
           const streetPadded = street.toString().padStart(2, '0');
-          const label = `${moduleKey}${streetPadded}${height}`;
+          const label = `${block}${module}${streetPadded}${height}`;
 
           finalSlots.push({
             id: `slot-layout-${idCounter++}`,
