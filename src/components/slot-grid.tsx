@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { X } from "lucide-react";
 import { Separator } from "./ui/separator";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuSeparator, DropdownMenuLabel } from "./ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuSeparator, DropdownMenuLabel, DropdownMenuItem } from "./ui/dropdown-menu";
 import { Badge } from "./ui/badge";
 
 
@@ -24,14 +24,14 @@ interface SlotGridProps {
 }
 
 const StatCard = ({ title, value, Icon, colorClass, description }: { title: string; value: string | number; Icon: React.ElementType; colorClass?: string; description?: string }) => (
-  <Card className="flex-1 min-w-[100px]">
+  <Card className="flex-1 min-w-[90px]">
     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 p-2">
-      <CardTitle className="text-xs font-medium">{title}</CardTitle>
-      <Icon className={cn("h-4 w-4 text-muted-foreground", colorClass)} />
+      <CardTitle className="text-[10px] font-medium">{title}</CardTitle>
+      <Icon className={cn("h-3 w-3 text-muted-foreground", colorClass)} />
     </CardHeader>
     <CardContent className="pb-2 px-2">
-      <div className="text-lg font-bold">{value}</div>
-      {description && <p className="text-xs text-muted-foreground">{description}</p>}
+      <div className="text-base font-bold">{value}</div>
+      {description && <p className="text-[10px] text-muted-foreground">{description}</p>}
     </CardContent>
   </Card>
 );
