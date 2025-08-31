@@ -175,7 +175,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     const revezamentoBlocks = ['A02', 'A03', 'A04', 'A05'];
                     const revezamentoModules = ['42', '46'];
                     
-                    const isRevezamentoModule = subModuleKey ? revezamentoBlocks.includes(blockKey) && revezamentoModules.includes(subModuleKey) : false;
+                    const isRevezamentoModule = revezamentoBlocks.includes(blockKey) && revezamentoModules.includes(subModuleKey);
 
                     return (
                       <div key={moduleKey} className="flex-shrink-0">

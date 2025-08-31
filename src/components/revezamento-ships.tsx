@@ -27,21 +27,19 @@ export default function RevezamentoShips({ slots }: RevezamentoShipsProps) {
     
     const shipData: { [key: string]: { count: number; containers: { containerId: string; label: string }[] } } = {};
 
-    slots.forEach(slot => {
-      if (slot.available || !slot.shipName || !slot.containerId) return;
+    const revezamentoSlots = slots.filter(slot => {
+        if (slot.available || !slot.shipName || !slot.containerId) return false;
+        const isRevezamentoBlock = revezamentoBlocks.includes(slot.block);
+        const isRevezamentoModule = revezamentoModules.includes(slot.module);
+        return isRevezamentoBlock && isRevezamentoModule;
+    });
 
-      const block = slot.block;
-      const moduleKey = slot.module;
-
-      const isRevezamento = revezamentoBlocks.includes(block) && revezamentoModules.includes(moduleKey);
-      
-      if (isRevezamento) {
-          if (!shipData[slot.shipName]) {
-            shipData[slot.shipName] = { count: 0, containers: [] };
-          }
-          shipData[slot.shipName].count++;
-          shipData[slot.shipName].containers.push({ containerId: slot.containerId, label: slot.label });
+    revezamentoSlots.forEach(slot => {
+      if (!shipData[slot.shipName!]) {
+        shipData[slot.shipName!] = { count: 0, containers: [] };
       }
+      shipData[slot.shipName!].count++;
+      shipData[slot.shipName!].containers.push({ containerId: slot.containerId!, label: slot.label });
     });
 
     return Object.entries(shipData)
