@@ -87,13 +87,13 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
     const nav = uniqueShipsInBlock.size;
 
     return (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground font-sans">
-            <div className="flex items-baseline gap-1.5"><span className="font-semibold">CAP:</span><span className="font-bold text-base text-foreground">{cap}</span></div>
-            <div className="flex items-baseline gap-1.5"><span className="font-semibold">BLOQ:</span><span className="font-bold text-base text-amber-500">{bloq}</span></div>
-            <div className="flex items-baseline gap-1.5"><span className="font-semibold">NAV:</span><span className="font-bold text-base text-purple-500">{nav}</span></div>
-            <div className="flex items-baseline gap-1.5"><span className="font-semibold">%OCUP:</span><span className="font-bold text-base text-blue-500">{occupiedPercentage.toFixed(0)}%</span></div>
-            <div className="flex items-baseline gap-1.5"><span className="font-semibold">DISP:</span><span className="font-bold text-base text-green-500">{disp}</span></div>
-        </div>
+      <div className="flex flex-wrap items-center gap-4">
+        <StatCard title="Capacidade" value={cap} Icon={Warehouse} />
+        <StatCard title="Bloqueadas" value={bloq} Icon={Ban} colorClass="text-amber-500" />
+        <StatCard title="Navios" value={nav} Icon={Ship} colorClass="text-purple-500" />
+        <StatCard title="% Ocupada" value={`${occupiedPercentage.toFixed(0)}%`} Icon={Percent} colorClass="text-blue-500" description={`${occupied} Ocupadas`} />
+        <StatCard title="Disponíveis" value={disp} Icon={CheckCircle} colorClass="text-green-500" />
+      </div>
     );
   };
 
@@ -149,14 +149,14 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
 
               return (
                 <div key={blockKey} className="w-full">
-                  <div className="mb-2">
+                  <div className="mb-4">
                     <div className="flex items-center gap-4">
                       <h3 className="text-lg font-bold text-primary tracking-tight">
                           Bloco: {blockKey}
                       </h3>
-                      <div className="text-xs font-medium text-muted-foreground">{statsDisplay}</div>
                     </div>
-                    <Separator className="mt-2" />
+                     <div className="mt-2">{statsDisplay}</div>
+                    <Separator className="mt-4" />
                   </div>
                   <div className="flex flex-row items-start gap-2 overflow-x-auto pb-4">
                   {sortedModuleKeys.map(moduleKey => {
