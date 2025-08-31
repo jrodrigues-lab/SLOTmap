@@ -20,14 +20,11 @@ const HEIGHT_ORDER_DESC = ['E', 'D', 'C', 'B', 'A'];
 
 export default function YardChat({ slots }: YardChatProps) {
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [currentMessage, setCurrentMessage] = useState('');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   
-  const isChatActive = useMemo(() => messages.length > 0, [messages]);
-
   const isDataAvailable = useMemo(() => {
     return slots.some(s => !s.available);
   }, [slots]);
@@ -80,9 +77,14 @@ export default function YardChat({ slots }: YardChatProps) {
     }));
     
     const data: { [shipName: string]: { dryRemovals: number, reeferRemovals: number } } = {};
-    const allShipNames = new Set(slots.filter(s => s.shipName && s.containerId).map(s => s.shipName!));
     
-    allShipNames.forEach(shipName => {
+    const allRelevantShipNames = new Set(
+        slots
+            .filter(s => s.shipName && s.containerId)
+            .map(s => s.shipName!)
+    );
+    
+    allRelevantShipNames.forEach(shipName => {
         data[shipName] = { dryRemovals: 0, reeferRemovals: 0 };
     });
 
@@ -136,14 +138,13 @@ export default function YardChat({ slots }: YardChatProps) {
     };
   };
 
-  const handleSendMessage = async (message: string) => {
-    if (!message.trim() && messages.length > 0) return;
+  const handleSendMessage = async () => {
+    if (!currentMessage.trim()) return;
 
     setLoading(true);
-    setError(null);
     
     const yardData = prepareYardData();
-    if (yardData.yardStats.occupied === 0) {
+    if (yardData.yardStats.occupied === 0 && messages.length === 0) {
         toast({
             variant: "destructive",
             title: "Sem Dados Suficientes",
@@ -153,11 +154,10 @@ export default function YardChat({ slots }: YardChatProps) {
         return;
     }
 
-    const userMessage: ChatMessage = { role: 'user', content: message };
-    
-    // Add user message to history, but only if it's not the initial analysis call
-    const currentHistory = message ? [...messages, userMessage] : [...messages];
+    const userMessage: ChatMessage = { role: 'user', content: currentMessage };
+    const currentHistory = [...messages, userMessage];
     setMessages(currentHistory);
+    const messageToSend = currentMessage;
     setCurrentMessage('');
 
     try {
@@ -174,23 +174,11 @@ export default function YardChat({ slots }: YardChatProps) {
     } catch (err) {
       console.error("Error during chat:", err);
       const errorMessage = err instanceof Error ? err.message : "Ocorreu um erro desconhecido.";
-      setError(`Falha ao comunicar com a IA: ${errorMessage}`);
-      setMessages(prev => [...prev, { role: 'model', content: "Desculpe, não consegui processar sua solicitação. Por favor, tente novamente."}]);
+      setMessages(prev => [...prev, { role: 'model', content: `Desculpe, ocorreu um erro ao processar sua solicitação. Por favor, tente novamente.\n\nDetalhe: ${errorMessage}`}]);
     } finally {
       setLoading(false);
     }
   };
-
-  const handleInitialAnalysis = () => {
-    const initialPrompt = "Faça uma breve análise inicial dos dados do pátio que estou lhe fornecendo. Aponte 2 ou 3 insights principais em formato de lista.";
-    const firstMessage: ChatMessage = { role: 'model', content: "Olá! Sou o SlotBot, seu assistente de logística. Analisando os dados do pátio para você..." };
-    
-    // Set an introductory message immediately
-    setMessages([firstMessage]);
-
-    // Then call the AI
-    handleSendMessage(initialPrompt);
-  }
 
   return (
     <Card className="shadow-lg flex flex-col h-[500px]">
@@ -213,10 +201,10 @@ export default function YardChat({ slots }: YardChatProps) {
                 </div>
             )}
             
-            {isDataAvailable && !isChatActive && (
+            {isDataAvailable && messages.length === 0 && (
                  <div className="text-center text-sm text-muted-foreground p-4 border-2 border-dashed rounded-lg h-full flex flex-col justify-center items-center">
                     <Lightbulb className="h-8 w-8 mb-2" />
-                    <p>Clique no botão abaixo para iniciar a análise do pátio com a IA.</p>
+                    <p>Faça uma pergunta sobre os dados do pátio para iniciar a conversa.</p>
                 </div>
             )}
 
@@ -241,7 +229,7 @@ export default function YardChat({ slots }: YardChatProps) {
               </div>
             ))}
             
-            {loading && messages.length > 0 && (
+            {loading && (
                 <div className="flex items-start gap-3">
                      <div className="bg-primary/20 p-2 rounded-full">
                         <Sparkles className="h-4 w-4 text-primary" />
@@ -257,31 +245,25 @@ export default function YardChat({ slots }: YardChatProps) {
         </ScrollArea>
       </CardContent>
       <CardFooter className="pt-4 border-t">
-        {!isChatActive ? (
-             <Button onClick={handleInitialAnalysis} disabled={loading || !isDataAvailable} className="w-full">
-                {loading ? <Loader2 className="animate-spin" /> : <><Sparkles className="mr-2 h-4 w-4" /> Iniciar Análise</>}
+        <form onSubmit={(e) => { e.preventDefault(); handleSendMessage();}} className="flex w-full items-center gap-2">
+            <Textarea
+                placeholder="Digite sua pergunta..."
+                value={currentMessage}
+                onChange={(e) => setCurrentMessage(e.target.value)}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        handleSendMessage();
+                    }
+                }}
+                rows={1}
+                className="flex-grow resize-none"
+                disabled={loading || !isDataAvailable}
+            />
+            <Button type="submit" size="icon" disabled={loading || !currentMessage.trim()}>
+                {loading ? <Loader2 className="animate-spin" /> : <Send />}
             </Button>
-        ) : (
-            <form onSubmit={(e) => { e.preventDefault(); handleSendMessage(currentMessage);}} className="flex w-full items-center gap-2">
-                <Textarea
-                    placeholder="Digite sua pergunta..."
-                    value={currentMessage}
-                    onChange={(e) => setCurrentMessage(e.target.value)}
-                    onKeyDown={(e) => {
-                        if (e.key === 'Enter' && !e.shiftKey) {
-                            e.preventDefault();
-                            handleSendMessage(currentMessage);
-                        }
-                    }}
-                    rows={1}
-                    className="flex-grow resize-none"
-                    disabled={loading || !isDataAvailable}
-                />
-                <Button type="submit" size="icon" disabled={loading || !currentMessage.trim()}>
-                    {loading ? <Loader2 className="animate-spin" /> : <Send />}
-                </Button>
-            </form>
-        )}
+        </form>
       </CardFooter>
     </Card>
   );
