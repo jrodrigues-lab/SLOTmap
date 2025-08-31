@@ -49,7 +49,6 @@ export default function Home() {
               containerId: undefined,
               shipName: undefined,
               cargoType: undefined,
-              isMisplaced: false,
               isConflict: false,
             };
           }
@@ -79,15 +78,12 @@ export default function Home() {
             newCargoType = slot.cargoType;
           }
           
-          const isMisplaced = newCargoType === 'reefer' && slot.height === 'E';
-
           const updatedSlot = { 
             ...slot,
             available: newAvailable, 
             containerId: newContainerId,
             shipName: newAvailable ? undefined : slot.shipName,
             cargoType: newCargoType,
-            isMisplaced: isMisplaced,
             isConflict: false, // Reset conflict on interaction
           };
           
@@ -109,7 +105,6 @@ export default function Home() {
             containerId: undefined,
             shipName: undefined,
             cargoType: undefined,
-            isMisplaced: false,
             isConflict: false,
           };
         }
@@ -133,7 +128,6 @@ export default function Home() {
             containerId: undefined,
             shipName: undefined,
             cargoType: undefined,
-            isMisplaced: false,
             isConflict: false,
           };
         }
@@ -169,7 +163,6 @@ export default function Home() {
           containerId: uploadedSlotData?.containerId,
           shipName: uploadedSlotData?.shipName,
           cargoType: uploadedSlotData?.cargoType || 'dry',
-          isMisplaced: false,
         };
       }
 
@@ -181,7 +174,6 @@ export default function Home() {
           containerId: undefined,
           shipName: undefined,
           cargoType: undefined,
-          isMisplaced: false,
           isConflict: false,
         };
       }
@@ -189,7 +181,6 @@ export default function Home() {
       if (uploadedSlotData) {
         updatedCount++;
         const cargoType = uploadedSlotData.cargoType || 'dry'; 
-        const isMisplaced = cargoType === 'reefer' && gridSlot.height === 'E';
         
         return {
           ...gridSlot,
@@ -197,7 +188,6 @@ export default function Home() {
           containerId: uploadedSlotData.containerId,
           shipName: uploadedSlotData.shipName,
           cargoType: cargoType,
-          isMisplaced: isMisplaced,
           isBlocked: false, 
           isConflict: false,
         };

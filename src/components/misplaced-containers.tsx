@@ -5,13 +5,14 @@ import { useState, useMemo } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { AlertTriangle, Clipboard } from 'lucide-react';
+import { AlertTriangle, Clipboard, Ship } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from './ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 interface MisplacedContainersProps {
   slots: Slot[];
@@ -23,20 +24,39 @@ interface GroupedMisplacedSlots {
 
 export default function MisplacedContainers({ slots }: MisplacedContainersProps) {
   const { toast } = useToast();
-  const [filter, setFilter] = useState('');
+  const [textFilter, setTextFilter] = useState('');
+  const [shipFilter, setShipFilter] = useState('');
   const [openBlocks, setOpenBlocks] = useState<string[]>([]);
+
+  const uniqueShips = useMemo(() => {
+    const ships = new Set<string>();
+    slots.forEach(slot => {
+      if (slot.shipName) {
+        ships.add(slot.shipName);
+      }
+    });
+    return Array.from(ships).sort();
+  }, [slots]);
 
   const { groupedSlots, totalCount } = useMemo(() => {
     const filteredSlots = slots.filter(slot => {
-      if (!slot.isMisplaced) return false;
-      if (filter === '') return true;
-      const lowerCaseFilter = filter.toLowerCase();
+      const isMisplaced = slot.cargoType === 'reefer' && slot.height === 'E';
+      if (!isMisplaced) return false;
+
+      // Ship filter
+      if (shipFilter && slot.shipName !== shipFilter) return false;
+
+      // Text filter
+      if (textFilter === '') return true;
+      
+      const lowerCaseFilter = textFilter.toLowerCase();
       const containerId = slot.containerId?.toLowerCase() || '';
-      const shipName = slot.shipName?.toLowerCase() || '';
+      const currentShipName = slot.shipName?.toLowerCase() || '';
       const module = slot.module?.toLowerCase() || '';
       const position = slot.label?.toLowerCase() || '';
       const block = slot.block?.toLowerCase() || '';
-      return containerId.includes(lowerCaseFilter) || shipName.includes(lowerCaseFilter) || module.includes(lowerCaseFilter) || position.includes(lowerCaseFilter) || block.includes(lowerCaseFilter);
+      
+      return containerId.includes(lowerCaseFilter) || currentShipName.includes(lowerCaseFilter) || module.includes(lowerCaseFilter) || position.includes(lowerCaseFilter) || block.includes(lowerCaseFilter);
     });
 
     const grouped: GroupedMisplacedSlots = filteredSlots.reduce((acc, slot) => {
@@ -58,7 +78,12 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
       groupedSlots: Object.fromEntries(Object.entries(grouped).sort(([keyA], [keyB]) => keyA.localeCompare(keyB))),
       totalCount: filteredSlots.length
     };
-  }, [slots, filter]);
+  }, [slots, textFilter, shipFilter]);
+  
+  const handleShipFilterChange = (value: string) => {
+    const newShipFilter = value === 'all' ? '' : value;
+    setShipFilter(newShipFilter);
+  };
 
   const copyToClipboard = (slotsToCopy: Slot[], type: 'visible' | 'all') => {
     if (slotsToCopy.length === 0) {
@@ -102,6 +127,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
   };
   
   const blockKeys = Object.keys(groupedSlots);
+  const anyMisplaced = useMemo(() => slots.some(s => s.cargoType === 'reefer' && s.height === 'E'), [slots]);
 
   return (
     <Card className="shadow-lg">
@@ -115,14 +141,34 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
         </CardDescription>
       </CardHeader>
       <CardContent>
-        {slots.some(s => s.isMisplaced) ? (
+        {anyMisplaced ? (
           <div className="space-y-4">
-            <Input
-              placeholder="Filtrar por bloco, contêiner..."
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              className="w-full"
-            />
+            <div className="flex flex-col sm:flex-row gap-2">
+                <Select
+                    value={shipFilter}
+                    onValueChange={handleShipFilterChange}
+                    disabled={uniqueShips.length === 0}
+                  >
+                    <SelectTrigger className="w-full sm:w-[200px]">
+                       <div className="flex items-center gap-2">
+                          <Ship className="h-4 w-4 text-muted-foreground" />
+                          <SelectValue placeholder="Filtrar por Navio..." />
+                        </div>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todos os Navios</SelectItem>
+                      {uniqueShips.map(ship => (
+                        <SelectItem key={ship} value={ship}>{ship}</SelectItem>
+                      ))}
+                    </SelectContent>
+                </Select>
+                <Input
+                  placeholder="Filtrar por contêiner..."
+                  value={textFilter}
+                  onChange={(e) => setTextFilter(e.target.value)}
+                  className="w-full"
+                />
+            </div>
             <ScrollArea className="h-[200px] border rounded-md">
                 {blockKeys.length > 0 ? (
                     <Accordion type="multiple" value={openBlocks} onValueChange={setOpenBlocks} className="w-full px-2">
@@ -161,7 +207,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
                     </Accordion>
                 ) : (
                     <div className="h-full flex items-center justify-center text-center text-sm text-muted-foreground p-4">
-                        Nenhum resultado para o filtro atual.
+                        Nenhum resultado para os filtros atuais.
                     </div>
                 )}
             </ScrollArea>
