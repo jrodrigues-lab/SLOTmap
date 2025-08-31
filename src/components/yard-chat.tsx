@@ -26,7 +26,7 @@ export default function YardChat({ slots }: YardChatProps) {
   const [currentMessage, setCurrentMessage] = useState('');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   
-  const isChatActive = useMemo(() => messages.length > 0 || loading, [messages, loading]);
+  const isChatActive = useMemo(() => messages.length > 0, [messages]);
 
   const isDataAvailable = useMemo(() => {
     return slots.some(s => !s.available);
@@ -80,7 +80,12 @@ export default function YardChat({ slots }: YardChatProps) {
     }));
     
     const data: { [shipName: string]: { dryRemovals: number, reeferRemovals: number } } = {};
-     const stacks = new Map<string, Slot[]>();
+    const allShipNames = new Set(slots.filter(s => s.shipName).map(s => s.shipName!));
+    allShipNames.forEach(shipName => {
+        data[shipName] = { dryRemovals: 0, reeferRemovals: 0 };
+    });
+
+    const stacks = new Map<string, Slot[]>();
     slots.forEach(slot => {
       if (!slot.containerId) return;
       const stackKey = slot.label.slice(0, -1);
@@ -97,20 +102,18 @@ export default function YardChat({ slots }: YardChatProps) {
     stacks.forEach(stack => {
       for (let i = 0; i < stack.length; i++) {
         const currentSlot = stack[i];
-        if (!currentSlot.shipName) continue;
+        if (!currentSlot.shipName || !data[currentSlot.shipName]) continue;
 
         const containersAbove = stack.slice(0, i);
         const blockingContainers = containersAbove.filter(s => s.shipName !== currentSlot.shipName);
         const removals = blockingContainers.length;
 
         if (removals > 0) {
-          if (!data[currentSlot.shipName]) {
-            data[currentSlot.shipName] = { dryRemovals: 0, reeferRemovals: 0 };
-          }
+          const shipName = currentSlot.shipName;
           if (currentSlot.cargoType === 'reefer') {
-            data[currentSlot.shipName].reeferRemovals++;
+            data[shipName].reeferRemovals++;
           } else {
-            data[currentSlot.shipName].dryRemovals++;
+            data[shipName].dryRemovals++;
           }
         }
       }
@@ -130,29 +133,29 @@ export default function YardChat({ slots }: YardChatProps) {
   };
 
   const handleSendMessage = async (message: string) => {
-    if (!message.trim()) return;
+    if (!message.trim() && messages.length > 0) return;
 
     setLoading(true);
     setError(null);
-
-    const userMessage: ChatMessage = { role: 'user', content: message };
-    const newMessages = [...messages, userMessage];
-    setMessages(newMessages);
     
-    setCurrentMessage('');
-
-    try {
-      const yardData = prepareYardData();
-      if (yardData.yardStats.occupied === 0) {
-         toast({
+    const yardData = prepareYardData();
+    if (yardData.yardStats.occupied === 0) {
+        toast({
             variant: "destructive",
             title: "Sem Dados Suficientes",
             description: "A IA precisa de dados de ocupação para gerar uma análise. Carregue uma planilha primeiro.",
         });
         setLoading(false);
         return;
-      }
+    }
 
+    const userMessage: ChatMessage = { role: 'user', content: message };
+    const newMessages = message ? [...messages, userMessage] : [...messages];
+    setMessages(newMessages);
+    
+    setCurrentMessage('');
+
+    try {
       const result = await continueChat({
         yardData: yardData,
         history: newMessages,
@@ -226,7 +229,7 @@ export default function YardChat({ slots }: YardChatProps) {
               </div>
             ))}
             
-            {loading && messages.length > 0 && (
+            {loading && (
                 <div className="flex items-start gap-3">
                      <div className="bg-primary/20 p-2 rounded-full">
                         <Sparkles className="h-4 w-4 text-primary" />
