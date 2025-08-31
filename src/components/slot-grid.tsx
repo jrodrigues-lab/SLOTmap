@@ -172,11 +172,11 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     const totalOperationalSlots = operationalSlots.length;
                     
                     const subModuleKey = moduleKey.substring(3);
-                    const revezamentoSubModulesA02_A04 = ['38', '42'];
+                    const revezamentoSubModulesA02_A04 = ['38'];
                     const revezamentoSubModulesA05 = ['42', '46'];
                     
                     let isRevezamentoModule = false;
-                    if ((blockKey === 'A02' || blockKey === 'A03' || blockKey === 'A04') && revezamentoSubModulesA02_A04.includes(subModuleKey)) {
+                    if (['A02', 'A03', 'A04'].includes(blockKey) && revezamentoSubModulesA02_A04.includes(subModuleKey)) {
                         isRevezamentoModule = true;
                     } else if (blockKey === 'A05' && revezamentoSubModulesA05.includes(subModuleKey)) {
                         isRevezamentoModule = true;

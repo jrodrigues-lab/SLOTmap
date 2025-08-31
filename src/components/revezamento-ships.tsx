@@ -22,7 +22,7 @@ interface ShipRevezamentoInfo {
 export default function RevezamentoShips({ slots }: RevezamentoShipsProps) {
 
   const revezamentoShips = useMemo(() => {
-    const revezamentoModulesA02_A04 = ['38', '42'];
+    const revezamentoModulesA02_A04 = ['38'];
     const revezamentoModulesA05 = ['42', '46'];
     
     const shipData: { [key: string]: { count: number; containers: { containerId: string; label: string }[] } } = {};
