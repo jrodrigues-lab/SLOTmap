@@ -39,10 +39,20 @@ interface RemovalStat {
   reeferRemovals: number;
 }
 
+interface OccupiedSlotInfo {
+  containerId?: string;
+  label: string;
+  block: string;
+  height: string;
+  cargoType?: 'reefer' | 'dry';
+  shipName?: string;
+}
+
 export interface YardData {
   yardStats: YardStats;
   blockStats: BlockStat[];
   removalStats: RemovalStat[];
+  occupiedSlotsList: OccupiedSlotInfo[];
 }
 
 export interface ChatMessage {
@@ -57,4 +67,12 @@ export interface ChatInput {
 
 export interface ChatOutput {
     answer: string;
+}
+
+export interface YardInsightsInput {
+  yardData: YardData;
+}
+
+export interface YardInsightsOutput {
+  insights: string;
 }

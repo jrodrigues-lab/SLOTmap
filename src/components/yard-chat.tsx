@@ -47,6 +47,17 @@ export default function YardChat({ slots }: YardChatProps) {
     const available = operationalSlots.filter(s => s.available && !s.isBlocked).length;
     const blocked = operationalSlots.filter(s => s.isBlocked).length;
     const occupationPercentage = totalCapacity > 0 ? (occupied / totalCapacity) * 100 : 0;
+    
+    const occupiedSlotsList = slots
+      .filter(s => !s.available && s.containerId)
+      .map(s => ({
+        containerId: s.containerId,
+        label: s.label,
+        block: s.block,
+        height: s.height,
+        cargoType: s.cargoType,
+        shipName: s.shipName,
+      }));
 
     const blockStatsMap = operationalSlots.reduce((acc, slot) => {
       const blockKey = slot.block;
@@ -113,6 +124,7 @@ export default function YardChat({ slots }: YardChatProps) {
       yardStats: { totalCapacity, occupied, available, blocked, occupationPercentage: parseFloat(occupationPercentage.toFixed(1)) },
       blockStats,
       removalStats,
+      occupiedSlotsList,
     };
   };
 
