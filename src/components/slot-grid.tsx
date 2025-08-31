@@ -22,12 +22,12 @@ interface SlotGridProps {
 }
 
 const StatCard = ({ title, value, Icon, colorClass, description }: { title: string; value: string | number; Icon: React.ElementType; colorClass?: string; description?: string }) => (
-  <Card className="flex-1">
+  <Card className="flex-1 min-w-[120px]">
     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
       <CardTitle className="text-sm font-medium">{title}</CardTitle>
       <Icon className={cn("h-4 w-4 text-muted-foreground", colorClass)} />
     </CardHeader>
-    <CardContent>
+    <CardContent className="pb-4">
       <div className="text-2xl font-bold">{value}</div>
       {description && <p className="text-xs text-muted-foreground">{description}</p>}
     </CardContent>
@@ -172,13 +172,13 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     const totalOperationalSlots = operationalSlots.length;
                     
                     const subModuleKey = moduleKey.substring(3);
-                    const revezamentoSubModulesA02_A04 = ['38'];
-                    const revezamentoSubModulesA05 = ['42', '46'];
+                    const revezamentoModulesA02_A04 = ['38'];
+                    const revezamentoModulesA05 = ['42', '46'];
                     
                     let isRevezamentoModule = false;
-                    if (['A02', 'A03', 'A04'].includes(blockKey) && revezamentoSubModulesA02_A04.includes(subModuleKey)) {
+                    if (['A02', 'A03', 'A04'].includes(blockKey) && revezamentoModulesA02_A04.includes(subModuleKey)) {
                         isRevezamentoModule = true;
-                    } else if (blockKey === 'A05' && revezamentoSubModulesA05.includes(subModuleKey)) {
+                    } else if (blockKey === 'A05' && revezamentoModulesA05.includes(subModuleKey)) {
                         isRevezamentoModule = true;
                     }
 
