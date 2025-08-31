@@ -187,15 +187,13 @@ export default function Home() {
       
       if (uploadedSlotData) {
         updatedCount++;
-        const cargoType = uploadedSlotData.cargoType || 'dry'; 
-        
         return {
           ...gridSlot,
           available: false,
           containerId: uploadedSlotData.containerId,
           shipName: uploadedSlotData.shipName,
           service: uploadedSlotData.service,
-          cargoType: cargoType,
+          cargoType: uploadedSlotData.cargoType,
           isBlocked: false, 
           isConflict: false,
         };
