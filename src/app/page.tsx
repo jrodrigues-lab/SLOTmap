@@ -282,14 +282,8 @@ export default function Home() {
           </div>
         </header>
         <main className="flex-grow px-4 sm:px-6 lg:px-8 pt-8">
-            <div className="flex justify-end mb-8">
-                <div className="w-full max-w-sm">
-                    <ExcelUploader onDataUpload={handleDataUpload} />
-                </div>
-            </div>
-
             <Tabs defaultValue="map" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 max-w-sm mx-auto">
+              <TabsList className="grid w-full grid-cols-2 max-w-sm mx-auto mb-8">
                 <TabsTrigger value="map">
                   <Map className="mr-2 h-4 w-4" />
                   Mapa do Pátio
@@ -299,7 +293,7 @@ export default function Home() {
                   Resumo do Pátio
                 </TabsTrigger>
               </TabsList>
-              <TabsContent value="map" className="mt-8">
+              <TabsContent value="map">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
                     <div className="md:col-span-3 space-y-8">
                         <SlotGrid 
@@ -311,19 +305,20 @@ export default function Home() {
                         />
                     </div>
                     <aside className="md:col-span-1 space-y-8">
+                         <ExcelUploader onDataUpload={handleDataUpload} />
                          <MisplacedContainers slots={slots} />
                          <RevezamentoShips slots={slots} />
                     </aside>
                 </div>
               </TabsContent>
-              <TabsContent value="summary" className="mt-8">
+              <TabsContent value="summary">
                   <div className="flex flex-col md:flex-row gap-8">
                       <div className="flex-grow space-y-8">
                           <YardSummary slots={slots} />
                           <ShipRemovalsSummary slots={slots} />
-                          <RevezamentoShips slots={slots} />
                       </div>
                       <aside className="md:w-1/3 lg:w-1/4 space-y-8">
+                           <RevezamentoShips slots={slots} />
                            <MisplacedContainers slots={slots} />
                       </aside>
                   </div>
@@ -391,3 +386,5 @@ export default function Home() {
     </>
   );
 }
+
+    
