@@ -38,24 +38,10 @@ const StatCard = ({ title, value, Icon, colorClass, description }: { title: stri
 
 
 const SELECTION_COLOR_PALETTE = [
-  "#9B5DE5", // Purple
-  "#F15BB5", // Pink
-  "#FEE440", // Yellow
-  "#00BBF9", // Blue
-  "#00F5D4", // Teal
-  "#FF6B6B", // Red
-  "#4ECDC4", // Aqua
-  "#FED766", // Light Yellow
-  "#F07167", // Coral
-  "#83D483", // Light Green
-  "#6A4C93", // Dark Purple
-  "#F5A623", // Orange
-  "#50E3C2", // Turquoise
-  "#B8E986", // Lime Green
-  "#7ED321", // Green
-  "#E55934", // Dark Orange
-  "#45B7D1", // Sky Blue
-  "#2AB7CA", // Cerulean
+  '#E55934', '#F07167', '#FED766', '#83D483', '#7ED321', '#45B7D1',
+  '#2AB7CA', '#00BBF9', '#9B5DE5', '#F15BB5', '#FF6B6B', '#4ECDC4',
+  '#F5A623', '#50E3C2', '#B8E986', '#6A4C93', '#FEE440', '#00F5D4',
+  '#C33C54', '#EA7E56',
 ];
 
 
@@ -194,10 +180,17 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               </DropdownMenu>
               {isAnyFilterActive && (
                   <div className="flex items-center gap-2 flex-wrap">
-                      {selectedShips.map(ship => (
-                          <Badge key={ship} variant="secondary" className="flex gap-2 items-center text-xs">
-                              <div className="h-2 w-2 rounded-full" style={{ backgroundColor: shipSelectionColors.get(ship) }} />
-                              {ship}
+                      {selectedShips.map((ship, index) => (
+                          <Badge key={ship} variant="secondary" className="flex gap-2 items-center text-xs pl-2 pr-1">
+                                <div className="h-2 w-2 rounded-full" style={{ backgroundColor: shipSelectionColors.get(ship) }} />
+                                {ship}
+                                <button
+                                    onClick={() => handleShipSelectionChange(ship)}
+                                    className="ml-1 rounded-full hover:bg-muted-foreground/20 p-0.5"
+                                    aria-label={`Remover navio ${ship}`}
+                                >
+                                    <X className="h-3 w-3" />
+                                </button>
                           </Badge>
                       ))}
                   </div>
