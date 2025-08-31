@@ -4,12 +4,12 @@
  * @fileOverview Flow to generate insights about the container yard.
  * 
  * - generateYardInsights - Analyzes the yard data and returns insights.
- * - YardInsightsInput - The input type for the flow.
- * - YardInsightsOutput - The output type for the flow.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
+import type { YardInsightsInput, YardInsightsOutput } from '@/types';
+
 
 // Define the schema for the summary statistics of the yard
 const YardStatsSchema = z.object({
@@ -36,18 +36,16 @@ const RemovalStatSchema = z.object({
 });
 
 // Define the schema for the flow's input
-export const YardInsightsInputSchema = z.object({
+const YardInsightsInputSchema = z.object({
   yardStats: YardStatsSchema,
   blockStats: z.array(BlockStatSchema).describe('An array of statistics for each block in the yard.'),
   removalStats: z.array(RemovalStatSchema).describe('An array of removal statistics for each ship.'),
 });
-export type YardInsightsInput = z.infer<typeof YardInsightsInputSchema>;
 
 // Define the schema for the flow's output
-export const YardInsightsOutputSchema = z.object({
+const YardInsightsOutputSchema = z.object({
   insights: z.array(z.string()).describe('A list of observations and actionable insights about the yard.'),
 });
-export type YardInsightsOutput = z.infer<typeof YardInsightsOutputSchema>;
 
 
 // The main prompt for the AI model
@@ -105,5 +103,3 @@ const yardInsightsFlow = ai.defineFlow(
 export async function generateYardInsights(input: YardInsightsInput): Promise<YardInsightsOutput> {
   return await yardInsightsFlow(input);
 }
-
-    

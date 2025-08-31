@@ -1,4 +1,5 @@
 
+
 export interface Slot {
   id: string;
   label: string;
@@ -12,4 +13,38 @@ export interface Slot {
   shipName?: string;
   isBlocked?: boolean;
   isConflict?: boolean;
+}
+
+
+// --- AI Insight Flow Types ---
+
+interface YardStats {
+  totalCapacity: number;
+  occupied: number;
+  available: number;
+  blocked: number;
+  occupationPercentage: number;
+}
+
+interface BlockStat {
+  block: string;
+  total: number;
+  occupied: number;
+  occupationPercentage: number;
+}
+
+interface RemovalStat {
+  shipName: string;
+  dryRemovals: number;
+  reeferRemovals: number;
+}
+
+export interface YardInsightsInput {
+  yardStats: YardStats;
+  blockStats: BlockStat[];
+  removalStats: RemovalStat[];
+}
+
+export interface YardInsightsOutput {
+  insights: string[];
 }
