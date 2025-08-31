@@ -39,14 +39,8 @@ export default function YardChat({ slots }: YardChatProps) {
   }, [messages])
 
   const prepareYardData = (): YardData => {
-    const operationalSlots = slots.filter(s => s.height !== 'E');
-    const totalCapacity = operationalSlots.length;
-    const occupied = operationalSlots.filter(s => !s.available && !s.isBlocked).length;
-    const available = operationalSlots.filter(s => s.available && !s.isBlocked).length;
-    const blocked = operationalSlots.filter(s => s.isBlocked).length;
-    const occupationPercentage = totalCapacity > 0 ? (occupied / totalCapacity) * 100 : 0;
+    const totalCapacity = slots.filter(s => s.height !== 'E').length;
     
-    // Ensure the AI gets the full, unfiltered list of all occupied slots.
     const occupiedSlotsList = slots
       .filter(s => !s.available && s.containerId)
       .map(s => ({
@@ -58,8 +52,13 @@ export default function YardChat({ slots }: YardChatProps) {
         shipName: s.shipName,
         service: s.service,
       }));
+    
+    const occupied = occupiedSlotsList.length;
+    const blocked = slots.filter(s => s.isBlocked).length;
+    const available = slots.length - occupied - blocked;
+    const occupationPercentage = totalCapacity > 0 ? (occupied / totalCapacity) * 100 : 0;
 
-    const blockStatsMap = operationalSlots.reduce((acc, slot) => {
+    const blockStatsMap = slots.filter(s => s.height !== 'E').reduce((acc, slot) => {
       const blockKey = slot.block;
       if (!acc[blockKey]) {
         acc[blockKey] = { total: 0, occupied: 0 };
@@ -146,7 +145,7 @@ export default function YardChat({ slots }: YardChatProps) {
     setLoading(true);
     
     const yardData = prepareYardData();
-    if (yardData.yardStats.occupied === 0 && messages.length === 0) {
+    if (yardData.occupiedSlotsList.length === 0 && messages.length === 0) {
         toast({
             variant: "destructive",
             title: "Sem Dados Suficientes",
@@ -159,7 +158,6 @@ export default function YardChat({ slots }: YardChatProps) {
     const userMessage: ChatMessage = { role: 'user', content: currentMessage };
     const currentHistory = [...messages, userMessage];
     setMessages(currentHistory);
-    const messageToSend = currentMessage;
     setCurrentMessage('');
 
     try {
@@ -175,8 +173,15 @@ export default function YardChat({ slots }: YardChatProps) {
       }
     } catch (err) {
       console.error("Error during chat:", err);
-      const errorMessage = err instanceof Error ? err.message : "Ocorreu um erro desconhecido.";
-      setMessages(prev => [...prev, { role: 'model', content: `Desculpe, ocorreu um erro ao processar sua solicitação. Por favor, tente novamente.\n\nDetalhe: ${errorMessage}`}]);
+      let errorMessage = "Ocorreu um erro desconhecido ao processar sua solicitação. Por favor, tente novamente.";
+       if (err instanceof Error) {
+        if (err.message.includes("overloaded")) {
+          errorMessage = "O modelo de IA está sobrecarregado no momento. Por favor, tente novamente em alguns instantes."
+        } else {
+          errorMessage = `Ocorreu um erro: ${err.message}`;
+        }
+      }
+      setMessages(prev => [...prev, { role: 'model', content: `Desculpe, ocorreu um erro. \n\n${errorMessage}`}]);
     } finally {
       setLoading(false);
     }
