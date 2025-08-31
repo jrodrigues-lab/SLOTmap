@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { X } from "lucide-react";
 import { Separator } from "./ui/separator";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuSeparator, DropdownMenuLabel, DropdownMenuItem } from "./ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuSeparator, DropdownMenuLabel } from "./ui/dropdown-menu";
 import { Badge } from "./ui/badge";
 
 
@@ -175,9 +175,15 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     {selectedShips.size > 0 && (
                         <>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem onSelect={() => setSelectedShips(new Set())} className="text-destructive">
+                            <DropdownMenuCheckboxItem
+                                onSelect={(e) => {
+                                  e.preventDefault();
+                                  setSelectedShips(new Set());
+                                }}
+                                className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+                            >
                                 Limpar Seleção
-                            </DropdownMenuItem>
+                            </DropdownMenuCheckboxItem>
                         </>
                     )}
                 </DropdownMenuContent>
