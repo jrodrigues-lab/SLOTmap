@@ -1,3 +1,4 @@
+import './src/ai/dev.ts';
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
