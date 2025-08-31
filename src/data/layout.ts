@@ -55,6 +55,7 @@ export function generateInitialGrid(): Slot[] {
             containerId: undefined,
             cargoType: undefined,
             shipName: undefined,
+            service: undefined,
           });
         }
       }

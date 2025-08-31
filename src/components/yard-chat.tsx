@@ -55,6 +55,7 @@ export default function YardChat({ slots }: YardChatProps) {
         height: s.height,
         cargoType: s.cargoType,
         shipName: s.shipName,
+        service: s.service,
       }));
 
     const blockStatsMap = operationalSlots.reduce((acc, slot) => {

@@ -49,6 +49,7 @@ export default function Home() {
               available: !newBlocked,
               containerId: undefined,
               shipName: undefined,
+              service: undefined,
               cargoType: undefined,
               isConflict: false,
             };
@@ -84,6 +85,7 @@ export default function Home() {
             available: newAvailable, 
             containerId: newContainerId,
             shipName: newAvailable ? undefined : slot.shipName,
+            service: newAvailable ? undefined : slot.service,
             cargoType: newCargoType,
             isConflict: false, // Reset conflict on interaction
           };
@@ -105,6 +107,7 @@ export default function Home() {
             available: false,
             containerId: undefined,
             shipName: undefined,
+            service: undefined,
             cargoType: undefined,
             isConflict: false,
           };
@@ -128,6 +131,7 @@ export default function Home() {
             available: false,
             containerId: undefined,
             shipName: undefined,
+            service: undefined,
             cargoType: undefined,
             isConflict: false,
           };
@@ -163,6 +167,7 @@ export default function Home() {
           isConflict: true,
           containerId: uploadedSlotData?.containerId,
           shipName: uploadedSlotData?.shipName,
+          service: uploadedSlotData?.service,
           cargoType: uploadedSlotData?.cargoType || 'dry',
         };
       }
@@ -174,6 +179,7 @@ export default function Home() {
           available: false,
           containerId: undefined,
           shipName: undefined,
+          service: undefined,
           cargoType: undefined,
           isConflict: false,
         };
@@ -188,6 +194,7 @@ export default function Home() {
           available: false,
           containerId: uploadedSlotData.containerId,
           shipName: uploadedSlotData.shipName,
+          service: uploadedSlotData.service,
           cargoType: cargoType,
           isBlocked: false, 
           isConflict: false,

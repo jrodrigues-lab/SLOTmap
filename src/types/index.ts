@@ -11,6 +11,7 @@ export interface Slot {
   containerId?: string;
   cargoType?: 'reefer' | 'dry';
   shipName?: string;
+  service?: string;
   isBlocked?: boolean;
   isConflict?: boolean;
 }
@@ -46,6 +47,7 @@ interface OccupiedSlotInfo {
   height: string;
   cargoType?: 'reefer' | 'dry';
   shipName?: string;
+  service?: string;
 }
 
 export interface YardData {

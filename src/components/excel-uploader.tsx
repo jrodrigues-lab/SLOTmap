@@ -13,6 +13,7 @@ export interface UploadedSlotData {
   containerId: string;
   shipName?: string;
   cargoType?: 'reefer' | 'dry';
+  service?: string;
 }
 
 interface ExcelUploaderProps {
@@ -56,6 +57,8 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         const containerKeywords = ['contêiner', 'conteiner', 'container', 'unidade', 'unit nbr', 'unit'];
         const shipKeywords = ['navio', 'ship', 'OB Actual Visit'];
         const powerKeywords = ['reqs pow', 'power', 'energia'];
+        const serviceKeywords = ['service', 'serviço'];
+
 
         const normalizeHeader = (header: string) => {
             if (!header) return "";
@@ -82,6 +85,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         const containerHeader = findHeader(headers, containerKeywords);
         const shipHeader = findHeader(headers, shipKeywords);
         const powerHeader = findHeader(headers, powerKeywords);
+        const serviceHeader = findHeader(headers, serviceKeywords);
 
         if (!positionHeader) throw new Error("Não foi possível encontrar uma coluna de 'Posição' na planilha.");
         if (!containerHeader) throw new Error("Não foi possível encontrar uma coluna de 'Contêiner' ou 'Unit Nbr' na planilha.");
@@ -98,6 +102,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             if (!parsedLabel) return; // Skip if label becomes empty
             
             const shipNameValue = shipHeader && row[shipHeader] ? String(row[shipHeader]).trim() : undefined;
+            const serviceValue = serviceHeader && row[serviceHeader] ? String(row[serviceHeader]).trim() : undefined;
             
             let cargoType: Slot['cargoType'] = 'dry';
 
@@ -112,6 +117,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 containerId: containerId,
                 shipName: shipNameValue && shipNameValue.length > 0 ? shipNameValue : undefined,
                 cargoType: cargoType,
+                service: serviceValue && serviceValue.length > 0 ? serviceValue : undefined,
             });
             processedRows++;
         });
@@ -184,9 +190,10 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             <p className="text-xs text-muted-foreground mt-4 text-left space-y-1 bg-muted p-3 rounded-md">
                 <span className="font-bold text-foreground">Colunas necessárias:</span>
                 <br />- <strong>Posição</strong> (ex: A020601A)
-                <br />- <strong>Contêiner</strong> (ex: ABCD1234567 ou RHXX1234567)
-                <br />- <strong>OB Actual Visit</strong> (Navio)
+                <br />- <strong>Contêiner</strong> (ex: ABCD1234567)
+                <br />- <strong>Navio/OB Actual Visit</strong>
                 <br />- <strong>Reqs Pow</strong> (use '1' para Reefer)
+                <br />- <strong>Service</strong> (Serviço)
             </p>
         </CardContent>
     </Card>
