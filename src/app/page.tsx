@@ -27,7 +27,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Map, List, Anchor } from 'lucide-react';
 import ShipRemovalsSummary from '@/components/ship-removals-summary';
-import YardInsights from '@/components/yard-insights';
+import YardChat from '@/components/yard-chat';
 
 
 export default function Home() {
@@ -319,7 +319,7 @@ export default function Home() {
                           <ShipRemovalsSummary slots={slots} />
                       </div>
                       <aside className="md:w-1/3 lg:w-1/4 space-y-8">
-                           <YardInsights slots={slots} />
+                           <YardChat slots={slots} />
                            <RevezamentoShips slots={slots} />
                            <MisplacedContainers slots={slots} />
                       </aside>

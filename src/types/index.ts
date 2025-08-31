@@ -16,7 +16,7 @@ export interface Slot {
 }
 
 
-// --- AI Insight Flow Types ---
+// --- AI Flow Types ---
 
 interface YardStats {
   totalCapacity: number;
@@ -39,12 +39,22 @@ interface RemovalStat {
   reeferRemovals: number;
 }
 
-export interface YardInsightsInput {
+export interface YardData {
   yardStats: YardStats;
   blockStats: BlockStat[];
   removalStats: RemovalStat[];
 }
 
-export interface YardInsightsOutput {
-  insights: string[];
+export interface ChatMessage {
+    role: 'user' | 'model';
+    content: string;
+}
+
+export interface ChatInput {
+    yardData: YardData;
+    history: ChatMessage[];
+}
+
+export interface ChatOutput {
+    answer: string;
 }
