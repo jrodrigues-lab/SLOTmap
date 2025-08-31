@@ -54,7 +54,7 @@ export default function YardChat({ slots }: YardChatProps) {
         acc[blockKey] = { total: 0, occupied: 0 };
       }
       acc[blockKey].total++;
-      if (!slot.available && !s.isBlocked) {
+      if (!slot.available && !slot.isBlocked) {
         acc[blockKey].occupied++;
       }
       return acc;
