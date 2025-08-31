@@ -5,13 +5,15 @@ import React, { useState, useMemo } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import SlotComponent from "@/components/slot";
 import type { Slot } from "@/types";
-import { HardDriveUpload, Ship, Warehouse, Ban, CheckCircle, Percent, Trucks, icons, AlertCircle } from "lucide-react";
+import { HardDriveUpload, Ship, Warehouse, Ban, CheckCircle, Percent, Trucks, icons, AlertCircle, ChevronDown, Circle } from "lucide-react";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { X } from "lucide-react";
 import { Separator } from "./ui/separator";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuSeparator, DropdownMenuLabel } from "./ui/dropdown-menu";
+import { Badge } from "./ui/badge";
+
 
 interface SlotGridProps {
   slots: Slot[];
@@ -28,25 +30,57 @@ const StatCard = ({ title, value, Icon, colorClass, description }: { title: stri
       <Icon className={cn("h-4 w-4 text-muted-foreground", colorClass)} />
     </CardHeader>
     <CardContent className="pb-2 px-2">
-      <div className="text-xl font-bold">{value}</div>
+      <div className="text-lg font-bold">{value}</div>
       {description && <p className="text-xs text-muted-foreground">{description}</p>}
     </CardContent>
   </Card>
 );
 
+// Consistent color generation for ships
+const colorPalette = [
+  "#FF6B6B", "#4ECDC4", "#45B7D1", "#FED766", "#2AB7CA",
+  "#F07167", "#83D483", "#6A4C93", "#F5A623", "#50E3C2",
+  "#B8E986", "#9013FE", "#F8E71C", "#7ED321", "#E55934",
+  "#9B5DE5", "#F15BB5", "#FEE440", "#00F5D4", "#00BBF9"
+];
+
+const generateColor = (str: string) => {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = str.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return colorPalette[Math.abs(hash) % colorPalette.length];
+};
+
+
 export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStreet, onBlockHeight }: SlotGridProps) {
-  const [shipFilter, setShipFilter] = useState('');
+  const [selectedShips, setSelectedShips] = useState<Set<string>>(new Set());
+  
+  const shipColors = useMemo(() => {
+    const colors = new Map<string, string>();
+    uniqueShips.forEach(ship => {
+      colors.set(ship, generateColor(ship));
+    });
+    return colors;
+  }, [uniqueShips]);
   
   const shipFilterSet = useMemo(() => {
-    if (shipFilter) {
-        return new Set(slots.filter(s => s.shipName === shipFilter).map(s => s.id));
+    if (selectedShips.size > 0) {
+        return new Set(slots.filter(s => s.shipName && selectedShips.has(s.shipName)).map(s => s.id));
     }
     return null;
-  }, [slots, shipFilter]);
+  }, [slots, selectedShips]);
   
-  const handleShipFilterChange = (value: string) => {
-    const newShipFilter = value === 'all' ? '' : value;
-    setShipFilter(newShipFilter);
+  const handleShipSelectionChange = (ship: string) => {
+    setSelectedShips(prev => {
+        const newSelection = new Set(prev);
+        if (newSelection.has(ship)) {
+            newSelection.delete(ship);
+        } else {
+            newSelection.add(ship);
+        }
+        return newSelection;
+    });
   };
 
   const getGridData = () => {
@@ -110,21 +144,49 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                   <Ship className="h-4 w-4" />
                   Filtrar por Navio:
               </Label>
-              <Select
-                value={shipFilter}
-                onValueChange={handleShipFilterChange}
-                disabled={uniqueShips.length === 0}
-              >
-                <SelectTrigger className="w-full sm:w-[280px]">
-                  <SelectValue placeholder="Selecione um navio..." />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos os Navios</SelectItem>
-                  {uniqueShips.map(ship => (
-                    <SelectItem key={ship} value={ship}>{ship}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="outline" className="w-full sm:w-[280px] justify-between">
+                        <span className="truncate">
+                          {selectedShips.size === 0
+                            ? "Selecione um ou mais navios..."
+                            : `${selectedShips.size} navio(s) selecionado(s)`}
+                        </span>
+                        <ChevronDown className="h-4 w-4 opacity-50" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-full sm:w-[280px]">
+                    <DropdownMenuLabel>Navios Disponíveis</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                     {uniqueShips.map(ship => (
+                      <DropdownMenuCheckboxItem
+                        key={ship}
+                        checked={selectedShips.has(ship)}
+                        onSelect={(e) => e.preventDefault()}
+                        onClick={() => handleShipSelectionChange(ship)}
+                      >
+                        <div className="flex items-center gap-2">
+                           <div className="h-2 w-2 rounded-full" style={{ backgroundColor: shipColors.get(ship) }}/>
+                           <span className="truncate">{ship}</span>
+                        </div>
+                      </DropdownMenuCheckboxItem>
+                    ))}
+                    {selectedShips.size > 0 && (
+                        <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onSelect={() => setSelectedShips(new Set())} className="text-destructive">
+                                Limpar Seleção
+                            </DropdownMenuItem>
+                        </>
+                    )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+               {selectedShips.size > 0 && (
+                    <Badge variant="secondary" className="whitespace-nowrap">
+                        {selectedShips.size} selecionado(s)
+                    </Badge>
+                )}
             </div>
         </div>
       </CardHeader>
@@ -233,6 +295,8 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                                 }
                                 
                                 const isShipFiltered = !!shipFilterSet?.has(slot.id);
+                                const isAnyFilterActive = selectedShips.size > 0;
+                                const shipColor = slot.shipName ? shipColors.get(slot.shipName) : undefined;
 
                                 return (
                                   <div key={slot.id} className="border-r border-b border-border">
@@ -240,6 +304,8 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                                       slot={slot}
                                       onDoubleClick={(e) => onToggleSlot(slot.id, e)}
                                       isShipFiltered={isShipFiltered}
+                                      isAnyFilterActive={isAnyFilterActive}
+                                      shipColor={shipColor}
                                     />
                                   </div>
                                 );

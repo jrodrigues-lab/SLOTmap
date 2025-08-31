@@ -11,9 +11,11 @@ interface SlotProps {
   onDoubleClick: (event: React.MouseEvent) => void;
   isHidden?: boolean;
   isShipFiltered?: boolean;
+  isAnyFilterActive?: boolean;
+  shipColor?: string;
 }
 
-export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFiltered }: SlotProps) {
+export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFiltered, isAnyFilterActive, shipColor }: SlotProps) {
   const isMisplaced = slot.cargoType === 'reefer' && slot.height === 'E';
 
   const Icon = slot.isConflict
@@ -28,6 +30,10 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFil
     return <div className="h-4 w-4 bg-muted/20" />;
   }
 
+  const slotStyle = {
+    backgroundColor: isAnyFilterActive && isShipFiltered && shipColor ? shipColor : undefined,
+  };
+  
   const renderSlot = () => (
     <button
       onDoubleClick={onDoubleClick}
@@ -40,13 +46,16 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFil
           "bg-red-600 text-white": !!slot.isConflict,
           "bg-warning text-warning-foreground": !slot.isConflict && !!slot.isBlocked,
           "bg-destructive text-destructive-foreground": !slot.isConflict && !slot.isBlocked && !!isMisplaced,
-          "bg-black text-white dark:bg-gray-300 dark:text-black": !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && isShipFiltered,
-          "bg-gray-700 text-white": !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && slot.height === 'E' && !isShipFiltered,
-          "bg-blue-600 text-white": !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && slot.cargoType === 'reefer' && !isShipFiltered,
-          "bg-green-600 text-white": !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && slot.cargoType === 'dry' && !isShipFiltered,
+          // New filtering logic
+          "bg-gray-400 text-white": !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && isAnyFilterActive && !isShipFiltered,
+          // Default colors when no filter or not filtered
+          "bg-gray-700 text-white": !isAnyFilterActive && !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && slot.height === 'E',
+          "bg-blue-600 text-white": !isAnyFilterActive && !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && slot.cargoType === 'reefer',
+          "bg-green-600 text-white": !isAnyFilterActive && !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && slot.cargoType === 'dry',
           "bg-card hover:bg-muted/50": slot.available,
         },
       )}
+      style={slotStyle}
     >
       {(!slot.available || slot.isBlocked || slot.isConflict || isMisplaced) && (
         <Icon className="h-3 w-3 opacity-80" />
