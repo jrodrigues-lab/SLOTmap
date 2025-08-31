@@ -150,7 +150,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                         <ChevronDown className="h-4 w-4 opacity-50" />
                     </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-full sm:w-[280px]">
+                <DropdownMenuContent className="w-full sm:w-[280px] max-h-[300px] overflow-y-auto">
                     <DropdownMenuLabel>Navios Disponíveis</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                      {uniqueShips.map(ship => (
