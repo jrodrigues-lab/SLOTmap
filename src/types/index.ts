@@ -53,6 +53,7 @@ export interface YardData {
   blockStats: BlockStat[];
   removalStats: RemovalStat[];
   occupiedSlotsList: OccupiedSlotInfo[];
+  poweredBlocksOnE: string[];
 }
 
 export interface ChatMessage {

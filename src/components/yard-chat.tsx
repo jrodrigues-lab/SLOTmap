@@ -80,7 +80,8 @@ export default function YardChat({ slots }: YardChatProps) {
     }));
     
     const data: { [shipName: string]: { dryRemovals: number, reeferRemovals: number } } = {};
-    const allShipNames = new Set(slots.filter(s => s.shipName).map(s => s.shipName!));
+    const allShipNames = new Set(slots.filter(s => s.shipName && s.containerId).map(s => s.shipName!));
+    
     allShipNames.forEach(shipName => {
         data[shipName] = { dryRemovals: 0, reeferRemovals: 0 };
     });
@@ -124,11 +125,14 @@ export default function YardChat({ slots }: YardChatProps) {
       ...stats
     }));
 
+    const poweredBlocksOnE = ['B03', 'B04', 'B05', 'C02', 'C03', 'C04'];
+
     return {
       yardStats: { totalCapacity, occupied, available, blocked, occupationPercentage: parseFloat(occupationPercentage.toFixed(1)) },
       blockStats,
       removalStats,
       occupiedSlotsList,
+      poweredBlocksOnE,
     };
   };
 
@@ -150,15 +154,16 @@ export default function YardChat({ slots }: YardChatProps) {
     }
 
     const userMessage: ChatMessage = { role: 'user', content: message };
-    const newMessages = message ? [...messages, userMessage] : [...messages];
-    setMessages(newMessages);
     
+    // Add user message to history, but only if it's not the initial analysis call
+    const currentHistory = message ? [...messages, userMessage] : [...messages];
+    setMessages(currentHistory);
     setCurrentMessage('');
 
     try {
       const result = await continueChat({
         yardData: yardData,
-        history: newMessages,
+        history: currentHistory,
       });
 
       if (result && result.answer) {
@@ -177,7 +182,14 @@ export default function YardChat({ slots }: YardChatProps) {
   };
 
   const handleInitialAnalysis = () => {
-    handleSendMessage("Faça uma breve análise inicial dos dados do pátio que estou lhe fornecendo. Aponte 2 ou 3 insights principais em formato de lista.");
+    const initialPrompt = "Faça uma breve análise inicial dos dados do pátio que estou lhe fornecendo. Aponte 2 ou 3 insights principais em formato de lista.";
+    const firstMessage: ChatMessage = { role: 'model', content: "Olá! Sou o SlotBot, seu assistente de logística. Analisando os dados do pátio para você..." };
+    
+    // Set an introductory message immediately
+    setMessages([firstMessage]);
+
+    // Then call the AI
+    handleSendMessage(initialPrompt);
   }
 
   return (
@@ -229,7 +241,7 @@ export default function YardChat({ slots }: YardChatProps) {
               </div>
             ))}
             
-            {loading && (
+            {loading && messages.length > 0 && (
                 <div className="flex items-start gap-3">
                      <div className="bg-primary/20 p-2 rounded-full">
                         <Sparkles className="h-4 w-4 text-primary" />
