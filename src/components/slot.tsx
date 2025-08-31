@@ -10,12 +10,12 @@ interface SlotProps {
   slot: Slot;
   onDoubleClick: (event: React.MouseEvent) => void;
   isHidden?: boolean;
-  isShipFiltered?: boolean;
+  isShipSelected?: boolean;
   isAnyFilterActive?: boolean;
   shipColor?: string;
 }
 
-export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFiltered, isAnyFilterActive, shipColor }: SlotProps) {
+export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipSelected, isAnyFilterActive, shipColor }: SlotProps) {
   const isMisplaced = slot.cargoType === 'reefer' && slot.height === 'E';
 
   const Icon = slot.isConflict
@@ -31,7 +31,7 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFil
   }
 
   const slotStyle = {
-    backgroundColor: isAnyFilterActive && isShipFiltered && shipColor ? shipColor : undefined,
+    backgroundColor: isAnyFilterActive && isShipSelected && shipColor ? shipColor : undefined,
   };
   
   const renderSlot = () => (
@@ -47,7 +47,7 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFil
           "bg-warning text-warning-foreground": !slot.isConflict && !!slot.isBlocked,
           "bg-destructive text-destructive-foreground": !slot.isConflict && !slot.isBlocked && !!isMisplaced,
           // Filtering logic
-          "bg-gray-400 text-white": !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && isAnyFilterActive && !isShipFiltered,
+          "bg-gray-400 text-white": !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && isAnyFilterActive && !isShipSelected,
           // Default colors (no filter)
           "bg-gray-700 text-white": !isAnyFilterActive && !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && slot.height === 'E',
           "bg-blue-600 text-white": !isAnyFilterActive && !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && slot.cargoType === 'reefer',
