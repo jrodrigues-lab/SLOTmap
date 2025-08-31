@@ -64,13 +64,6 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
     return colors;
   }, [uniqueShips]);
   
-  const shipFilterSet = useMemo(() => {
-    if (selectedShips.size > 0) {
-        return new Set(slots.filter(s => s.shipName && selectedShips.has(s.shipName)).map(s => s.id));
-    }
-    return null;
-  }, [slots, selectedShips]);
-  
   const handleShipSelectionChange = (ship: string) => {
     setSelectedShips(prev => {
         const newSelection = new Set(prev);
@@ -108,6 +101,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
 
   const gridData = getGridData();
   const showEmptyState = !gridData;
+  const isAnyFilterActive = selectedShips.size > 0;
 
   const getStatsDisplay = (slotsForStats: Slot[]) => {
     const operationalSlots = slotsForStats.filter(s => s.height !== 'E');
@@ -163,8 +157,10 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                       <DropdownMenuCheckboxItem
                         key={ship}
                         checked={selectedShips.has(ship)}
-                        onSelect={(e) => e.preventDefault()}
-                        onClick={() => handleShipSelectionChange(ship)}
+                        onSelect={(e) => {
+                          e.preventDefault();
+                          handleShipSelectionChange(ship);
+                        }}
                       >
                         <div className="flex items-center gap-2">
                            <div className="h-2 w-2 rounded-full" style={{ backgroundColor: shipColors.get(ship) }}/>
@@ -188,11 +184,16 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     )}
                 </DropdownMenuContent>
               </DropdownMenu>
-               {selectedShips.size > 0 && (
-                    <Badge variant="secondary" className="whitespace-nowrap">
-                        {selectedShips.size} selecionado(s)
-                    </Badge>
-                )}
+              {isAnyFilterActive && (
+                  <div className="flex items-center gap-2 flex-wrap">
+                      {Array.from(selectedShips).map(ship => (
+                          <Badge key={ship} variant="secondary" className="flex gap-2 items-center text-xs">
+                              <div className="h-2 w-2 rounded-full" style={{ backgroundColor: shipColors.get(ship) }} />
+                              {ship}
+                          </Badge>
+                      ))}
+                  </div>
+              )}
             </div>
         </div>
       </CardHeader>
@@ -300,8 +301,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                                   return <div key={`${street}-${h}`} className="bg-muted/20 h-4 w-4 border-r border-b border-border" />;
                                 }
                                 
-                                const isShipFiltered = !!shipFilterSet?.has(slot.id);
-                                const isAnyFilterActive = selectedShips.size > 0;
+                                const isShipFiltered = !!(slot.shipName && selectedShips.has(slot.shipName));
                                 const shipColor = slot.shipName ? shipColors.get(slot.shipName) : undefined;
 
                                 return (

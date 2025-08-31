@@ -46,9 +46,9 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipFil
           "bg-red-600 text-white": !!slot.isConflict,
           "bg-warning text-warning-foreground": !slot.isConflict && !!slot.isBlocked,
           "bg-destructive text-destructive-foreground": !slot.isConflict && !slot.isBlocked && !!isMisplaced,
-          // New filtering logic
+          // Filtering logic
           "bg-gray-400 text-white": !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && isAnyFilterActive && !isShipFiltered,
-          // Default colors when no filter or not filtered
+          // Default colors (no filter)
           "bg-gray-700 text-white": !isAnyFilterActive && !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && slot.height === 'E',
           "bg-blue-600 text-white": !isAnyFilterActive && !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && slot.cargoType === 'reefer',
           "bg-green-600 text-white": !isAnyFilterActive && !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && slot.cargoType === 'dry',
