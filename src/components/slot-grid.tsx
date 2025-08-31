@@ -171,11 +171,11 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     const availableSlotsInModule = operationalSlots.filter(s => s.available && !s.isBlocked).length;
                     const totalOperationalSlots = operationalSlots.length;
                     
-                    const subModuleKey = moduleKey.substring(3);
+                    const subModuleKey = moduleSlots[0]?.module;
                     const revezamentoBlocks = ['A02', 'A03', 'A04', 'A05'];
                     const revezamentoModules = ['42', '46'];
                     
-                    const isRevezamentoModule = revezamentoBlocks.includes(blockKey) && revezamentoModules.includes(subModuleKey);
+                    const isRevezamentoModule = subModuleKey ? revezamentoBlocks.includes(blockKey) && revezamentoModules.includes(subModuleKey) : false;
 
                     return (
                       <div key={moduleKey} className="flex-shrink-0">
