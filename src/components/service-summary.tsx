@@ -78,11 +78,15 @@ export default function ServiceSummary({ slots }: ServiceSummaryProps) {
                     <TableCell className="font-medium truncate" title={service}>
                       {service}
                     </TableCell>
-                    <TableCell className="text-center font-mono text-orange-600 flex items-center justify-center gap-1.5">
-                       <Snowflake className="h-3 w-3 opacity-70" /> {reefer}
+                    <TableCell className="text-center font-mono text-orange-600">
+                       <div className="flex items-center justify-center gap-1.5">
+                         <Snowflake className="h-3 w-3 opacity-70" /> {reefer}
+                       </div>
                     </TableCell>
-                    <TableCell className="text-center font-mono text-green-700 flex items-center justify-center gap-1.5">
-                       <Box className="h-3 w-3 opacity-70" /> {dry}
+                    <TableCell className="text-center font-mono text-green-700">
+                       <div className="flex items-center justify-center gap-1.5">
+                        <Box className="h-3 w-3 opacity-70" /> {dry}
+                       </div>
                     </TableCell>
                     <TableCell className="text-right font-bold font-mono">{total}</TableCell>
                   </TableRow>
