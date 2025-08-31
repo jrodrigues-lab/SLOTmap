@@ -7,7 +7,7 @@ import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription }
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Lightbulb, Loader2, AlertTriangle, Sparkles, User, Send } from 'lucide-react';
+import { Lightbulb, Loader2, Sparkles, User, Send } from 'lucide-react';
 import { continueChat } from '@/ai/flows/chat-flow';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -16,7 +16,7 @@ interface YardChatProps {
   slots: Slot[];
 }
 
-const HEIGHT_ORDER_DESC = ['E', 'D', 'C', 'B', 'A', 'F'];
+const HEIGHT_ORDER_DESC = ['E', 'D', 'C', 'B', 'A'];
 
 export default function YardChat({ slots }: YardChatProps) {
   const [loading, setLoading] = useState(false);
@@ -25,7 +25,8 @@ export default function YardChat({ slots }: YardChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [currentMessage, setCurrentMessage] = useState('');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
-  const [isInitialAnalysisDone, setIsInitialAnalysisDone] = useState(false);
+  
+  const isChatActive = useMemo(() => messages.length > 0 || loading, [messages, loading]);
 
   const isDataAvailable = useMemo(() => {
     return slots.some(s => !s.available);
@@ -133,12 +134,9 @@ export default function YardChat({ slots }: YardChatProps) {
 
     setLoading(true);
     setError(null);
-    if (!isInitialAnalysisDone) setIsInitialAnalysisDone(true);
-
 
     const userMessage: ChatMessage = { role: 'user', content: message };
-    // Don't add the initial hardcoded prompt to history
-    const newMessages = isInitialAnalysisDone ? [...messages, userMessage] : messages;
+    const newMessages = [...messages, userMessage];
     setMessages(newMessages);
     
     setCurrentMessage('');
@@ -200,7 +198,7 @@ export default function YardChat({ slots }: YardChatProps) {
                 </div>
             )}
             
-            {isDataAvailable && messages.length === 0 && !loading && (
+            {isDataAvailable && !isChatActive && (
                  <div className="text-center text-sm text-muted-foreground p-4 border-2 border-dashed rounded-lg h-full flex flex-col justify-center items-center">
                     <Lightbulb className="h-8 w-8 mb-2" />
                     <p>Clique no botão abaixo para iniciar a análise do pátio com a IA.</p>
@@ -228,7 +226,7 @@ export default function YardChat({ slots }: YardChatProps) {
               </div>
             ))}
             
-            {loading && (
+            {loading && messages.length > 0 && (
                 <div className="flex items-start gap-3">
                      <div className="bg-primary/20 p-2 rounded-full">
                         <Sparkles className="h-4 w-4 text-primary" />
@@ -244,8 +242,8 @@ export default function YardChat({ slots }: YardChatProps) {
         </ScrollArea>
       </CardContent>
       <CardFooter className="pt-4 border-t">
-        {isDataAvailable && !isInitialAnalysisDone ? (
-             <Button onClick={handleInitialAnalysis} disabled={loading} className="w-full">
+        {!isChatActive ? (
+             <Button onClick={handleInitialAnalysis} disabled={loading || !isDataAvailable} className="w-full">
                 {loading ? <Loader2 className="animate-spin" /> : <><Sparkles className="mr-2 h-4 w-4" /> Iniciar Análise</>}
             </Button>
         ) : (
