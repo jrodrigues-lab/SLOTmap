@@ -22,8 +22,8 @@ interface ShipRevezamentoInfo {
 export default function RevezamentoShips({ slots }: RevezamentoShipsProps) {
 
   const revezamentoShips = useMemo(() => {
-    const revezamentoModulesA02_A04 = ['38'];
-    const revezamentoModulesA05 = ['42', '46'];
+    const revezamentoBlocks = ['A02', 'A03', 'A04', 'A05'];
+    const revezamentoModules = ['42', '46'];
     
     const shipData: { [key: string]: { count: number; containers: { containerId: string; label: string }[] } } = {};
 
@@ -33,12 +33,7 @@ export default function RevezamentoShips({ slots }: RevezamentoShipsProps) {
       const block = slot.block;
       const moduleKey = slot.module;
 
-      let isRevezamento = false;
-      if (['A02', 'A03', 'A04'].includes(block) && revezamentoModulesA02_A04.includes(moduleKey)) {
-        isRevezamento = true;
-      } else if (block === 'A05' && revezamentoModulesA05.includes(moduleKey)) {
-        isRevezamento = true;
-      }
+      const isRevezamento = revezamentoBlocks.includes(block) && revezamentoModules.includes(moduleKey);
       
       if (isRevezamento) {
           if (!shipData[slot.shipName]) {

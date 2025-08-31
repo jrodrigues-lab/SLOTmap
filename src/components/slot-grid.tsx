@@ -23,11 +23,11 @@ interface SlotGridProps {
 
 const StatCard = ({ title, value, Icon, colorClass, description }: { title: string; value: string | number; Icon: React.ElementType; colorClass?: string; description?: string }) => (
   <Card className="flex-1 min-w-[120px]">
-    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-3">
       <CardTitle className="text-sm font-medium">{title}</CardTitle>
       <Icon className={cn("h-4 w-4 text-muted-foreground", colorClass)} />
     </CardHeader>
-    <CardContent className="pb-4">
+    <CardContent className="pb-3 px-3">
       <div className="text-2xl font-bold">{value}</div>
       {description && <p className="text-xs text-muted-foreground">{description}</p>}
     </CardContent>
@@ -87,7 +87,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
     const nav = uniqueShipsInBlock.size;
 
     return (
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-2">
         <StatCard title="Capacidade" value={cap} Icon={Warehouse} />
         <StatCard title="Bloqueadas" value={bloq} Icon={Ban} colorClass="text-amber-500" />
         <StatCard title="Navios" value={nav} Icon={Ship} colorClass="text-purple-500" />
@@ -172,15 +172,10 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     const totalOperationalSlots = operationalSlots.length;
                     
                     const subModuleKey = moduleKey.substring(3);
-                    const revezamentoModulesA02_A04 = ['38'];
-                    const revezamentoModulesA05 = ['42', '46'];
+                    const revezamentoBlocks = ['A02', 'A03', 'A04', 'A05'];
+                    const revezamentoModules = ['42', '46'];
                     
-                    let isRevezamentoModule = false;
-                    if (['A02', 'A03', 'A04'].includes(blockKey) && revezamentoModulesA02_A04.includes(subModuleKey)) {
-                        isRevezamentoModule = true;
-                    } else if (blockKey === 'A05' && revezamentoModulesA05.includes(subModuleKey)) {
-                        isRevezamentoModule = true;
-                    }
+                    const isRevezamentoModule = revezamentoBlocks.includes(blockKey) && revezamentoModules.includes(subModuleKey);
 
                     return (
                       <div key={moduleKey} className="flex-shrink-0">
