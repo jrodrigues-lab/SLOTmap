@@ -36,7 +36,6 @@ const StatCard = ({ title, value, Icon, colorClass, description }: { title: stri
 
 export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStreet, onBlockHeight }: SlotGridProps) {
   const [shipFilter, setShipFilter] = useState('');
-  const hasOccupiedSlots = useMemo(() => slots.some(s => !s.available), [slots]);
   
   const shipFilterSet = useMemo(() => {
     if (shipFilter) {
@@ -76,7 +75,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   const gridData = getGridData();
   const showEmptyState = !gridData;
 
-  const getStatsDisplay = (slotsForStats: Slot[], isOverall: boolean) => {
+  const getStatsDisplay = (slotsForStats: Slot[]) => {
     const operationalSlots = slotsForStats.filter(s => s.height !== 'E');
 
     const cap = operationalSlots.length;
@@ -86,19 +85,6 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
     const occupiedPercentage = cap > 0 ? (occupied / cap) * 100 : 0;
     const uniqueShipsInBlock = new Set(operationalSlots.filter(s => !s.available && s.shipName).map(s => s.shipName!));
     const nav = uniqueShipsInBlock.size;
-
-     if(isOverall) {
-      return (
-        <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-6">
-            <StatCard title="Capacidade Total" value={cap} Icon={Warehouse} />
-            <StatCard title="Ocupadas" value={occupied} Icon={AlertCircle} colorClass="text-blue-500" />
-            <StatCard title="Disponíveis" value={disp} Icon={CheckCircle} colorClass="text-green-500" />
-            <StatCard title="Bloqueadas" value={bloq} Icon={Ban} colorClass="text-amber-500" />
-            <StatCard title="Ocupação" value={`${occupiedPercentage.toFixed(0)}%`} Icon={Percent} colorClass="text-blue-500" />
-            <StatCard title="Navios" value={nav} Icon={Ship} colorClass="text-purple-500" />
-        </div>
-      )
-    }
 
     return (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground font-sans">
@@ -110,12 +96,6 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
         </div>
     );
   };
-  
-  const overallStatsDisplay = useMemo(() => {
-    if (!hasOccupiedSlots) return null;
-    return getStatsDisplay(slots, true);
-  }, [slots, hasOccupiedSlots]);
-
 
   return (
     <Card className="shadow-lg">
@@ -124,14 +104,6 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
         <CardDescription>
           Clique duas vezes para ocupar/liberar. Shift + Duplo Clique para bloquear/desbloquear. Use 'X' para bloquear uma rua inteira e clique na letra da fileira para bloquear a fileira.
         </CardDescription>
-
-        {overallStatsDisplay && (
-           <div className="pt-4 border-t mt-4 space-y-2">
-                <h4 className="text-sm font-semibold text-primary mb-2">Estatísticas Gerais do Pátio</h4>
-                {overallStatsDisplay}
-           </div>
-        )}
-
         <div className="pt-4 border-t mt-4 space-y-4">
             <div className="flex items-center gap-2 sm:gap-4 flex-wrap">
               <Label className="flex items-center gap-2 font-semibold text-sm mr-2 shrink-0">
@@ -172,7 +144,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
             {gridData.sortedBlockKeys.map(blockKey => {
               const blockModules = gridData.groupedByBlock[blockKey];
               const blockSlots = Object.values(blockModules).flat();
-              const statsDisplay = hasOccupiedSlots ? getStatsDisplay(blockSlots, false) : null;
+              const statsDisplay = getStatsDisplay(blockSlots);
               const sortedModuleKeys = Object.keys(blockModules).sort((a,b) => a.localeCompare(b));
 
               return (
@@ -182,7 +154,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                       <h3 className="text-lg font-bold text-primary tracking-tight">
                           Bloco: {blockKey}
                       </h3>
-                      {statsDisplay && <div className="text-xs font-medium text-muted-foreground">{statsDisplay}</div>}
+                      <div className="text-xs font-medium text-muted-foreground">{statsDisplay}</div>
                     </div>
                     <Separator className="mt-2" />
                   </div>
