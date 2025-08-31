@@ -28,6 +28,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Map, List, Anchor } from 'lucide-react';
 import ShipRemovalsSummary from '@/components/ship-removals-summary';
 import YardChat from '@/components/yard-chat';
+import ServiceSummary from '@/components/service-summary';
 
 
 export default function Home() {
@@ -66,31 +67,32 @@ export default function Home() {
           }
           
           const newAvailable = !slot.available;
-          const newContainerId = newAvailable ? undefined : (slot.containerId || `C${Math.floor(Math.random() * 900) + 100}${slot.label}`);
           
-          // When making a slot available, clear cargo type.
-          // When occupying, default to 'dry' if it's not already set.
-          // If already occupied, PRESERVE the existing cargo type.
-          let newCargoType: Slot['cargoType'];
-          if (newAvailable) { // Slot is being made available
-            newCargoType = undefined;
-          } else if (slot.available) { // Slot is being occupied for the first time
-            newCargoType = 'dry';
-          } else { // Slot is already occupied, preserve its type
-            newCargoType = slot.cargoType;
+          // When making a slot available, clear all data.
+          // When occupying, if there's no data, create some dummy data.
+          // PRESERVE existing data if the slot is already occupied.
+          if (newAvailable) {
+            return {
+              ...slot,
+              available: true,
+              containerId: undefined,
+              shipName: undefined,
+              service: undefined,
+              cargoType: undefined,
+              isConflict: false,
+            };
+          } else { // Occupying a slot
+            return {
+              ...slot,
+              available: false,
+              containerId: slot.containerId || `C${Math.floor(Math.random() * 900) + 100}${slot.label}`,
+              // Preserve existing data if present, otherwise set defaults
+              shipName: slot.shipName, 
+              service: slot.service,
+              cargoType: slot.cargoType || 'dry',
+              isConflict: false, // Reset conflict on interaction
+            };
           }
-          
-          const updatedSlot = { 
-            ...slot,
-            available: newAvailable, 
-            containerId: newContainerId,
-            shipName: newAvailable ? undefined : slot.shipName,
-            service: newAvailable ? undefined : slot.service,
-            cargoType: newCargoType,
-            isConflict: false, // Reset conflict on interaction
-          };
-          
-          return updatedSlot;
         }
         return slot;
       })
@@ -158,6 +160,7 @@ export default function Home() {
       const isManuallyBlocked = blockedLabels.has(gridSlot.label);
       const isConflict = isManuallyBlocked && !!uploadedSlotData;
 
+      // Always assign data, even in conflict, so IA can see it.
       if (isConflict) {
         conflictCount++;
         return {
@@ -325,6 +328,7 @@ export default function Home() {
                       </div>
                       <aside className="md:w-1/3 lg:w-1/4 space-y-8">
                            <YardChat slots={slots} />
+                           <ServiceSummary slots={slots} />
                            <RevezamentoShips slots={slots} />
                            <MisplacedContainers slots={slots} />
                       </aside>
