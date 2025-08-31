@@ -168,7 +168,7 @@ export default function Home() {
           containerId: uploadedSlotData?.containerId,
           shipName: uploadedSlotData?.shipName,
           service: uploadedSlotData?.service,
-          cargoType: uploadedSlotData?.cargoType || 'dry',
+          cargoType: uploadedSlotData?.cargoType,
         };
       }
 
