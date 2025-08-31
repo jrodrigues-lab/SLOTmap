@@ -40,7 +40,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
 
   const { groupedSlots, totalCount } = useMemo(() => {
     const filteredSlots = slots.filter(slot => {
-      const poweredBlocksOnE = ['B03', 'B04', 'B05'];
+      const poweredBlocksOnE = ['B03', 'B04', 'B05', 'C02', 'C03', 'C04'];
       const isMisplaced = slot.cargoType === 'reefer' && slot.height === 'E' && !poweredBlocksOnE.includes(slot.block);
       if (!isMisplaced) return false;
 
@@ -129,7 +129,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
   
   const blockKeys = Object.keys(groupedSlots);
   const anyMisplaced = useMemo(() => slots.some(s => {
-    const poweredBlocksOnE = ['B03', 'B04', 'B05'];
+    const poweredBlocksOnE = ['B03', 'B04', 'B05', 'C02', 'C03', 'C04'];
     return s.cargoType === 'reefer' && s.height === 'E' && !poweredBlocksOnE.includes(s.block);
   }), [slots]);
 
