@@ -116,17 +116,19 @@ export default function YardChat({ slots }: YardChatProps) {
     };
   };
 
-  const handleSendMessage = async (message: string, isInitial=false) => {
+  const handleSendMessage = async (message: string) => {
     if (!message.trim()) return;
 
     setLoading(true);
     setError(null);
+    if (!isInitialAnalysisDone) setIsInitialAnalysisDone(true);
+
 
     const userMessage: ChatMessage = { role: 'user', content: message };
-    const newMessages = isInitial ? [] : [...messages, userMessage];
-    if (!isInitial) {
-       setMessages(newMessages);
-    }
+    // Don't add the initial hardcoded prompt to history
+    const newMessages = isInitialAnalysisDone ? [...messages, userMessage] : messages;
+    setMessages(newMessages);
+    
     setCurrentMessage('');
 
     try {
@@ -137,6 +139,7 @@ export default function YardChat({ slots }: YardChatProps) {
             title: "Sem Dados Suficientes",
             description: "A IA precisa de dados de ocupação para gerar uma análise. Carregue uma planilha primeiro.",
         });
+        setLoading(false);
         return;
       }
 
@@ -147,9 +150,6 @@ export default function YardChat({ slots }: YardChatProps) {
 
       if (result && result.answer) {
         setMessages(prev => [...prev, { role: 'model', content: result.answer }]);
-        if (isInitial) {
-            setIsInitialAnalysisDone(true);
-        }
       } else {
         throw new Error("A resposta da IA está vazia ou em formato incorreto.");
       }
@@ -164,7 +164,7 @@ export default function YardChat({ slots }: YardChatProps) {
   };
 
   const handleInitialAnalysis = () => {
-    handleSendMessage("Faça uma breve análise inicial dos dados do pátio que estou lhe fornecendo. Aponte 2 ou 3 insights principais em formato de lista.", true);
+    handleSendMessage("Faça uma breve análise inicial dos dados do pátio que estou lhe fornecendo. Aponte 2 ou 3 insights principais em formato de lista.");
   }
 
   return (
