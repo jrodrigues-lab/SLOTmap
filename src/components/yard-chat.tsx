@@ -46,6 +46,7 @@ export default function YardChat({ slots }: YardChatProps) {
     const blocked = operationalSlots.filter(s => s.isBlocked).length;
     const occupationPercentage = totalCapacity > 0 ? (occupied / totalCapacity) * 100 : 0;
     
+    // Ensure the AI gets the full, unfiltered list of all occupied slots.
     const occupiedSlotsList = slots
       .filter(s => !s.available && s.containerId)
       .map(s => ({
