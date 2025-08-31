@@ -22,13 +22,13 @@ interface SlotGridProps {
 }
 
 const StatCard = ({ title, value, Icon, colorClass, description }: { title: string; value: string | number; Icon: React.ElementType; colorClass?: string; description?: string }) => (
-  <Card className="flex-1 min-w-[120px]">
-    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-3">
-      <CardTitle className="text-sm font-medium">{title}</CardTitle>
+  <Card className="flex-1 min-w-[100px]">
+    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 p-2">
+      <CardTitle className="text-xs font-medium">{title}</CardTitle>
       <Icon className={cn("h-4 w-4 text-muted-foreground", colorClass)} />
     </CardHeader>
-    <CardContent className="pb-3 px-3">
-      <div className="text-2xl font-bold">{value}</div>
+    <CardContent className="pb-2 px-2">
+      <div className="text-xl font-bold">{value}</div>
       {description && <p className="text-xs text-muted-foreground">{description}</p>}
     </CardContent>
   </Card>
