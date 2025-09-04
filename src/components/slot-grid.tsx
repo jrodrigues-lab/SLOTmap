@@ -228,7 +228,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                      <div className="mt-2">{statsDisplay}</div>
                     <Separator className="mt-4" />
                   </div>
-                  <div className="flex flex-row flex-wrap items-start gap-x-2 gap-y-4 pb-4">
+                  <div className="flex flex-row overflow-x-auto items-start gap-x-2 gap-y-4 pb-4">
                   {sortedModuleKeys.map(moduleKey => {
                     const moduleSlots = blockModules[moduleKey];
                     const moduleSlotsMap = new Map(moduleSlots.map(s => [`${s.street}-${s.height}`, s]));
