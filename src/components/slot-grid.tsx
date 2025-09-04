@@ -198,7 +198,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
             </div>
         </div>
       </CardHeader>
-      <CardContent className="overflow-x-auto">
+      <CardContent>
         {showEmptyState ? (
           <div className="flex flex-col items-center justify-center p-10 border-2 border-dashed rounded-lg text-center text-muted-foreground">
             <HardDriveUpload className="w-12 h-12 mb-4" />
@@ -228,7 +228,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                      <div className="mt-2">{statsDisplay}</div>
                     <Separator className="mt-4" />
                   </div>
-                  <div className="flex flex-row items-start gap-2 overflow-x-auto pb-4">
+                  <div className="flex flex-row flex-wrap items-start gap-x-2 gap-y-4 pb-4">
                   {sortedModuleKeys.map(moduleKey => {
                     const moduleSlots = blockModules[moduleKey];
                     const moduleSlotsMap = new Map(moduleSlots.map(s => [`${s.street}-${s.height}`, s]));
