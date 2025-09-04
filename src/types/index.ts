@@ -41,6 +41,13 @@ interface RemovalStat {
   reeferRemovals: number;
 }
 
+interface ServiceStat {
+    service: string;
+    total: number;
+    reefer: number;
+    dry: number;
+}
+
 interface OccupiedSlotInfo {
   containerId?: string;
   label: string;
@@ -55,7 +62,7 @@ export interface YardData {
   yardStats: YardStats;
   blockStats: BlockStat[];
   removalStats: RemovalStat[];
-  occupiedSlotsList: OccupiedSlotInfo[];
+  serviceStats: ServiceStat[];
   poweredBlocksOnE: string[];
 }
 
@@ -65,7 +72,7 @@ export interface ChatMessage {
 }
 
 export interface ChatInput {
-    yardData: YardData;
+    yardData: Omit<YardData, 'occupiedSlotsList'>;
     history: ChatMessage[];
 }
 

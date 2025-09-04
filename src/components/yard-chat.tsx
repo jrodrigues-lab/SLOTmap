@@ -41,17 +41,7 @@ export default function YardChat({ slots }: YardChatProps) {
   const prepareYardData = (): Omit<YardData, 'occupiedSlotsList'> => {
     const totalCapacity = slots.filter(s => s.height !== 'E').length;
     
-    const occupiedSlotsList = slots
-      .filter(s => !s.available && s.containerId)
-      .map(s => ({
-        containerId: s.containerId,
-        label: s.label,
-        block: s.block,
-        height: s.height,
-        cargoType: s.cargoType,
-        shipName: s.shipName,
-        service: s.service,
-      }));
+    const occupiedSlotsList = slots.filter(s => !s.available && s.containerId);
     
     const occupied = occupiedSlotsList.length;
     const blocked = slots.filter(s => s.isBlocked).length;
@@ -128,13 +118,34 @@ export default function YardChat({ slots }: YardChatProps) {
       ...stats
     }));
 
+    const serviceStatsMap: Record<string, { total: number; reefer: number; dry: number }> = {};
+    occupiedSlotsList.forEach(slot => {
+        if (slot.service) {
+            if (!serviceStatsMap[slot.service]) {
+                serviceStatsMap[slot.service] = { total: 0, reefer: 0, dry: 0 };
+            }
+            serviceStatsMap[slot.service].total++;
+            if (slot.cargoType === 'reefer') {
+                serviceStatsMap[slot.service].reefer++;
+            } else {
+                serviceStatsMap[slot.service].dry++;
+            }
+        }
+    });
+
+    const serviceStats = Object.entries(serviceStatsMap).map(([service, counts]) => ({
+        service,
+        ...counts,
+    }));
+
+
     const poweredBlocksOnE = ['B03', 'B04', 'B05', 'C02', 'C03', 'C04'];
 
-    // Remove occupiedSlotsList from the returned object to avoid overloading the AI model.
     return {
       yardStats: { totalCapacity, occupied, available, blocked, occupationPercentage: parseFloat(occupationPercentage.toFixed(1)) },
       blockStats,
       removalStats,
+      serviceStats,
       poweredBlocksOnE,
     };
   };
