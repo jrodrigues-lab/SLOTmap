@@ -24,14 +24,14 @@ interface SlotGridProps {
 }
 
 const StatCard = ({ title, value, Icon, colorClass, description }: { title: string; value: string | number; Icon: React.ElementType; colorClass?: string; description?: string }) => (
-  <Card className="flex-1 min-w-[90px]">
+  <Card className="flex-1 min-w-[80px]">
     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 p-2">
       <CardTitle className="text-[10px] font-medium">{title}</CardTitle>
       <Icon className={cn("h-3 w-3 text-muted-foreground", colorClass)} />
     </CardHeader>
-    <CardContent className="pb-2 px-2">
-      <div className="text-base font-bold">{value}</div>
-      {description && <p className="text-[10px] text-muted-foreground">{description}</p>}
+    <CardContent className="pb-1 px-2">
+      <div className="text-sm font-bold">{value}</div>
+      {description && <p className="text-[9px] text-muted-foreground">{description}</p>}
     </CardContent>
   </Card>
 );
@@ -122,11 +122,11 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   return (
     <Card className="shadow-lg">
       <CardHeader>
-        <CardTitle className="text-xl">Mapa de Posições do Pátio</CardTitle>
+        <CardTitle className="text-lg">Mapa de Posições do Pátio</CardTitle>
         <CardDescription>
-          Clique duas vezes para ocupar/liberar. Shift + Duplo Clique para bloquear/desbloquear. Use 'X' para bloquear uma rua inteira e clique na letra da fileira para bloquear a fileira.
+          Shift + Duplo Clique para bloquear. Use 'X' para bloquear uma rua e clique na letra da fileira para bloquear.
         </CardDescription>
-        <div className="pt-4 border-t mt-4 space-y-4">
+        <div className="pt-2 border-t mt-2 space-y-2">
             <div className="flex items-center gap-2 sm:gap-4 flex-wrap">
               <Label className="flex items-center gap-2 font-semibold text-sm mr-2 shrink-0">
                   <Ship className="h-4 w-4" />
@@ -135,7 +135,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="w-full sm:w-[280px] justify-between">
+                    <Button variant="outline" className="w-full sm:w-[280px] justify-between h-8">
                         <span className="truncate">
                           {selectedShips.length === 0
                             ? "Selecione um ou mais navios..."
@@ -210,7 +210,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
             </p>
           </div>
         ) : (
-          <div className="flex flex-col items-start gap-8 p-1">
+          <div className="flex flex-col items-start gap-6 p-1">
             {gridData.sortedBlockKeys.map(blockKey => {
               const blockModules = gridData.groupedByBlock[blockKey];
               const blockSlots = Object.values(blockModules).flat();
@@ -219,14 +219,14 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
 
               return (
                 <div key={blockKey} className="w-full">
-                  <div className="mb-4">
+                  <div className="mb-2">
                     <div className="flex items-center gap-4">
-                      <h3 className="text-lg font-bold text-primary tracking-tight">
+                      <h3 className="text-base font-bold text-primary tracking-tight">
                           Bloco: {blockKey}
                       </h3>
                     </div>
                      <div className="mt-2">{statsDisplay}</div>
-                    <Separator className="mt-4" />
+                    <Separator className="mt-2" />
                   </div>
                   <div className="flex flex-row overflow-x-auto items-start gap-x-2 gap-y-4 pb-4">
                   {sortedModuleKeys.map(moduleKey => {

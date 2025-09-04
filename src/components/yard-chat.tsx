@@ -188,7 +188,7 @@ export default function YardChat({ slots }: YardChatProps) {
   };
 
   return (
-    <Card className="shadow-lg flex flex-col h-[500px]">
+    <Card className="shadow-lg flex flex-col h-[400px]">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Sparkles className="text-primary" />

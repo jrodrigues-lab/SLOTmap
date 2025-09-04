@@ -231,7 +231,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                 Análise de Remoções
                 </CardTitle>
                 <CardDescription>
-                Detalhes de contêineres de embarque que necessitam de remoções.
+                Detalhes de contêineres que necessitam de remoções.
                 </CardDescription>
             </div>
             <PdfExportButton 
@@ -241,7 +241,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         </div>
       </CardHeader>
       <CardContent>
-        <div className="relative mb-4">
+        <div className="relative mb-2">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
                 placeholder="Buscar navio..."
@@ -250,7 +250,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                 className="pl-10"
             />
         </div>
-        <ScrollArea className="h-[400px] pr-4" ref={scrollAreaRef}>
+        <ScrollArea className="h-[250px] pr-4" ref={scrollAreaRef}>
             {shipData.length > 0 ? (
                 <Accordion type="multiple" className="w-full">
                   {shipData.map(([shipName, info]) => {
@@ -261,7 +261,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                       
                       return (
                         <AccordionItem value={shipName} key={shipName}>
-                          <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 py-3 rounded-md hover:bg-accent">
+                          <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 py-2 rounded-md hover:bg-accent">
                             <div className="flex justify-between items-center w-full">
                                 <span className="font-semibold text-base text-primary truncate" title={shipName}>{shipName}</span>
                                 {renderSummary(info.summary)}
@@ -361,7 +361,7 @@ function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
     }
 
     return (
-        <div className="border rounded-md p-2 space-y-4 mt-4 bg-background">
+        <div className="border rounded-md p-2 space-y-2 mt-2 bg-background">
           <div className="flex items-center justify-between gap-4 px-1">
               <Select value={removalFilter} onValueChange={setRemovalFilter}>
                   <SelectTrigger className="w-full sm:w-[200px]">
@@ -392,22 +392,22 @@ function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
             <div className="space-y-4">
               {sortedBlocks.map((blockKey) => (
                   <div key={`${shipName}-${type}-${blockKey}`}>
-                      <h4 className="font-mono text-sm font-bold mb-1 ml-1 text-muted-foreground">Bloco: {blockKey}</h4>
+                      <h4 className="font-mono text-xs font-bold mb-1 ml-1 text-muted-foreground">Bloco: {blockKey}</h4>
                       <Table>
                           <TableHeader>
                           <TableRow>
-                              <TableHead className="h-8">Posição</TableHead>
-                              <TableHead className="h-8">Contêiner</TableHead>
-                              <TableHead className="h-8 text-right">Remoções</TableHead>
+                              <TableHead className="h-6">Posição</TableHead>
+                              <TableHead className="h-6">Contêiner</TableHead>
+                              <TableHead className="h-6 text-right">Remoções</TableHead>
                           </TableRow>
                           </TableHeader>
                           <TableBody>
                           <TooltipProvider>
                           {groupedByBlock[blockKey].map(c => (
                               <TableRow key={c.containerId}>
-                                <TableCell className="font-mono text-xs py-1">{c.label}</TableCell>
-                                <TableCell className="text-xs py-1">{c.containerId}</TableCell>
-                                <TableCell className="text-xs py-1 text-right font-bold">
+                                <TableCell className="font-mono text-xs py-0.5">{c.label}</TableCell>
+                                <TableCell className="text-xs py-0.5">{c.containerId}</TableCell>
+                                <TableCell className="text-xs py-0.5 text-right font-bold">
                                    <Tooltip>
                                         <TooltipTrigger asChild>
                                             <span className="flex items-center justify-end gap-1 cursor-help">

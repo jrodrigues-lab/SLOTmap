@@ -141,12 +141,12 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
           Fora de Posição (RH)
         </CardTitle>
         <CardDescription>
-          Contêineres 'reefer' em posições sem energia, agrupados por Bloco.
+          Contêineres 'reefer' em posições sem energia.
         </CardDescription>
       </CardHeader>
       <CardContent>
         {anyMisplaced ? (
-          <div className="space-y-4">
+          <div className="space-y-2">
             <div className="flex flex-col sm:flex-row gap-2">
                 <Select
                     value={shipFilter}
@@ -173,7 +173,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
                   className="w-full"
                 />
             </div>
-            <ScrollArea className="h-[200px] border rounded-md">
+            <ScrollArea className="h-[150px] border rounded-md">
                 {blockKeys.length > 0 ? (
                     <Accordion type="multiple" value={openBlocks} onValueChange={setOpenBlocks} className="w-full px-2">
                       {blockKeys.map((blockKey) => (
@@ -190,17 +190,17 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
                              <Table>
                                <TableHeader>
                                  <TableRow>
-                                   <TableHead className="h-8 w-[80px]">Posição</TableHead>
-                                   <TableHead className="h-8 w-[120px]">Contêiner</TableHead>
-                                   <TableHead className="h-8">Navio</TableHead>
+                                   <TableHead className="h-6 w-[80px]">Posição</TableHead>
+                                   <TableHead className="h-6 w-[120px]">Contêiner</TableHead>
+                                   <TableHead className="h-6">Navio</TableHead>
                                  </TableRow>
                                </TableHeader>
                                <TableBody>
                                  {groupedSlots[blockKey].map(slot => (
                                    <TableRow key={slot.id}>
-                                     <TableCell className="font-mono text-xs py-1">{slot.label}</TableCell>
-                                     <TableCell className="text-xs py-1">{slot.containerId}</TableCell>
-                                     <TableCell className="text-xs py-1">{slot.shipName || 'N/A'}</TableCell>
+                                     <TableCell className="font-mono text-xs py-0.5">{slot.label}</TableCell>
+                                     <TableCell className="text-xs py-0.5">{slot.containerId}</TableCell>
+                                     <TableCell className="text-xs py-0.5">{slot.shipName || 'N/A'}</TableCell>
                                    </TableRow>
                                  ))}
                                </TableBody>

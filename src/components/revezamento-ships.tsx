@@ -68,11 +68,11 @@ export default function RevezamentoShips({ slots }: RevezamentoShipsProps) {
       </CardHeader>
       <CardContent>
         {revezamentoShips.length > 0 ? (
-          <ScrollArea className="h-[240px]">
+          <ScrollArea className="h-[150px]">
             <Accordion type="single" collapsible className="w-full">
               {revezamentoShips.map((ship) => (
                 <AccordionItem value={ship.name} key={ship.name}>
-                  <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 rounded-md hover:bg-accent">
+                  <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 py-1.5 rounded-md hover:bg-accent">
                     <div className="flex justify-between items-center w-full">
                       <span className="truncate" title={ship.name}>{ship.name}</span>
                       <span className="font-mono bg-primary/10 text-primary rounded-md px-2 py-0.5 text-xs">
@@ -85,15 +85,15 @@ export default function RevezamentoShips({ slots }: RevezamentoShipsProps) {
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead className="h-8">Posição</TableHead>
-                            <TableHead className="h-8">Contêiner</TableHead>
+                            <TableHead className="h-6">Posição</TableHead>
+                            <TableHead className="h-6">Contêiner</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
                           {ship.containers.map(c => (
                             <TableRow key={c.containerId}>
-                              <TableCell className="font-mono text-xs py-1">{c.label}</TableCell>
-                              <TableCell className="py-1 text-xs">{c.containerId}</TableCell>
+                              <TableCell className="font-mono text-xs py-0.5">{c.label}</TableCell>
+                              <TableCell className="py-0.5 text-xs">{c.containerId}</TableCell>
                             </TableRow>
                           ))}
                         </TableBody>

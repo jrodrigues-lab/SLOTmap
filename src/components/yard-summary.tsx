@@ -77,39 +77,39 @@ export default function YardSummary({ slots }: YardSummaryProps) {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       <Card className="shadow-lg">
         <CardHeader>
           <CardTitle>Estatísticas Gerais do Pátio</CardTitle>
           <CardDescription>Visão geral da capacidade e ocupação (excluindo fileira E).</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="mb-4">
+          <div className="mb-2">
             <div className="flex justify-between items-center mb-1">
-              <span className="text-sm font-medium text-primary">Ocupação Total</span>
-              <span className="text-sm font-bold">{summary.occupationPercentage.toFixed(1)}%</span>
+              <span className="text-xs font-medium text-primary">Ocupação Total</span>
+              <span className="text-xs font-bold">{summary.occupationPercentage.toFixed(1)}%</span>
             </div>
             <Progress value={summary.occupationPercentage} className="h-2" />
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-            <div className="p-4 bg-muted rounded-lg">
-              <Truck className="mx-auto h-6 w-6 text-muted-foreground mb-1" />
-              <p className="text-2xl font-bold">{summary.totalCapacity}</p>
-              <p className="text-xs text-muted-foreground">Capacidade Total</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-center">
+            <div className="p-2 bg-muted rounded-lg">
+              <Truck className="mx-auto h-5 w-5 text-muted-foreground mb-1" />
+              <p className="text-xl font-bold">{summary.totalCapacity}</p>
+              <p className="text-xs text-muted-foreground">Capacidade</p>
             </div>
-            <div className="p-4 bg-muted rounded-lg">
-              <AlertCircle className="mx-auto h-6 w-6 text-blue-500 mb-1" />
-              <p className="text-2xl font-bold">{summary.occupied}</p>
+            <div className="p-2 bg-muted rounded-lg">
+              <AlertCircle className="mx-auto h-5 w-5 text-blue-500 mb-1" />
+              <p className="text-xl font-bold">{summary.occupied}</p>
               <p className="text-xs text-muted-foreground">Ocupadas</p>
             </div>
-            <div className="p-4 bg-muted rounded-lg">
-              <CheckCircle className="mx-auto h-6 w-6 text-green-500 mb-1" />
-              <p className="text-2xl font-bold">{summary.available}</p>
+            <div className="p-2 bg-muted rounded-lg">
+              <CheckCircle className="mx-auto h-5 w-5 text-green-500 mb-1" />
+              <p className="text-xl font-bold">{summary.available}</p>
               <p className="text-xs text-muted-foreground">Disponíveis</p>
             </div>
-            <div className="p-4 bg-muted rounded-lg">
-              <Ban className="mx-auto h-6 w-6 text-amber-500 mb-1" />
-              <p className="text-2xl font-bold">{summary.blocked}</p>
+            <div className="p-2 bg-muted rounded-lg">
+              <Ban className="mx-auto h-5 w-5 text-amber-500 mb-1" />
+              <p className="text-xl font-bold">{summary.blocked}</p>
               <p className="text-xs text-muted-foreground">Bloqueadas</p>
             </div>
           </div>
@@ -119,17 +119,17 @@ export default function YardSummary({ slots }: YardSummaryProps) {
       <Card className="shadow-lg">
         <CardHeader>
           <CardTitle>Detalhes por Bloco</CardTitle>
-           <CardDescription>Análise da ocupação em cada bloco do pátio (excluindo fileira E).</CardDescription>
+           <CardDescription>Análise da ocupação em cada bloco (excluindo fileira E).</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[100px]">Bloco</TableHead>
+                <TableHead className="w-[80px]">Bloco</TableHead>
                 <TableHead>Ocupação</TableHead>
-                <TableHead className="text-right">Ocupadas</TableHead>
-                <TableHead className="text-right">Disponíveis</TableHead>
-                <TableHead className="text-right">Bloqueadas</TableHead>
+                <TableHead className="text-right">Ocup.</TableHead>
+                <TableHead className="text-right">Disp.</TableHead>
+                <TableHead className="text-right">Bloq.</TableHead>
                 <TableHead className="text-right">Total</TableHead>
               </TableRow>
             </TableHeader>
@@ -139,17 +139,17 @@ export default function YardSummary({ slots }: YardSummaryProps) {
                 const percentage = stats.total > 0 ? (stats.occupied / stats.total) * 100 : 0;
                 return (
                   <TableRow key={blockKey}>
-                    <TableCell className="font-mono font-medium">{blockKey}</TableCell>
+                    <TableCell className="font-mono text-xs font-medium">{blockKey}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <Progress value={percentage} className="h-2 w-24" />
-                        <span className="text-xs text-muted-foreground">{percentage.toFixed(1)}%</span>
+                        <Progress value={percentage} className="h-1.5 w-20" />
+                        <span className="text-xs text-muted-foreground">{percentage.toFixed(0)}%</span>
                       </div>
                     </TableCell>
-                    <TableCell className="text-right font-medium text-blue-500">{stats.occupied}</TableCell>
-                    <TableCell className="text-right font-medium text-green-500">{stats.available}</TableCell>
-                    <TableCell className="text-right font-medium text-amber-500">{stats.blocked}</TableCell>
-                    <TableCell className="text-right font-bold">{stats.total}</TableCell>
+                    <TableCell className="text-right text-xs font-medium text-blue-500">{stats.occupied}</TableCell>
+                    <TableCell className="text-right text-xs font-medium text-green-500">{stats.available}</TableCell>
+                    <TableCell className="text-right text-xs font-medium text-amber-500">{stats.blocked}</TableCell>
+                    <TableCell className="text-right text-xs font-bold">{stats.total}</TableCell>
                   </TableRow>
                 );
               })}

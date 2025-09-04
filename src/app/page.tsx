@@ -277,22 +277,22 @@ export default function Home() {
   return (
     <>
       <div className="flex flex-col min-h-screen">
-        <header className="py-6 px-4 sm:px-6 lg:px-8 border-b">
+        <header className="py-2 px-4 sm:px-6 lg:px-8 border-b">
           <div className="text-center">
             <div className="flex items-center justify-center gap-2">
-                <Anchor className="h-8 w-8 text-primary" />
-                <h1 className="text-3xl font-bold text-primary tracking-tight">
+                <Anchor className="h-6 w-6 text-primary" />
+                <h1 className="text-2xl font-bold text-primary tracking-tight">
                 SlotMapper
                 </h1>
             </div>
-            <p className="text-sm text-muted-foreground mt-2">
+            <p className="text-xs text-muted-foreground mt-1">
               Gerencie e otimize de forma inteligente a disponibilidade de suas posições.
             </p>
           </div>
         </header>
-        <main className="flex-grow px-4 sm:px-6 lg:px-8 pt-8">
+        <main className="flex-grow px-4 sm:px-6 lg:px-8 pt-4">
             <Tabs defaultValue="map" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 max-w-sm mx-auto mb-8">
+              <TabsList className="grid w-full grid-cols-2 max-w-sm mx-auto mb-4">
                 <TabsTrigger value="map">
                   <Map className="mr-2 h-4 w-4" />
                   Mapa do Pátio
@@ -303,8 +303,8 @@ export default function Home() {
                 </TabsTrigger>
               </TabsList>
               <TabsContent value="map">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-                    <div className="md:col-span-3 space-y-8">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div className="md:col-span-3 space-y-4">
                         <SlotGrid 
                             slots={slots} 
                             uniqueShips={uniqueShips} 
@@ -313,7 +313,7 @@ export default function Home() {
                             onBlockHeight={handleBlockHeight}
                         />
                     </div>
-                    <aside className="md:col-span-1 space-y-8">
+                    <aside className="md:col-span-1 space-y-4">
                          <ExcelUploader onDataUpload={handleDataUpload} />
                          <MisplacedContainers slots={slots} />
                          <RevezamentoShips slots={slots} />
@@ -321,12 +321,12 @@ export default function Home() {
                 </div>
               </TabsContent>
               <TabsContent value="summary">
-                  <div className="flex flex-col md:flex-row gap-8">
-                      <div className="flex-grow space-y-8">
+                  <div className="flex flex-col md:flex-row gap-4">
+                      <div className="flex-grow space-y-4">
                           <YardSummary slots={slots} />
                           <ShipRemovalsSummary slots={slots} />
                       </div>
-                      <aside className="md:w-1/3 lg:w-1/4 space-y-8">
+                      <aside className="md:w-1/3 lg:w-1/4 space-y-4">
                            <YardChat slots={slots} />
                            <ServiceSummary slots={slots} />
                            <RevezamentoShips slots={slots} />
@@ -336,8 +336,8 @@ export default function Home() {
               </TabsContent>
             </Tabs>
         </main>
-        <footer className="py-6 mt-8 px-4 sm:px-6 lg:px-8">
-          <div className="text-center text-sm text-muted-foreground">
+        <footer className="py-2 mt-4 px-4 sm:px-6 lg:px-8">
+          <div className="text-center text-xs text-muted-foreground">
             <p>Powered by AI. Construído para eficiência.</p>
           </div>
         </footer>
