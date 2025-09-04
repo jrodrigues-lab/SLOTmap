@@ -24,7 +24,7 @@ export default function CategorySummary({ slots }: CategorySummaryProps) {
     return slots.filter(s => 
         !s.available && 
         s.service &&
-        s.category?.toUpperCase() !== 'IMPRT'
+        s.category !== 'IMPRT'
     );
   }, [slots]);
 

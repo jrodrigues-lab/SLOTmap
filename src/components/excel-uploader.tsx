@@ -106,7 +106,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             
             const shipNameValue = shipHeader && row[shipHeader] ? String(row[shipHeader]).trim() : undefined;
             const serviceValue = serviceHeader && row[serviceHeader] ? String(row[serviceHeader]).trim() : undefined;
-            const categoryValue = categoryHeader && row[categoryHeader] ? String(row[categoryHeader]).trim() : undefined;
+            const categoryValue = categoryHeader && row[categoryHeader] ? String(row[categoryHeader]).trim().toUpperCase() : undefined;
             
             let cargoType: Slot['cargoType'] = 'dry';
             if (powerHeader && row[powerHeader] != null) {
