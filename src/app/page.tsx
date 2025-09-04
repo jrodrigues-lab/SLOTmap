@@ -28,8 +28,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Map, List, Anchor } from 'lucide-react';
 import ShipRemovalsSummary from '@/components/ship-removals-summary';
 import YardChat from '@/components/yard-chat';
-import ServiceSummary from '@/components/service-summary';
-import CategorySummary from '@/components/category-summary';
 
 
 export default function Home() {
@@ -332,8 +330,6 @@ export default function Home() {
                       </div>
                       <aside className="md:w-1/3 lg:w-1/4 space-y-4">
                            <YardChat slots={slots} />
-                           <CategorySummary slots={slots} />
-                           <ServiceSummary slots={slots} />
                            <RevezamentoShips slots={slots} />
                            <MisplacedContainers slots={slots} />
                       </aside>
