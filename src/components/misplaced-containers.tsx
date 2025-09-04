@@ -173,7 +173,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
                   className="w-full"
                 />
             </div>
-            <ScrollArea className="h-[120px] border rounded-md">
+            <ScrollArea className="h-[80px] border rounded-md">
                 {blockKeys.length > 0 ? (
                     <Accordion type="multiple" value={openBlocks} onValueChange={setOpenBlocks} className="w-full px-2">
                       {blockKeys.map((blockKey) => (
@@ -190,9 +190,9 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
                              <Table>
                                <TableHeader>
                                  <TableRow>
-                                   <TableHead className="h-6 w-[80px]">Posição</TableHead>
-                                   <TableHead className="h-6 w-[120px]">Contêiner</TableHead>
-                                   <TableHead className="h-6">Navio</TableHead>
+                                   <TableHead className="h-6 w-[80px] py-1">Posição</TableHead>
+                                   <TableHead className="h-6 w-[120px] py-1">Contêiner</TableHead>
+                                   <TableHead className="h-6 py-1">Navio</TableHead>
                                  </TableRow>
                                </TableHeader>
                                <TableBody>

@@ -187,13 +187,8 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                     Último carregamento: {uploadDate.toLocaleString('pt-BR')}
                 </p>
             )}
-            <p className="text-xs text-muted-foreground mt-4 text-left space-y-1 bg-muted p-3 rounded-md">
-                <span className="font-bold text-foreground">Colunas necessárias:</span>
-                <br />- <strong>Posição</strong> (ex: A020601A)
-                <br />- <strong>Contêiner</strong> (ex: ABCD1234567)
-                <br />- <strong>Navio/OB Actual Visit</strong>
-                <br />- <strong>Reqs Pow</strong> (use '1' para Reefer)
-                <br />- <strong>Service</strong> (Serviço)
+            <p className="text-xs text-muted-foreground mt-2 text-left space-y-1 bg-muted p-2 rounded-md">
+                <span className="font-bold text-foreground">Colunas:</span> Posição, Contêiner, Navio, Reqs Pow (1 para Reefer), e Service.
             </p>
         </CardContent>
     </Card>

@@ -68,11 +68,11 @@ export default function RevezamentoShips({ slots }: RevezamentoShipsProps) {
       </CardHeader>
       <CardContent>
         {revezamentoShips.length > 0 ? (
-          <ScrollArea className="h-[120px]">
+          <ScrollArea className="h-[80px]">
             <Accordion type="single" collapsible className="w-full">
               {revezamentoShips.map((ship) => (
                 <AccordionItem value={ship.name} key={ship.name}>
-                  <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 py-1.5 rounded-md hover:bg-accent">
+                  <AccordionTrigger className="text-sm font-medium hover:no-underline px-2 py-1 rounded-md hover:bg-accent">
                     <div className="flex justify-between items-center w-full">
                       <span className="truncate" title={ship.name}>{ship.name}</span>
                       <span className="font-mono bg-primary/10 text-primary rounded-md px-2 py-0.5 text-xs">
@@ -80,13 +80,13 @@ export default function RevezamentoShips({ slots }: RevezamentoShipsProps) {
                       </span>
                     </div>
                   </AccordionTrigger>
-                  <AccordionContent className="pt-2 pb-0">
+                  <AccordionContent className="pt-1 pb-0">
                     <div className="border rounded-md">
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead className="h-6">Posição</TableHead>
-                            <TableHead className="h-6">Contêiner</TableHead>
+                            <TableHead className="h-6 py-1">Posição</TableHead>
+                            <TableHead className="h-6 py-1">Contêiner</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
