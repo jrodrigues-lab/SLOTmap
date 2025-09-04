@@ -163,14 +163,14 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
 
   return (
     <Card className="shadow-lg flex-1">
-        <CardHeader>
-            <CardTitle className="flex items-center gap-3">
-                <Upload className="text-primary" />
-                Carregar Ocupação do Pátio
+        <CardHeader className="p-2">
+            <CardTitle className="flex items-center gap-2">
+                <Upload className="text-primary h-4 w-4" />
+                Carregar Ocupação
             </CardTitle>
-            <CardDescription>Use um arquivo Excel (.xlsx) para garantir a melhor compatibilidade.</CardDescription>
+            <CardDescription>Use um arquivo .xlsx</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-2">
              <input
                 type="file"
                 ref={fileInputRef}
@@ -179,16 +179,16 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
                 style={{ display: 'none' }}
                 disabled={loading}
             />
-            <Button onClick={handleButtonClick} disabled={loading} className="w-full">
-                {loading ? <Loader2 className="animate-spin" /> : 'Selecionar Arquivo'}
+            <Button onClick={handleButtonClick} disabled={loading} className="w-full h-8">
+                {loading ? <Loader2 className="animate-spin" /> : 'Selecionar'}
             </Button>
             {uploadDate && (
-                <p className="text-xs text-muted-foreground mt-2 text-center">
-                    Último carregamento: {uploadDate.toLocaleString('pt-BR')}
+                <p className="text-xs text-muted-foreground mt-1 text-center">
+                    {uploadDate.toLocaleTimeString('pt-BR')}
                 </p>
             )}
-            <p className="text-xs text-muted-foreground mt-2 text-left space-y-1 bg-muted p-2 rounded-md">
-                <span className="font-bold text-foreground">Colunas:</span> Posição, Contêiner, Navio, Reqs Pow (1 para Reefer), e Service.
+            <p className="text-[10px] text-muted-foreground mt-1 text-left space-y-1 bg-muted p-1 rounded-md">
+                <span className="font-bold text-foreground">Colunas:</span> Posição, Contêiner, Navio, Reqs Pow(1=RH), Service.
             </p>
         </CardContent>
     </Card>
