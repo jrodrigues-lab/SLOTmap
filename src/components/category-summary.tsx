@@ -19,16 +19,19 @@ interface ServiceStats {
 }
 
 export default function CategorySummary({ slots }: CategorySummaryProps) {
-  const serviceStats = useMemo(() => {
-    const stats: Record<string, ServiceStats> = {};
-
-    const occupiedSlots = slots.filter(s => 
+  
+  const filteredSlots = useMemo(() => {
+    return slots.filter(s => 
         !s.available && 
         s.service &&
         s.category?.toUpperCase() !== 'IMPRT'
     );
+  }, [slots]);
 
-    for (const slot of occupiedSlots) {
+  const serviceStats = useMemo(() => {
+    const stats: Record<string, ServiceStats> = {};
+
+    for (const slot of filteredSlots) {
       const serviceName = slot.service!;
       if (!stats[serviceName]) {
         stats[serviceName] = { total: 0, reefer: 0, dry: 0 };
@@ -45,9 +48,9 @@ export default function CategorySummary({ slots }: CategorySummaryProps) {
       .map(([service, counts]) => ({ service, ...counts }))
       .sort((a, b) => b.total - a.total);
 
-  }, [slots]);
+  }, [filteredSlots]);
 
-  const hasAnyServiceData = useMemo(() => serviceStats.length > 0, [serviceStats]);
+  const hasAnyServiceData = useMemo(() => filteredSlots.length > 0, [filteredSlots]);
 
   return (
     <Card className="shadow-lg">
