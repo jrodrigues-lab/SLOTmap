@@ -31,10 +31,28 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipSel
     return <div className="h-3 w-3 bg-muted/20" />;
   }
 
-  const slotStyle = {
-    backgroundColor: isAnyFilterActive && isShipSelected && shipColor ? shipColor : undefined,
+  const getSlotBackgroundColor = () => {
+    if (isShipSelected && shipColor) {
+      return shipColor;
+    }
+    if (slot.isConflict) return undefined;
+    if (slot.isBlocked) return undefined;
+    if (isMisplaced) return undefined;
+    if (!slot.available) {
+       if (isAnyFilterActive && !isShipSelected) {
+         return 'hsl(var(--muted-foreground))';
+       }
+       if (slot.height === 'E') return 'hsl(var(--secondary-foreground))';
+       if (slot.cargoType === 'reefer') return 'hsl(var(--primary))';
+       if (slot.cargoType === 'dry') return '#16a34a'; // green-600
+    }
+    return undefined;
   };
   
+  const slotStyle = {
+    backgroundColor: getSlotBackgroundColor(),
+  };
+
   const renderSlot = () => (
     <button
       onDoubleClick={onDoubleClick}
@@ -47,14 +65,18 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipSel
           "bg-red-600 text-white": !!slot.isConflict,
           "bg-warning text-warning-foreground": !slot.isConflict && !!slot.isBlocked,
           "bg-destructive text-destructive-foreground": !slot.isConflict && !slot.isBlocked && !!isMisplaced,
-          // Filtering logic
-          "bg-gray-400 text-white": !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && isAnyFilterActive && !isShipSelected,
-          // Default colors (no filter)
-          "bg-gray-700 text-white": !isAnyFilterActive && !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && slot.height === 'E',
-          "bg-blue-600 text-white": !isAnyFilterActive && !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && slot.cargoType === 'reefer',
-          "bg-green-600 text-white": !isAnyFilterActive && !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.available && slot.cargoType === 'dry',
           "bg-card hover:bg-muted/50": slot.available,
-        },
+           // Default occupied colors when no filter is active
+          "bg-primary text-white": !isAnyFilterActive && !slot.available && !slot.isConflict && !slot.isBlocked && !isMisplaced && slot.cargoType === 'reefer',
+          "bg-green-600 text-white": !isAnyFilterActive && !slot.available && !slot.isConflict && !slot.isBlocked && !isMisplaced && slot.cargoType === 'dry',
+          "bg-secondary-foreground text-white": !isAnyFilterActive && !slot.available && !slot.isConflict && !slot.isBlocked && !isMisplaced && slot.height === 'E',
+          
+          // Gray out non-selected when filter is active
+          "bg-muted-foreground/50 text-white": isAnyFilterActive && !slot.available && !isShipSelected && !slot.isConflict && !slot.isBlocked && !isMisplaced,
+          
+           // Explicit color for selected ship
+          "text-white": isShipSelected,
+        }
       )}
       style={slotStyle}
     >
