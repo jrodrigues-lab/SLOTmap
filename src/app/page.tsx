@@ -169,11 +169,11 @@ export default function Home() {
           isBlocked: true,
           available: false,
           isConflict: true,
-          containerId: uploadedSlotData?.containerId,
-          shipName: uploadedSlotData?.shipName,
-          service: uploadedSlotData?.service,
-          category: uploadedSlotData?.category,
-          cargoType: uploadedSlotData?.cargoType,
+          containerId: uploadedSlotData.containerId,
+          shipName: uploadedSlotData.shipName,
+          service: uploadedSlotData.service,
+          category: uploadedSlotData.category,
+          cargoType: uploadedSlotData.cargoType,
         };
       }
 
