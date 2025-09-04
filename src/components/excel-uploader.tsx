@@ -106,8 +106,8 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             
             let cargoType: Slot['cargoType'] = 'dry';
 
-            // Logic based on user feedback: 'Reqs Power' column is the source of truth.
-            const requiresPower = powerHeader && row[powerHeader] !== null && String(row[powerHeader]).trim() === '1';
+            // Corrected Logic: Only "Reqs Power" === '1' makes it a reefer. Everything else is dry.
+            const requiresPower = powerHeader && row[powerHeader] && String(row[powerHeader]).trim() === '1';
 
             if (requiresPower) {
                 cargoType = 'reefer';
