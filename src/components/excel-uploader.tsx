@@ -162,7 +162,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
   };
 
   return (
-    <Card className="shadow-lg border-primary/20">
+    <Card className="shadow-lg flex-1">
         <CardHeader>
             <CardTitle className="flex items-center gap-3">
                 <Upload className="text-primary" />

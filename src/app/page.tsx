@@ -68,9 +68,6 @@ export default function Home() {
           
           const newAvailable = !slot.available;
           
-          // When making a slot available, clear all data.
-          // When occupying, if there's no data, create some dummy data.
-          // PRESERVE existing data if the slot is already occupied.
           if (newAvailable) {
             return {
               ...slot,
@@ -158,10 +155,8 @@ export default function Home() {
       const uploadedSlotData = uploadedData.get(gridSlot.label);
       
       const isManuallyBlocked = blockedLabels.has(gridSlot.label);
-      const isConflict = isManuallyBlocked && !!uploadedSlotData;
-
-      // Always assign data, even in conflict, so IA can see it.
-      if (isConflict) {
+      
+      if (isManuallyBlocked && uploadedSlotData) {
         conflictCount++;
         return {
           ...gridSlot, 
@@ -277,22 +272,22 @@ export default function Home() {
   return (
     <>
       <div className="flex flex-col min-h-screen">
-        <header className="py-2 px-4 sm:px-6 lg:px-8 border-b">
+        <header className="py-1 px-4 sm:px-6 lg:px-8 border-b">
           <div className="text-center">
             <div className="flex items-center justify-center gap-2">
-                <Anchor className="h-6 w-6 text-primary" />
-                <h1 className="text-2xl font-bold text-primary tracking-tight">
+                <Anchor className="h-5 w-5 text-primary" />
+                <h1 className="text-xl font-bold text-primary tracking-tight">
                 SlotMapper
                 </h1>
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="text-xs text-muted-foreground">
               Gerencie e otimize de forma inteligente a disponibilidade de suas posições.
             </p>
           </div>
         </header>
-        <main className="flex-grow px-4 sm:px-6 lg:px-8 pt-4">
+        <main className="flex-grow px-4 sm:px-6 lg:px-8 pt-2">
             <Tabs defaultValue="map" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 max-w-sm mx-auto mb-4">
+              <TabsList className="grid w-full grid-cols-2 max-w-sm mx-auto mb-2">
                 <TabsTrigger value="map">
                   <Map className="mr-2 h-4 w-4" />
                   Mapa do Pátio
@@ -303,8 +298,13 @@ export default function Home() {
                 </TabsTrigger>
               </TabsList>
               <TabsContent value="map">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div className="md:col-span-3 space-y-4">
+                <div className="flex flex-col gap-2">
+                    <header className="flex flex-col md:flex-row gap-2">
+                         <ExcelUploader onDataUpload={handleDataUpload} />
+                         <MisplacedContainers slots={slots} />
+                         <RevezamentoShips slots={slots} />
+                    </header>
+                    <div className="space-y-4">
                         <SlotGrid 
                             slots={slots} 
                             uniqueShips={uniqueShips} 
@@ -313,11 +313,6 @@ export default function Home() {
                             onBlockHeight={handleBlockHeight}
                         />
                     </div>
-                    <aside className="md:col-span-1 space-y-4">
-                         <ExcelUploader onDataUpload={handleDataUpload} />
-                         <MisplacedContainers slots={slots} />
-                         <RevezamentoShips slots={slots} />
-                    </aside>
                 </div>
               </TabsContent>
               <TabsContent value="summary">
@@ -336,7 +331,7 @@ export default function Home() {
               </TabsContent>
             </Tabs>
         </main>
-        <footer className="py-2 mt-4 px-4 sm:px-6 lg:px-8">
+        <footer className="py-1 mt-2 px-4 sm:px-6 lg:px-8">
           <div className="text-center text-xs text-muted-foreground">
             <p>Powered by AI. Construído para eficiência.</p>
           </div>

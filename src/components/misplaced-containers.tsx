@@ -134,7 +134,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
   }), [slots]);
 
   return (
-    <Card className="shadow-lg">
+    <Card className="shadow-lg flex-1">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <AlertTriangle className="text-destructive" />
@@ -173,7 +173,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
                   className="w-full"
                 />
             </div>
-            <ScrollArea className="h-[150px] border rounded-md">
+            <ScrollArea className="h-[120px] border rounded-md">
                 {blockKeys.length > 0 ? (
                     <Accordion type="multiple" value={openBlocks} onValueChange={setOpenBlocks} className="w-full px-2">
                       {blockKeys.map((blockKey) => (

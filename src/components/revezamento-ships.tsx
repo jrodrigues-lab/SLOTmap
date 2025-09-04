@@ -56,7 +56,7 @@ export default function RevezamentoShips({ slots }: RevezamentoShipsProps) {
   }, [slots]);
 
   return (
-    <Card className="shadow-lg">
+    <Card className="shadow-lg flex-1">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Anchor className="text-primary" />
@@ -68,7 +68,7 @@ export default function RevezamentoShips({ slots }: RevezamentoShipsProps) {
       </CardHeader>
       <CardContent>
         {revezamentoShips.length > 0 ? (
-          <ScrollArea className="h-[150px]">
+          <ScrollArea className="h-[120px]">
             <Accordion type="single" collapsible className="w-full">
               {revezamentoShips.map((ship) => (
                 <AccordionItem value={ship.name} key={ship.name}>
