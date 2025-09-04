@@ -24,14 +24,14 @@ interface SlotGridProps {
 }
 
 const StatCard = ({ title, value, Icon, colorClass, description }: { title: string; value: string | number; Icon: React.ElementType; colorClass?: string; description?: string }) => (
-  <Card className="flex-1 min-w-[70px]">
-    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 p-2">
-      <CardTitle className="text-[9px] font-medium">{title}</CardTitle>
-      <Icon className={cn("h-2.5 w-2.5 text-muted-foreground", colorClass)} />
+  <Card className="flex-1 min-w-[60px]">
+    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-0 p-1">
+      <CardTitle className="text-[8px] font-medium">{title}</CardTitle>
+      <Icon className={cn("h-2 w-2 text-muted-foreground", colorClass)} />
     </CardHeader>
-    <CardContent className="pb-1 px-2">
-      <div className="text-xs font-bold">{value}</div>
-      {description && <p className="text-[8px] text-muted-foreground">{description}</p>}
+    <CardContent className="pb-1 px-1">
+      <div className="text-[10px] font-bold">{value}</div>
+      {description && <p className="text-[7px] text-muted-foreground">{description}</p>}
     </CardContent>
   </Card>
 );
@@ -210,7 +210,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
             </p>
           </div>
         ) : (
-          <div className="flex flex-col items-start gap-4 p-1">
+          <div className="flex flex-col items-start gap-2 p-1">
             {gridData.sortedBlockKeys.map(blockKey => {
               const blockModules = gridData.groupedByBlock[blockKey];
               const blockSlots = Object.values(blockModules).flat();
@@ -219,14 +219,14 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
 
               return (
                 <div key={blockKey} className="w-full">
-                  <div className="mb-2">
+                  <div className="mb-1">
                     <div className="flex items-center gap-4">
                       <h3 className="text-base font-bold text-primary tracking-tight">
                           Bloco: {blockKey}
                       </h3>
                     </div>
-                     <div className="mt-2">{statsDisplay}</div>
-                    <Separator className="mt-2" />
+                     <div className="mt-1">{statsDisplay}</div>
+                    <Separator className="mt-1" />
                   </div>
                   <div className="flex flex-row overflow-x-auto items-start gap-x-2 gap-y-4 pb-2">
                   {sortedModuleKeys.map(moduleKey => {
