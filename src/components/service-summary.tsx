@@ -32,7 +32,7 @@ export default function ServiceSummary({ slots }: ServiceSummaryProps) {
       stats[serviceName].total++;
       if (slot.cargoType === 'reefer') {
         stats[serviceName].reefer++;
-      } else {
+      } else if (slot.cargoType === 'dry') {
         stats[serviceName].dry++;
       }
     }
