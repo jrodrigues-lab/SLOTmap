@@ -28,7 +28,7 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipSel
     : slot.cargoType === 'reefer' ? Snowflake : Box;
   
   if (isHidden) {
-    return <div className="h-3.5 w-3.5 bg-muted/20" />;
+    return <div className="h-3 w-3 bg-muted/20" />;
   }
 
   const slotStyle = {
@@ -41,7 +41,7 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipSel
       aria-pressed={!slot.available}
       aria-label={`Posição ${slot.label}${slot.isConflict ? ' (Conflito)' : slot.isBlocked ? ' (Bloqueada)' : isMisplaced ? ' (Fora de Posição)' : ''}`}
       className={cn(
-        "relative h-3.5 w-3.5 transition-colors duration-200 flex items-center justify-center",
+        "relative h-3 w-3 transition-colors duration-200 flex items-center justify-center",
         "focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-accent focus:z-10",
         {
           "bg-red-600 text-white": !!slot.isConflict,
@@ -59,7 +59,7 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipSel
       style={slotStyle}
     >
       {(!slot.available || slot.isBlocked || slot.isConflict || isMisplaced) && (
-        <Icon className="h-2.5 w-2.5 opacity-80" />
+        <Icon className="h-2 w-2 opacity-80" />
       )}
     </button>
   );

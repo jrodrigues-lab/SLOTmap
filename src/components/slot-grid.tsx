@@ -24,14 +24,14 @@ interface SlotGridProps {
 }
 
 const StatCard = ({ title, value, Icon, colorClass, description }: { title: string; value: string | number; Icon: React.ElementType; colorClass?: string; description?: string }) => (
-  <Card className="flex-1 min-w-[80px]">
+  <Card className="flex-1 min-w-[70px]">
     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 p-2">
-      <CardTitle className="text-[10px] font-medium">{title}</CardTitle>
-      <Icon className={cn("h-3 w-3 text-muted-foreground", colorClass)} />
+      <CardTitle className="text-[9px] font-medium">{title}</CardTitle>
+      <Icon className={cn("h-2.5 w-2.5 text-muted-foreground", colorClass)} />
     </CardHeader>
     <CardContent className="pb-1 px-2">
-      <div className="text-sm font-bold">{value}</div>
-      {description && <p className="text-[9px] text-muted-foreground">{description}</p>}
+      <div className="text-xs font-bold">{value}</div>
+      {description && <p className="text-[8px] text-muted-foreground">{description}</p>}
     </CardContent>
   </Card>
 );
@@ -109,7 +109,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
     const nav = uniqueShipsInBlock.size;
 
     return (
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-1">
         <StatCard title="Capacidade" value={cap} Icon={Warehouse} />
         <StatCard title="Bloqueadas" value={bloq} Icon={Ban} colorClass="text-amber-500" />
         <StatCard title="Navios" value={nav} Icon={Ship} colorClass="text-purple-500" />
@@ -122,7 +122,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   return (
     <Card className="shadow-lg">
       <CardHeader>
-        <CardTitle className="text-lg">Mapa de Posições do Pátio</CardTitle>
+        <CardTitle className="text-base">Mapa de Posições do Pátio</CardTitle>
         <CardDescription>
           Shift + Duplo Clique para bloquear. Use 'X' para bloquear uma rua e clique na letra da fileira para bloquear.
         </CardDescription>
@@ -210,7 +210,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
             </p>
           </div>
         ) : (
-          <div className="flex flex-col items-start gap-6 p-1">
+          <div className="flex flex-col items-start gap-4 p-1">
             {gridData.sortedBlockKeys.map(blockKey => {
               const blockModules = gridData.groupedByBlock[blockKey];
               const blockSlots = Object.values(blockModules).flat();
@@ -228,7 +228,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                      <div className="mt-2">{statsDisplay}</div>
                     <Separator className="mt-2" />
                   </div>
-                  <div className="flex flex-row overflow-x-auto items-start gap-x-2 gap-y-4 pb-4">
+                  <div className="flex flex-row overflow-x-auto items-start gap-x-2 gap-y-4 pb-2">
                   {sortedModuleKeys.map(moduleKey => {
                     const moduleSlots = blockModules[moduleKey];
                     const moduleSlotsMap = new Map(moduleSlots.map(s => [`${s.street}-${s.height}`, s]));
@@ -258,14 +258,14 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                           {/* Row for block buttons */}
                           <div className="bg-card border-r border-b border-border" />
                           {streetsInModule.map(street => (
-                            <div key={`btn-header-${street}`} className="h-3.5 w-3.5 flex items-center justify-center bg-card border-r border-b border-border">
+                            <div key={`btn-header-${street}`} className="h-3 w-3 flex items-center justify-center bg-card border-r border-b border-border">
                               <button
                                 onClick={() => onBlockStreet(moduleKey, street)}
-                                className="bg-amber-400 text-amber-900 rounded-full h-2.5 w-2.5 flex items-center justify-center text-[6px] hover:bg-amber-500 transition-colors"
+                                className="bg-amber-400 text-amber-900 rounded-full h-2 w-2 flex items-center justify-center text-[6px] hover:bg-amber-500 transition-colors"
                                 aria-label={`Bloquear rua ${street} no módulo ${moduleKey}`}
                                 title={`Bloquear rua ${street}`}
                               >
-                                <X className="h-2 w-2" />
+                                <X className="h-1.5 w-1.5" />
                               </button>
                             </div>
                           ))}
@@ -273,14 +273,14 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                           {/* Row for street numbers */}
                           <div className="bg-card border-r border-b border-border" />
                           {streetsInModule.map(street => (
-                            <div key={`street-header-${street}`} className="h-3.5 w-3.5 text-center font-bold text-[8px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                            <div key={`street-header-${street}`} className="h-3 w-3 text-center font-bold text-[7px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                               {street}
                             </div>
                           ))}
 
                           {heightsInModule.map(h => (
                             <React.Fragment key={h}>
-                              <div className="h-3.5 w-3.5 text-center font-bold text-[8px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                              <div className="h-3 w-3 text-center font-bold text-[7px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                                   <button
                                     onClick={() => onBlockHeight(moduleKey, h)}
                                     className={cn(
@@ -299,7 +299,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                                 const slot = moduleSlotsMap.get(`${street}-${h}`);
                                 
                                 if (!slot) {
-                                  return <div key={`${street}-${h}`} className="bg-muted/20 h-3.5 w-3.5 border-r border-b border-border" />;
+                                  return <div key={`${street}-${h}`} className="bg-muted/20 h-3 w-3 border-r border-b border-border" />;
                                 }
                                 
                                 const isShipSelected = !!(slot.shipName && selectedShips.includes(slot.shipName));
