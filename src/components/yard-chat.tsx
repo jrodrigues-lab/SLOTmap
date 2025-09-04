@@ -38,7 +38,7 @@ export default function YardChat({ slots }: YardChatProps) {
     }
   }, [messages])
 
-  const prepareYardData = (): YardData => {
+  const prepareYardData = (): Omit<YardData, 'occupiedSlotsList'> => {
     const totalCapacity = slots.filter(s => s.height !== 'E').length;
     
     const occupiedSlotsList = slots
@@ -130,11 +130,11 @@ export default function YardChat({ slots }: YardChatProps) {
 
     const poweredBlocksOnE = ['B03', 'B04', 'B05', 'C02', 'C03', 'C04'];
 
+    // Remove occupiedSlotsList from the returned object to avoid overloading the AI model.
     return {
       yardStats: { totalCapacity, occupied, available, blocked, occupationPercentage: parseFloat(occupationPercentage.toFixed(1)) },
       blockStats,
       removalStats,
-      occupiedSlotsList,
       poweredBlocksOnE,
     };
   };
@@ -145,7 +145,7 @@ export default function YardChat({ slots }: YardChatProps) {
     setLoading(true);
     
     const yardData = prepareYardData();
-    if (yardData.occupiedSlotsList.length === 0 && messages.length === 0) {
+    if (yardData.yardStats.occupied === 0 && messages.length === 0) {
         toast({
             variant: "destructive",
             title: "Sem Dados Suficientes",
@@ -175,7 +175,7 @@ export default function YardChat({ slots }: YardChatProps) {
       console.error("Error during chat:", err);
       let errorMessage = "Ocorreu um erro desconhecido ao processar sua solicitação. Por favor, tente novamente.";
        if (err instanceof Error) {
-        if (err.message.includes("overloaded")) {
+        if (err.message.includes("overloaded") || err.message.includes("429")) {
           errorMessage = "O modelo de IA está sobrecarregado no momento. Por favor, tente novamente em alguns instantes."
         } else {
           errorMessage = `Ocorreu um erro: ${err.message}`;
