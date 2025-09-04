@@ -25,7 +25,7 @@ export default function CategorySummary({ slots }: CategorySummaryProps) {
     const occupiedSlots = slots.filter(s => 
         !s.available && 
         s.service &&
-        s.category?.toUpperCase() !== 'IMPRT' // Ignore 'IMPRT' category
+        s.category?.toUpperCase() !== 'IMPRT'
     );
 
     for (const slot of occupiedSlots) {
@@ -47,7 +47,7 @@ export default function CategorySummary({ slots }: CategorySummaryProps) {
 
   }, [slots]);
 
-  const hasAnyServiceData = useMemo(() => slots.some(s => !!s.service && s.category?.toUpperCase() !== 'IMPRT'), [slots]);
+  const hasAnyServiceData = useMemo(() => serviceStats.length > 0, [serviceStats]);
 
   return (
     <Card className="shadow-lg">
