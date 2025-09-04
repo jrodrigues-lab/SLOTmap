@@ -106,7 +106,6 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             
             let cargoType: Slot['cargoType'] = 'dry'; // Default to 'dry'
 
-            // Logic: Only "Reqs Power" === '1' makes it a reefer. Everything else is dry.
             if (powerHeader && row[powerHeader] != null) {
               const requiresPower = String(row[powerHeader]).trim() === '1';
               if (requiresPower) {
