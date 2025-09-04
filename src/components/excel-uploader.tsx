@@ -104,9 +104,9 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             const shipNameValue = shipHeader && row[shipHeader] ? String(row[shipHeader]).trim() : undefined;
             const serviceValue = serviceHeader && row[serviceHeader] ? String(row[serviceHeader]).trim() : undefined;
             
-            let cargoType: Slot['cargoType'] = 'dry';
+            let cargoType: Slot['cargoType'] = 'dry'; // Default to 'dry'
 
-            // Corrected Logic: Only "Reqs Power" === '1' makes it a reefer. Everything else is dry.
+            // Logic: Only "Reqs Power" === '1' makes it a reefer. Everything else is dry.
             const requiresPower = powerHeader && row[powerHeader] && String(row[powerHeader]).trim() === '1';
 
             if (requiresPower) {
