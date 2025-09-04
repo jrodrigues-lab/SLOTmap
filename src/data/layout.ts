@@ -23,7 +23,7 @@ export function generateInitialGrid(): Slot[] {
     'B06': { modules: [22, 26, 30, 34, 38, 42, 46, 50, 54, 58, 62, 66, 70], maxHeight: 5, streets: 6 },
     'B07': { modules: [26, 30, 34, 38, 42, 46, 50, 54, 58, 62, 66, 70], maxHeight: 5, streets: 6 },
     'B08': { modules: [26, 30, 34, 38, 42, 46, 50, 54, 58, 62, 66, 70], maxHeight: 5, streets: 6 },
-    'C02': { modules: [2, 5, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 67], maxHeight: 6, streets: 6 },
+    'C02': { modules: [2, 5, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 67], maxHeight: 6, streets: 6 },
     'C03': { modules: [2, 6, 10, 14, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54, 58, 62, 66], maxHeight: 6, streets: 6 },
     'C04': { modules: [2, 6, 10, 14, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54, 58, 62, 66], maxHeight: 6, streets: 6 },
   };
@@ -56,6 +56,7 @@ export function generateInitialGrid(): Slot[] {
             cargoType: undefined,
             shipName: undefined,
             service: undefined,
+            category: undefined,
           });
         }
       }
