@@ -38,10 +38,16 @@ const StatCard = ({ title, value, Icon, colorClass, description }: { title: stri
 
 
 const SELECTION_COLOR_PALETTE = [
-  '#E55934', '#F07167', '#FED766', '#83D483', '#7ED321', '#45B7D1',
-  '#2AB7CA', '#00BBF9', '#9B5DE5', '#F15BB5', '#FF6B6B', '#4ECDC4',
-  '#F5A623', '#50E3C2', '#B8E986', '#6A4C93', '#FEE440', '#00F5D4',
-  '#C33C54', '#EA7E56',
+  '#E53E3E', // Red
+  '#805AD5', // Purple
+  '#3182CE', // Blue
+  '#38A169', // Green
+  '#DD6B20', // Orange
+  '#D53F8C', // Pink
+  '#319795', // Teal
+  '#718096', // Gray
+  '#B7791F', // Brown
+  '#4C51BF', // Indigo
 ];
 
 
