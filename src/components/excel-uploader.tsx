@@ -59,7 +59,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         const shipKeywords = ['navio', 'ship', 'OB Actual Visit'];
         const powerKeywords = ['reqs pow', 'power', 'energia'];
         const serviceKeywords = ['service', 'serviço'];
-        const categoryKeywords = ['category', 'categoria'];
+        const categoryKeywords = ['category', 'categoria', 'catg'];
 
 
         const normalizeHeader = (header: string) => {
@@ -108,12 +108,11 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
             const serviceValue = serviceHeader && row[serviceHeader] ? String(row[serviceHeader]).trim() : undefined;
             const categoryValue = categoryHeader && row[categoryHeader] ? String(row[categoryHeader]).trim() : undefined;
             
-            let cargoType: Slot['cargoType'] = 'dry'; // Default to 'dry'
-
+            let cargoType: Slot['cargoType'] = 'dry';
             if (powerHeader && row[powerHeader] != null) {
-              const requiresPower = String(row[powerHeader]).trim() === '1';
-              if (requiresPower) {
-                  cargoType = 'reefer';
+              const powerValue = String(row[powerHeader]).trim();
+              if (powerValue === '1') {
+                cargoType = 'reefer';
               }
             }
             
