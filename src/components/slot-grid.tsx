@@ -258,10 +258,10 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                           {/* Row for block buttons */}
                           <div className="bg-card border-r border-b border-border" />
                           {streetsInModule.map(street => (
-                            <div key={`btn-header-${street}`} className="h-4 w-4 flex items-center justify-center bg-card border-r border-b border-border">
+                            <div key={`btn-header-${street}`} className="h-3.5 w-3.5 flex items-center justify-center bg-card border-r border-b border-border">
                               <button
                                 onClick={() => onBlockStreet(moduleKey, street)}
-                                className="bg-amber-400 text-amber-900 rounded-full h-3 w-3 flex items-center justify-center text-[6px] hover:bg-amber-500 transition-colors"
+                                className="bg-amber-400 text-amber-900 rounded-full h-2.5 w-2.5 flex items-center justify-center text-[6px] hover:bg-amber-500 transition-colors"
                                 aria-label={`Bloquear rua ${street} no módulo ${moduleKey}`}
                                 title={`Bloquear rua ${street}`}
                               >
@@ -273,14 +273,14 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                           {/* Row for street numbers */}
                           <div className="bg-card border-r border-b border-border" />
                           {streetsInModule.map(street => (
-                            <div key={`street-header-${street}`} className="h-4 w-4 text-center font-bold text-[8px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                            <div key={`street-header-${street}`} className="h-3.5 w-3.5 text-center font-bold text-[8px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                               {street}
                             </div>
                           ))}
 
                           {heightsInModule.map(h => (
                             <React.Fragment key={h}>
-                              <div className="h-4 w-4 text-center font-bold text-[8px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
+                              <div className="h-3.5 w-3.5 text-center font-bold text-[8px] bg-card flex items-center justify-center border-r border-b border-border text-muted-foreground">
                                   <button
                                     onClick={() => onBlockHeight(moduleKey, h)}
                                     className={cn(
@@ -299,7 +299,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                                 const slot = moduleSlotsMap.get(`${street}-${h}`);
                                 
                                 if (!slot) {
-                                  return <div key={`${street}-${h}`} className="bg-muted/20 h-4 w-4 border-r border-b border-border" />;
+                                  return <div key={`${street}-${h}`} className="bg-muted/20 h-3.5 w-3.5 border-r border-b border-border" />;
                                 }
                                 
                                 const isShipSelected = !!(slot.shipName && selectedShips.includes(slot.shipName));
