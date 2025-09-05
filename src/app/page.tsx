@@ -8,7 +8,7 @@ import YardSummary from '@/components/yard-summary';
 import ExcelUploader, { UploadedSlotData } from '@/components/excel-uploader';
 import MisplacedContainers from '@/components/misplaced-containers';
 import RevezamentoShips from '@/components/revezamento-ships';
-import { generateInitialGrid } from '@/data/layout';
+import { generateGridFromData } from '@/data/layout';
 import { useToast } from '@/hooks/use-toast';
 import {
   AlertDialog,
@@ -31,7 +31,7 @@ import YardChat from '@/components/yard-chat';
 
 
 export default function Home() {
-  const [slots, setSlots] = useState<Slot[]>(generateInitialGrid());
+  const [slots, setSlots] = useState<Slot[]>([]);
   const { toast } = useToast();
   const [pendingUpload, setPendingUpload] = useState<{ uploadedData: Map<string, UploadedSlotData>; currentlyBlockedSlots: Slot[] } | null>(null);
   const [keepBlockedSelection, setKeepBlockedSelection] = useState<Set<string>>(new Set());
@@ -149,85 +149,22 @@ export default function Home() {
   };
 
   const applyUpload = (uploadedData: Map<string, UploadedSlotData>, slotsToKeepBlocked: Slot[]) => {
-    const baseGrid = generateInitialGrid();
-    let updatedCount = 0;
-    let conflictCount = 0;
-    let notFoundCount = 0;
-    const blockedLabels = new Set(slotsToKeepBlocked.map(s => s.label));
-
-    const finalSlots = baseGrid.map(gridSlot => {
-      const uploadedSlotData = uploadedData.get(gridSlot.label);
-      
-      const isManuallyBlocked = blockedLabels.has(gridSlot.label);
-      
-      if (isManuallyBlocked && uploadedSlotData) {
-        conflictCount++;
-        return {
-          ...gridSlot, 
-          isBlocked: true,
-          available: false,
-          isConflict: true,
-          containerId: uploadedSlotData.containerId,
-          shipName: uploadedSlotData.shipName,
-          service: uploadedSlotData.service,
-          category: uploadedSlotData.category,
-          cargoType: uploadedSlotData.cargoType,
-        };
-      }
-
-      if (isManuallyBlocked) {
-        return {
-          ...gridSlot, 
-          isBlocked: true,
-          available: false,
-          containerId: undefined,
-          shipName: undefined,
-          service: undefined,
-          category: undefined,
-          cargoType: undefined,
-          isConflict: false,
-        };
-      }
-      
-      if (uploadedSlotData) {
-        updatedCount++;
-        return {
-          ...gridSlot,
-          available: false,
-          containerId: uploadedSlotData.containerId,
-          shipName: uploadedSlotData.shipName,
-          service: uploadedSlotData.service,
-          category: uploadedSlotData.category,
-          cargoType: uploadedSlotData.cargoType,
-          isBlocked: false, 
-          isConflict: false,
-        };
-      }
-
-      return gridSlot;
-    });
-
-    const gridLabels = new Set(baseGrid.map(s => s.label));
-    uploadedData.forEach((_, label) => {
-        if (!gridLabels.has(label)) {
-            notFoundCount++;
-        }
-    });
-
+    const { slots: finalSlots, stats } = generateGridFromData(uploadedData, slotsToKeepBlocked);
+    
     setSlots(finalSlots);
     setPendingUpload(null);
     setKeepBlockedSelection(new Set());
 
-    if (updatedCount === 0 && conflictCount === 0 && notFoundCount > 0) {
+    if (stats.updatedCount === 0 && stats.conflictCount === 0 && stats.notFoundCount > 0) {
        toast({
         variant: "destructive",
         title: "Nenhuma Posição Correspondente",
-        description: `Os dados foram carregados, mas ${notFoundCount} posições da planilha não existem no layout do pátio.`,
+        description: `Os dados foram carregados, mas ${stats.notFoundCount} posições da planilha não existem no layout do pátio.`,
       });
     } else {
        toast({
         title: "Sucesso!",
-        description: `${updatedCount} posições atualizadas. ${conflictCount > 0 ? `${conflictCount} conflitos.` : ''} ${notFoundCount > 0 ? `${notFoundCount} não encontradas.` : ''}`,
+        description: `${stats.updatedCount} posições atualizadas. ${stats.conflictCount > 0 ? `${stats.conflictCount} conflitos.` : ''}`,
       });
     }
   };
