@@ -87,9 +87,9 @@ export function generateGridFromData(
         if (!YARD_BLUEPRINT[block]) return;
 
         // Logic to handle 20ft vs 40ft modules
-        if (moduleNumber % 2 === 0) { // 40ft module
+        if (moduleNumber % 2 === 0) { // 40ft module found in data
             requiredModules.add(`${block}${label.substring(3, 5)}`);
-        } else { // 20ft module
+        } else { // 20ft module found in data
             // If a 20ft is present, we need to create it and its pair.
             const pairModuleNumber = moduleNumber - 1;
             const modulePadded = moduleNumber.toString().padStart(2, '0');
