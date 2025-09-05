@@ -12,7 +12,7 @@ export function generateInitialGrid(): Slot[] {
   // and odd-numbered ones are for 20ft containers, and they might occupy the same physical space.
   // We will generate slots only for the specified module numbers to represent the actual layout.
   const YARD_STRUCTURE: { [block: string]: { modules: number[]; maxHeight: number; streets: number } } = {
-    'A02': { modules: [6, 10, 14, 18, 26, 30, 34, 38, 42, 46], maxHeight: 5, streets: 6 },
+    'A02': { modules: [6, 10, 14, 18, 26, 30, 34, 38, 42, 46, 50, 54, 58, 62, 66, 70, 74, 78, 82], maxHeight: 5, streets: 6 },
     'A03': { modules: [6, 10, 14, 18, 26, 30, 34, 38, 42, 46], maxHeight: 5, streets: 6 },
     'A04': { modules: [6, 10, 14, 18, 26, 30, 34, 38, 42, 46], maxHeight: 5, streets: 6 },
     'A05': { modules: [6, 10, 14, 18, 30, 34, 38, 42, 46], maxHeight: 5, streets: 6 },
