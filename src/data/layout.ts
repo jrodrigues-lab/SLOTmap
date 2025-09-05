@@ -43,18 +43,21 @@ export function generateInitialGrid(): Slot[] {
           const streetPadded = street.toString().padStart(2, '0');
           const label = `${block}${modulePadded}${streetPadded}${height}`;
 
+          const isTestContainerPart1 = label === 'A020601A';
+          const isTestContainerPart2 = label === 'A020602A';
+
           finalSlots.push({
             id: `slot-layout-${idCounter++}`,
             label: label,
-            available: true,
+            available: !(isTestContainerPart1 || isTestContainerPart2),
             isBlocked: false,
             block: block,
             module: modulePadded,
             street: street.toString(),
             height: height,
-            containerId: undefined,
-            cargoType: undefined,
-            shipName: undefined,
+            containerId: (isTestContainerPart1 || isTestContainerPart2) ? 'TEST40FT' : undefined,
+            cargoType: (isTestContainerPart1 || isTestContainerPart2) ? 'dry' : undefined,
+            shipName: (isTestContainerPart1 || isTestContainerPart2) ? 'TEST_SHIP' : undefined,
             service: undefined,
             category: undefined,
           });
