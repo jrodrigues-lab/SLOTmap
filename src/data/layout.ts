@@ -8,6 +8,9 @@ export function generateInitialGrid(): Slot[] {
   let idCounter = 1;
 
   // Define the structure of the yard, with specific modules for each block.
+  // This structure now reflects the understanding that even-numbered modules are for 40ft containers,
+  // and odd-numbered ones are for 20ft containers, and they might occupy the same physical space.
+  // We will generate slots only for the specified module numbers to represent the actual layout.
   const YARD_STRUCTURE: { [block: string]: { modules: number[]; maxHeight: number; streets: number } } = {
     'A02': { modules: [6, 10, 14, 18, 26, 30, 34, 38, 42, 46], maxHeight: 5, streets: 6 },
     'A03': { modules: [6, 10, 14, 18, 26, 30, 34, 38, 42, 46], maxHeight: 5, streets: 6 },
@@ -43,21 +46,18 @@ export function generateInitialGrid(): Slot[] {
           const streetPadded = street.toString().padStart(2, '0');
           const label = `${block}${modulePadded}${streetPadded}${height}`;
 
-          const isTestContainerPart1 = label === 'A020601A';
-          const isTestContainerPart2 = label === 'A020602A';
-
           finalSlots.push({
             id: `slot-layout-${idCounter++}`,
             label: label,
-            available: !(isTestContainerPart1 || isTestContainerPart2),
+            available: true,
             isBlocked: false,
             block: block,
             module: modulePadded,
             street: street.toString(),
             height: height,
-            containerId: (isTestContainerPart1 || isTestContainerPart2) ? 'TEST40FT' : undefined,
-            cargoType: (isTestContainerPart1 || isTestContainerPart2) ? 'dry' : undefined,
-            shipName: (isTestContainerPart1 || isTestContainerPart2) ? 'TEST_SHIP' : undefined,
+            containerId: undefined,
+            cargoType: undefined,
+            shipName: undefined,
             service: undefined,
             category: undefined,
           });
