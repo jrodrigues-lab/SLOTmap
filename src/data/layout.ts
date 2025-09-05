@@ -86,12 +86,14 @@ export function generateGridFromData(
         
         if (!YARD_BLUEPRINT[block]) return;
 
-        // Logic to handle 20ft vs 40ft modules
-        if (moduleNumber % 2 === 0) { // 40ft module found in data
+        // Your logic: A 40ft module (even number) consists of two 20ft modules (odd numbers).
+        // e.g., 40ft module "50" is made of 20ft modules "49" and "51".
+        if (moduleNumber % 2 === 0) { // 40ft module found in data (e.g., 50)
             requiredModules.add(`${block}${label.substring(3, 5)}`);
-        } else { // 20ft module found in data
-            // If a 20ft is present, we need to create it and its pair.
-            const pairModuleNumber = moduleNumber - 1;
+        } else { // 20ft module found in data (e.g., 51)
+            // We need to create it and its pair.
+            // If we find 51, its pair is 49.
+            const pairModuleNumber = moduleNumber - 2; 
             const modulePadded = moduleNumber.toString().padStart(2, '0');
             const pairModulePadded = pairModuleNumber.toString().padStart(2, '0');
             requiredModules.add(`${block}${modulePadded}`);
