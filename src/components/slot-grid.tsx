@@ -248,10 +248,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                     const totalOperationalSlots = operationalSlots.length;
                     
                     const currentModuleNumber = moduleSlots[0]?.module;
-                    const revezamentoBlocks = ['A02', 'A03', 'A04', 'A05'];
-                    const revezamentoModules = ['42', '46'];
-                    
-                    const isRevezamentoModule = revezamentoBlocks.includes(blockKey) && revezamentoModules.includes(currentModuleNumber);
+                    const isEvenModule = parseInt(currentModuleNumber, 10) % 2 === 0;
 
                     return (
                       <div key={moduleKey} className="flex-shrink-0">
@@ -328,7 +325,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                         </div>
                         <div className={cn(
                           "text-center text-white p-1 rounded-b-md font-mono text-[9px] leading-tight",
-                            isRevezamentoModule ? "bg-red-700" : "bg-primary"
+                           isEvenModule ? "bg-primary" : "bg-red-700"
                           )}>
                             <div className="font-bold text-[10px]">{moduleKey}</div>
                             <div className={cn(
