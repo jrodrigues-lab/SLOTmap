@@ -1,21 +1,22 @@
 
 "use client";
 
-import React, { useState } from 'react';
-import { useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
-import { HardDriveUpload, Snowflake, Box } from 'lucide-react';
+import { HardDriveUpload, Snowflake, Box, ChevronDown } from 'lucide-react';
 import { Progress } from './ui/progress';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Button } from './ui/button';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuSeparator } from './ui/dropdown-menu';
+
 
 interface YardSummaryProps {
   slots: Slot[];
 }
 
 export default function YardSummary({ slots }: YardSummaryProps) {
-  const [blockFilter, setBlockFilter] = useState('all');
+  const [blockFilter, setBlockFilter] = useState<string[]>([]);
 
   const summary = useMemo(() => {
     const operationalSlots = slots.filter(s => s.height !== 'E');
@@ -84,13 +85,27 @@ export default function YardSummary({ slots }: YardSummaryProps) {
       sortedBlocks,
     };
   }, [slots]);
+  
+  const handleBlockSelectionChange = (block: string) => {
+    setBlockFilter(prev => {
+        const newSelection = [...prev];
+        const blockIndex = newSelection.indexOf(block);
+
+        if (blockIndex > -1) {
+            newSelection.splice(blockIndex, 1);
+        } else {
+            newSelection.push(block);
+        }
+        return newSelection.sort();
+    });
+  };
 
   const filteredBlockKeys = useMemo(() => {
     if (!summary) return [];
-    if (blockFilter === 'all') {
+    if (blockFilter.length === 0) {
       return summary.sortedBlocks;
     }
-    return summary.sortedBlocks.filter(key => key === blockFilter);
+    return summary.sortedBlocks.filter(key => blockFilter.includes(key));
   }, [summary, blockFilter]);
 
   if (!summary) {
@@ -144,17 +159,48 @@ export default function YardSummary({ slots }: YardSummaryProps) {
                   <CardTitle>Detalhes por Bloco</CardTitle>
                   <CardDescription>Análise da ocupação em cada bloco por tipo de carga (excluindo fileira E).</CardDescription>
                 </div>
-                <Select value={blockFilter} onValueChange={setBlockFilter}>
-                  <SelectTrigger className="w-full sm:w-[180px]">
-                    <SelectValue placeholder="Filtrar Bloco..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos os Blocos</SelectItem>
-                    {summary.sortedBlocks.map(blockKey => (
-                       <SelectItem key={blockKey} value={blockKey}>{blockKey}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                      <Button variant="outline" className="w-full sm:w-[220px] justify-between h-8">
+                          <span className="truncate">
+                            {blockFilter.length === 0
+                              ? "Filtrar Blocos..."
+                              : `${blockFilter.length} bloco(s) selecionado(s)`}
+                          </span>
+                          <ChevronDown className="h-4 w-4 opacity-50" />
+                      </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-full sm:w-[220px] max-h-[300px] overflow-y-auto">
+                      <DropdownMenuLabel>Blocos Disponíveis</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                       {summary.sortedBlocks.map(block => (
+                        <DropdownMenuCheckboxItem
+                          key={block}
+                          checked={blockFilter.includes(block)}
+                          onSelect={(e) => {
+                            e.preventDefault();
+                            handleBlockSelectionChange(block);
+                          }}
+                        >
+                           <span className="truncate">{block}</span>
+                        </DropdownMenuCheckboxItem>
+                      ))}
+                      {blockFilter.length > 0 && (
+                          <>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuCheckboxItem
+                                  onSelect={(e) => {
+                                    e.preventDefault();
+                                    setBlockFilter([]);
+                                  }}
+                                  className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+                              >
+                                  Limpar Seleção
+                              </DropdownMenuCheckboxItem>
+                          </>
+                      )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
             </div>
         </CardHeader>
         <CardContent>
@@ -218,7 +264,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
                 }) : (
                    <TableRow>
                         <TableCell colSpan={7} className="h-24 text-center">
-                            Nenhum bloco encontrado.
+                            Nenhum bloco encontrado para o(s) filtro(s) selecionado(s).
                         </TableCell>
                     </TableRow>
                 )}
