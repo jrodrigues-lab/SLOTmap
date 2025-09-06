@@ -104,30 +104,27 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   const isAnyFilterActive = selectedShips.length > 0;
 
   const getStatsDisplay = (slotsForStats: Slot[]) => {
-    const poweredBlocksOnE = ['B03', 'B04', 'B05', 'C02', 'C03', 'C04'];
     const operationalSlots = slotsForStats.filter(s => s.height !== 'E');
 
-    // --- REEFER STATS ---
-    const reeferCapacity = operationalSlots.filter(s => 
-        (s.height === 'E' && poweredBlocksOnE.includes(s.block)) || (s.height !== 'E')
-    ).length;
-    const reeferOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'reefer').length;
-    const reeferBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'reefer').length;
-    const reeferAvailable = reeferCapacity - reeferOccupied - reeferBlocked;
+    // --- REEFER STATS (Modules 06-42) ---
+    const reeferCapacitySlots = operationalSlots.filter(s => {
+        const moduleNum = parseInt(s.module, 10);
+        return moduleNum >= 6 && moduleNum <= 42;
+    });
+    const reeferCapacity = reeferCapacitySlots.length;
+    const reeferOccupied = reeferCapacitySlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'reefer').length;
     const reeferOccupiedPercentage = reeferCapacity > 0 ? (reeferOccupied / reeferCapacity) * 100 : 0;
     
-    // --- DRY STATS ---
-    const dryCapacity = operationalSlots.length; // Dry can go anywhere operational
-    const dryOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'dry').length;
-    const dryBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'dry').length;
-    const dryAvailable = dryCapacity - dryOccupied - dryBlocked;
+    // --- DRY STATS (Modules 42+) ---
+    const dryCapacitySlots = operationalSlots.filter(s => parseInt(s.module, 10) >= 42);
+    const dryCapacity = dryCapacitySlots.length;
+    const dryOccupied = dryCapacitySlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'dry').length;
     const dryOccupiedPercentage = dryCapacity > 0 ? (dryOccupied / dryCapacity) * 100 : 0;
     
-    // Combined
+    // Combined stats for the footer cards
     const totalBlocked = operationalSlots.filter(s => s.isBlocked).length;
     const uniqueShipsInBlock = new Set(operationalSlots.filter(s => !s.available && s.shipName).map(s => s.shipName!));
     const nav = uniqueShipsInBlock.size;
-
 
     return (
       <div className="space-y-1">
