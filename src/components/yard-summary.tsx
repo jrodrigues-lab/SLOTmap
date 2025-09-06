@@ -1,6 +1,7 @@
 
 "use client";
 
+import * as React from 'react';
 import { useMemo, useState } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
@@ -219,5 +220,3 @@ export default function YardSummary({ slots }: YardSummaryProps) {
     </div>
   );
 }
-
-    
