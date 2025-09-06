@@ -16,17 +16,28 @@ export default function YardSummary({ slots }: YardSummaryProps) {
   const summary = useMemo(() => {
     const operationalSlots = slots.filter(s => s.height !== 'E');
     
-    // Early exit if no data is uploaded yet.
-    if (operationalSlots.length === 0 || operationalSlots.every(s => s.available && !s.isBlocked)) {
+    if (operationalSlots.length === 0) {
         return null;
     }
 
-    // General stats for the top cards
-    const totalCapacity = operationalSlots.length;
-    const occupied = operationalSlots.filter(s => !s.available && !s.isBlocked).length;
-    const available = operationalSlots.filter(s => s.available && !s.isBlocked).length;
-    const blocked = operationalSlots.filter(s => s.isBlocked).length;
-    const occupationPercentage = totalCapacity > 0 ? (occupied / totalCapacity) * 100 : 0;
+    // --- REEFER STATS (Modules 06-42) ---
+    const reeferCapacitySlots = operationalSlots.filter(s => {
+        const moduleNum = parseInt(s.module, 10);
+        return moduleNum >= 6 && moduleNum < 42;
+    });
+    const reeferCapacity = reeferCapacitySlots.length;
+    const reeferOccupied = reeferCapacitySlots.filter(s => !s.available && !s.isBlocked).length;
+    const reeferAvailable = reeferCapacitySlots.filter(s => s.available && !s.isBlocked).length;
+    const reeferBlocked = reeferCapacitySlots.filter(s => s.isBlocked).length;
+    const reeferOccupiedPercentage = reeferCapacity > 0 ? (reeferOccupied / reeferCapacity) * 100 : 0;
+
+    // --- DRY STATS (Modules 42+) ---
+    const dryCapacitySlots = operationalSlots.filter(s => parseInt(s.module, 10) >= 42);
+    const dryCapacity = dryCapacitySlots.length;
+    const dryOccupied = dryCapacitySlots.filter(s => !s.available && !s.isBlocked).length;
+    const dryAvailable = dryCapacitySlots.filter(s => s.available && !s.isBlocked).length;
+    const dryBlocked = dryCapacitySlots.filter(s => s.isBlocked).length;
+    const dryOccupiedPercentage = dryCapacity > 0 ? (dryOccupied / dryCapacity) * 100 : 0;
     
     // Per-block stats logic
     const blockStats = operationalSlots.reduce((acc, slot) => {
@@ -63,11 +74,20 @@ export default function YardSummary({ slots }: YardSummaryProps) {
     const sortedBlocks = Object.keys(blockStats).sort();
 
     return {
-      totalCapacity,
-      occupied,
-      available,
-      blocked,
-      occupationPercentage,
+      rh: {
+        capacity: reeferCapacity,
+        occupied: reeferOccupied,
+        available: reeferAvailable,
+        blocked: reeferBlocked,
+        occupationPercentage: reeferOccupiedPercentage,
+      },
+      dry: {
+        capacity: dryCapacity,
+        occupied: dryOccupied,
+        available: dryAvailable,
+        blocked: dryBlocked,
+        occupationPercentage: dryOccupiedPercentage,
+      },
       blockStats,
       sortedBlocks,
     };
@@ -90,6 +110,11 @@ export default function YardSummary({ slots }: YardSummaryProps) {
     );
   }
 
+  const totalCapacity = summary.rh.capacity + summary.dry.capacity;
+  const totalOccupied = summary.rh.occupied + summary.dry.occupied;
+  const totalAvailable = summary.rh.available + summary.dry.available;
+  const totalBlocked = summary.rh.blocked + summary.dry.blocked;
+
   return (
     <div className="space-y-4">
       <Card className="shadow-lg">
@@ -98,32 +123,42 @@ export default function YardSummary({ slots }: YardSummaryProps) {
           <CardDescription>Visão geral da capacidade e ocupação (excluindo fileira E).</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="mb-2">
-            <div className="flex justify-between items-center mb-1">
-              <span className="text-xs font-medium text-primary">Ocupação Total</span>
-              <span className="text-xs font-bold">{summary.occupationPercentage.toFixed(1)}%</span>
+          <div className="space-y-4">
+            <div>
+              <div className="flex justify-between items-center mb-1">
+                <span className="text-xs font-medium text-blue-500 flex items-center gap-1.5"><Snowflake className="h-3 w-3"/> Ocupação RH</span>
+                <span className="text-xs font-bold">{summary.rh.occupationPercentage.toFixed(1)}%</span>
+              </div>
+              <Progress value={summary.rh.occupationPercentage} className="h-2" />
             </div>
-            <Progress value={summary.occupationPercentage} className="h-2" />
+             <div>
+              <div className="flex justify-between items-center mb-1">
+                <span className="text-xs font-medium text-green-600 flex items-center gap-1.5"><Box className="h-3 w-3"/> Ocupação Dry</span>
+                <span className="text-xs font-bold">{summary.dry.occupationPercentage.toFixed(1)}%</span>
+              </div>
+              <Progress value={summary.dry.occupationPercentage} className="h-2" />
+            </div>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-center">
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-center mt-4">
             <div className="p-2 bg-muted rounded-lg">
               <Truck className="mx-auto h-5 w-5 text-muted-foreground mb-1" />
-              <p className="text-xl font-bold">{summary.totalCapacity}</p>
+              <p className="text-xl font-bold">{totalCapacity}</p>
               <p className="text-xs text-muted-foreground">Capacidade</p>
             </div>
             <div className="p-2 bg-muted rounded-lg">
               <AlertCircle className="mx-auto h-5 w-5 text-blue-500 mb-1" />
-              <p className="text-xl font-bold">{summary.occupied}</p>
+              <p className="text-xl font-bold">{totalOccupied}</p>
               <p className="text-xs text-muted-foreground">Ocupadas</p>
             </div>
             <div className="p-2 bg-muted rounded-lg">
               <CheckCircle className="mx-auto h-5 w-5 text-green-500 mb-1" />
-              <p className="text-xl font-bold">{summary.available}</p>
+              <p className="text-xl font-bold">{totalAvailable}</p>
               <p className="text-xs text-muted-foreground">Disponíveis</p>
             </div>
             <div className="p-2 bg-muted rounded-lg">
               <Ban className="mx-auto h-5 w-5 text-amber-500 mb-1" />
-              <p className="text-xl font-bold">{summary.blocked}</p>
+              <p className="text-xl font-bold">{totalBlocked}</p>
               <p className="text-xs text-muted-foreground">Bloqueadas</p>
             </div>
           </div>
