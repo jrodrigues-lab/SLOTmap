@@ -1,22 +1,19 @@
 
 "use client";
 
-import * as React from 'react';
-import { useMemo, useState } from 'react';
+import React from 'react';
+import { useMemo } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
-import { HardDriveUpload, Snowflake, Box, Search } from 'lucide-react';
+import { HardDriveUpload, Snowflake, Box } from 'lucide-react';
 import { Progress } from './ui/progress';
-import { Input } from './ui/input';
 
 interface YardSummaryProps {
   slots: Slot[];
 }
 
 export default function YardSummary({ slots }: YardSummaryProps) {
-  const [blockFilter, setBlockFilter] = useState('');
-
   const summary = useMemo(() => {
     const operationalSlots = slots.filter(s => s.height !== 'E');
     
@@ -71,10 +68,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
         dry: { total: number; occupied: number; available: number; blocked: number };
      }});
 
-    const sortedBlocks = Object.keys(blockStats)
-        .sort()
-        .filter(blockKey => blockKey.toLowerCase().includes(blockFilter.toLowerCase()));
-
+    const sortedBlocks = Object.keys(blockStats).sort();
 
     return {
       rh: {
@@ -86,7 +80,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
       blockStats,
       sortedBlocks,
     };
-  }, [slots, blockFilter]);
+  }, [slots]);
 
   if (!summary) {
     return (
@@ -136,15 +130,6 @@ export default function YardSummary({ slots }: YardSummaryProps) {
         <CardHeader>
           <CardTitle>Detalhes por Bloco</CardTitle>
            <CardDescription>Análise da ocupação em cada bloco por tipo de carga (excluindo fileira E).</CardDescription>
-            <div className="relative mt-2">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                    placeholder="Filtrar por bloco..."
-                    value={blockFilter}
-                    onChange={(e) => setBlockFilter(e.target.value)}
-                    className="pl-10"
-                />
-            </div>
         </CardHeader>
         <CardContent>
           <Table>
@@ -160,8 +145,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {summary.sortedBlocks.length > 0 ? (
-                summary.sortedBlocks.map(blockKey => {
+              {summary.sortedBlocks.map(blockKey => {
                     const blockData = summary.blockStats[blockKey];
                     const hasRhData = blockData.rh.total > 0;
                     const hasDryData = blockData.dry.total > 0;
@@ -205,14 +189,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
                         )}
                     </React.Fragment>
                     );
-                })
-              ) : (
-                <TableRow>
-                    <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
-                        Nenhum bloco encontrado para "{blockFilter}".
-                    </TableCell>
-                </TableRow>
-              )}
+                })}
             </TableBody>
           </Table>
         </CardContent>
