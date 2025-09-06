@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
-import { HardDriveUpload, CheckCircle, AlertCircle, Ban, Truck } from 'lucide-react';
+import { HardDriveUpload, CheckCircle, AlertCircle, Ban, Truck, Snowflake, Box } from 'lucide-react';
 import { Progress } from './ui/progress';
 
 interface YardSummaryProps {
@@ -15,36 +15,60 @@ interface YardSummaryProps {
 export default function YardSummary({ slots }: YardSummaryProps) {
   const summary = useMemo(() => {
     const operationalSlots = slots.filter(s => s.height !== 'E');
+    
+    // Early exit if no data is uploaded yet.
+    if (operationalSlots.length === 0 || operationalSlots.every(s => s.available && !s.isBlocked)) {
+        return null;
+    }
+
+    const reeferZoneSlots = operationalSlots.filter(s => {
+        const moduleNum = parseInt(s.module, 10);
+        return moduleNum >= 6 && moduleNum <= 42;
+    });
+
+    const dryZoneSlots = operationalSlots.filter(s => {
+        const moduleNum = parseInt(s.module, 10);
+        return moduleNum >= 42;
+    });
+
+    // General stats for the top cards
     const totalCapacity = operationalSlots.length;
     const occupied = operationalSlots.filter(s => !s.available && !s.isBlocked).length;
     const available = operationalSlots.filter(s => s.available && !s.isBlocked).length;
     const blocked = operationalSlots.filter(s => s.isBlocked).length;
     const occupationPercentage = totalCapacity > 0 ? (occupied / totalCapacity) * 100 : 0;
     
-    if (totalCapacity === available) { // No data uploaded yet
-      return null;
-    }
-
+    // Per-block stats logic
     const blockStats = operationalSlots.reduce((acc, slot) => {
-      const blockKey = slot.block;
-      if (!acc[blockKey]) {
-        acc[blockKey] = {
-          total: 0,
-          occupied: 0,
-          available: 0,
-          blocked: 0,
-        };
-      }
-      acc[blockKey].total++;
-      if (slot.isBlocked) {
-        acc[blockKey].blocked++;
-      } else if (slot.available) {
-        acc[blockKey].available++;
-      } else {
-        acc[blockKey].occupied++;
-      }
-      return acc;
-    }, {} as { [key: string]: { total: number; occupied: number; available: number; blocked: number } });
+        const blockKey = slot.block;
+        if (!acc[blockKey]) {
+            acc[blockKey] = {
+                rh: { total: 0, occupied: 0, available: 0, blocked: 0 },
+                dry: { total: 0, occupied: 0, available: 0, blocked: 0 },
+            };
+        }
+
+        const moduleNum = parseInt(slot.module, 10);
+        let typeKey: 'rh' | 'dry' | null = null;
+        
+        if(moduleNum >= 6 && moduleNum <= 42) typeKey = 'rh';
+        if(moduleNum >= 42) typeKey = 'dry';
+
+        if(typeKey){
+            acc[blockKey][typeKey].total++;
+             if (slot.isBlocked) {
+                acc[blockKey][typeKey].blocked++;
+            } else if (slot.available) {
+                acc[blockKey][typeKey].available++;
+            } else {
+                acc[blockKey][typeKey].occupied++;
+            }
+        }
+        return acc;
+    }, {} as { [key: string]: { 
+        rh: { total: number; occupied: number; available: number; blocked: number };
+        dry: { total: number; occupied: number; available: number; blocked: number };
+     }});
 
     const sortedBlocks = Object.keys(blockStats).sort();
 
@@ -119,13 +143,14 @@ export default function YardSummary({ slots }: YardSummaryProps) {
       <Card className="shadow-lg">
         <CardHeader>
           <CardTitle>Detalhes por Bloco</CardTitle>
-           <CardDescription>Análise da ocupação em cada bloco (excluindo fileira E).</CardDescription>
+           <CardDescription>Análise da ocupação em cada bloco por tipo de carga (excluindo fileira E).</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead className="w-[80px]">Bloco</TableHead>
+                <TableHead className="w-[50px]">Tipo</TableHead>
                 <TableHead>Ocupação</TableHead>
                 <TableHead className="text-right">Ocup.</TableHead>
                 <TableHead className="text-right">Disp.</TableHead>
@@ -135,22 +160,39 @@ export default function YardSummary({ slots }: YardSummaryProps) {
             </TableHeader>
             <TableBody>
               {summary.sortedBlocks.map(blockKey => {
-                const stats = summary.blockStats[blockKey];
-                const percentage = stats.total > 0 ? (stats.occupied / stats.total) * 100 : 0;
+                const blockData = summary.blockStats[blockKey];
+                const hasRhData = blockData.rh.total > 0;
+                const hasDryData = blockData.dry.total > 0;
+
                 return (
-                  <TableRow key={blockKey}>
-                    <TableCell className="font-mono text-xs font-medium">{blockKey}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <Progress value={percentage} className="h-1.5 w-20" />
-                        <span className="text-xs text-muted-foreground">{percentage.toFixed(0)}%</span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right text-xs font-medium text-blue-500">{stats.occupied}</TableCell>
-                    <TableCell className="text-right text-xs font-medium text-green-500">{stats.available}</TableCell>
-                    <TableCell className="text-right text-xs font-medium text-amber-500">{stats.blocked}</TableCell>
-                    <TableCell className="text-right text-xs font-bold">{stats.total}</TableCell>
-                  </TableRow>
+                  <>
+                    {hasRhData && (
+                        <TableRow key={`${blockKey}-rh`}>
+                            <TableCell className="font-mono text-xs font-medium" rowSpan={hasDryData ? 2 : 1}>{blockKey}</TableCell>
+                             <TableCell><Snowflake className="h-4 w-4 text-blue-500" title="Reefer (RH)"/></TableCell>
+                            <TableCell>
+                                <Progress value={(blockData.rh.occupied / blockData.rh.total) * 100} className="h-1.5 w-20" />
+                            </TableCell>
+                            <TableCell className="text-right text-xs font-medium text-blue-500">{blockData.rh.occupied}</TableCell>
+                            <TableCell className="text-right text-xs font-medium text-green-500">{blockData.rh.available}</TableCell>
+                            <TableCell className="text-right text-xs font-medium text-amber-500">{blockData.rh.blocked}</TableCell>
+                            <TableCell className="text-right text-xs font-bold">{blockData.rh.total}</TableCell>
+                        </TableRow>
+                    )}
+                    {hasDryData && (
+                         <TableRow key={`${blockKey}-dry`} className={hasRhData ? 'border-b-2' : ''}>
+                             {!hasRhData && <TableCell className="font-mono text-xs font-medium">{blockKey}</TableCell>}
+                             <TableCell><Box className="h-4 w-4 text-green-600" title="Dry"/></TableCell>
+                            <TableCell>
+                                <Progress value={(blockData.dry.occupied / blockData.dry.total) * 100} className="h-1.5 w-20" />
+                            </TableCell>
+                            <TableCell className="text-right text-xs font-medium text-blue-500">{blockData.dry.occupied}</TableCell>
+                            <TableCell className="text-right text-xs font-medium text-green-500">{blockData.dry.available}</TableCell>
+                            <TableCell className="text-right text-xs font-medium text-amber-500">{blockData.dry.blocked}</TableCell>
+                            <TableCell className="text-right text-xs font-bold">{blockData.dry.total}</TableCell>
+                        </TableRow>
+                    )}
+                  </>
                 );
               })}
             </TableBody>
