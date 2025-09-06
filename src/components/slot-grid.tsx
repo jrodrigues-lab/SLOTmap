@@ -123,7 +123,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
     
     // Combined stats for the footer cards
     const totalBlocked = operationalSlots.filter(s => s.isBlocked).length;
-    const uniqueShipsInBlock = new Set(operationalSlots.filter(s => !s.available && s.shipName).map(s => s.shipName!));
+    const uniqueShipsInBlock = new Set(slotsForStats.filter(s => !s.available && s.shipName).map(s => s.shipName!));
     const nav = uniqueShipsInBlock.size;
 
     return (
@@ -140,7 +140,6 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
         </div>
          <div className="flex flex-wrap items-center gap-1 border-t pt-1 mt-1">
              <StatCard title="Bloqueadas" value={totalBlocked} Icon={Ban} colorClass="text-amber-500" />
-             <StatCard title="Navios" value={nav} Icon={Ship} colorClass="text-purple-500" />
         </div>
       </div>
     );
