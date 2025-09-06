@@ -72,7 +72,15 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
     // First, find all relevant ships from all slots
     const allRelevantShipNames = new Set(
         slots
-            .filter(s => s.shipName && !s.shipName.includes('_') && s.shipName.toLowerCase() !== 'inbount' && s.shipName.toLowerCase() !== 'indtbn24001' && s.shipName.toLowerCase() !== 'revezamento' && s.containerId)
+            .filter(s => {
+                if (!s.shipName || !s.containerId) return false;
+                const lowerCaseShipName = s.shipName.toLowerCase();
+                // Exclude specific, non-ship categories
+                return lowerCaseShipName !== 'inbount' 
+                    && lowerCaseShipName !== 'indtbn24001' 
+                    && lowerCaseShipName !== 'revezamento' 
+                    && !s.shipName.includes('_');
+            })
             .map(s => s.shipName!)
     );
 
@@ -105,6 +113,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       for (let i = 0; i < stack.length; i++) {
         const currentSlot = stack[i];
         
+        // If the ship is not in our `data` map, it's one of the excluded ones, so we skip it.
         if (!currentSlot.shipName || !data[currentSlot.shipName]) continue;
 
         const containersAbove = stack.slice(0, i);
@@ -445,5 +454,3 @@ function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
         </div>
     );
 };
-
-    

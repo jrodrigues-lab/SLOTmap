@@ -7,7 +7,6 @@ import SlotGrid from '@/components/slot-grid';
 import YardSummary from '@/components/yard-summary';
 import ExcelUploader, { UploadedSlotData } from '@/components/excel-uploader';
 import MisplacedContainers from '@/components/misplaced-containers';
-import RevezamentoShips from '@/components/revezamento-ships';
 import { generateGridFromData } from '@/data/layout';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -75,8 +74,8 @@ export default function Home() {
               containerId: undefined,
               shipName: undefined,
               service: undefined,
-              cargoType: undefined,
               category: undefined,
+              cargoType: undefined,
               isConflict: false,
             };
           } else { // Occupying a slot
@@ -246,7 +245,6 @@ export default function Home() {
                     <header className="flex flex-col md:flex-row gap-2">
                          <ExcelUploader onDataUpload={handleDataUpload} />
                          <MisplacedContainers slots={slots} />
-                         <RevezamentoShips slots={slots} />
                     </header>
                     <div className="space-y-4">
                         <SlotGrid 
@@ -267,7 +265,6 @@ export default function Home() {
                       </div>
                       <aside className="md:w-1/3 lg:w-1/4 space-y-4">
                            <YardChat slots={slots} />
-                           <RevezamentoShips slots={slots} />
                            <MisplacedContainers slots={slots} />
                       </aside>
                   </div>
