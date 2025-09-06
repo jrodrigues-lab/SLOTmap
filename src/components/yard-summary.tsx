@@ -1,19 +1,22 @@
 
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useMemo } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { HardDriveUpload, Snowflake, Box } from 'lucide-react';
 import { Progress } from './ui/progress';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 interface YardSummaryProps {
   slots: Slot[];
 }
 
 export default function YardSummary({ slots }: YardSummaryProps) {
+  const [blockFilter, setBlockFilter] = useState('all');
+
   const summary = useMemo(() => {
     const operationalSlots = slots.filter(s => s.height !== 'E');
     
@@ -82,6 +85,14 @@ export default function YardSummary({ slots }: YardSummaryProps) {
     };
   }, [slots]);
 
+  const filteredBlockKeys = useMemo(() => {
+    if (!summary) return [];
+    if (blockFilter === 'all') {
+      return summary.sortedBlocks;
+    }
+    return summary.sortedBlocks.filter(key => key === blockFilter);
+  }, [summary, blockFilter]);
+
   if (!summary) {
     return (
         <Card className="shadow-lg">
@@ -128,8 +139,23 @@ export default function YardSummary({ slots }: YardSummaryProps) {
 
       <Card className="shadow-lg">
         <CardHeader>
-          <CardTitle>Detalhes por Bloco</CardTitle>
-           <CardDescription>Análise da ocupação em cada bloco por tipo de carga (excluindo fileira E).</CardDescription>
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+                <div>
+                  <CardTitle>Detalhes por Bloco</CardTitle>
+                  <CardDescription>Análise da ocupação em cada bloco por tipo de carga (excluindo fileira E).</CardDescription>
+                </div>
+                <Select value={blockFilter} onValueChange={setBlockFilter}>
+                  <SelectTrigger className="w-full sm:w-[180px]">
+                    <SelectValue placeholder="Filtrar Bloco..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos os Blocos</SelectItem>
+                    {summary.sortedBlocks.map(blockKey => (
+                       <SelectItem key={blockKey} value={blockKey}>{blockKey}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+            </div>
         </CardHeader>
         <CardContent>
           <Table>
@@ -145,7 +171,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {summary.sortedBlocks.map(blockKey => {
+              {filteredBlockKeys.length > 0 ? filteredBlockKeys.map(blockKey => {
                     const blockData = summary.blockStats[blockKey];
                     const hasRhData = blockData.rh.total > 0;
                     const hasDryData = blockData.dry.total > 0;
@@ -189,7 +215,13 @@ export default function YardSummary({ slots }: YardSummaryProps) {
                         )}
                     </React.Fragment>
                     );
-                })}
+                }) : (
+                   <TableRow>
+                        <TableCell colSpan={7} className="h-24 text-center">
+                            Nenhum bloco encontrado.
+                        </TableCell>
+                    </TableRow>
+                )}
             </TableBody>
           </Table>
         </CardContent>
