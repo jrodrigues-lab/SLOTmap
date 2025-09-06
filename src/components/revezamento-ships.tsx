@@ -28,7 +28,7 @@ export default function RevezamentoShips({ slots }: RevezamentoShipsProps) {
     const shipData: { [key: string]: { count: number; containers: { containerId: string; label: string }[] } } = {};
 
     const revezamentoSlots = slots.filter(slot => {
-        if (slot.available || !slot.shipName || !slot.containerId) return false;
+        if (slot.available || !slot.shipName || !slot.containerId || slot.shipName.toLowerCase() === 'revezamento') return false;
         
         const isRevezamentoBlock = revezamentoBlocks.includes(slot.block);
         const isRevezamentoModule = revezamentoModules.includes(slot.module);
@@ -113,3 +113,5 @@ export default function RevezamentoShips({ slots }: RevezamentoShipsProps) {
     </Card>
   );
 }
+
+    

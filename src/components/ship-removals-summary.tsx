@@ -72,7 +72,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
     // First, find all relevant ships from all slots
     const allRelevantShipNames = new Set(
         slots
-            .filter(s => s.shipName && !s.shipName.includes('_') && s.shipName.toLowerCase() !== 'inbount' && s.shipName.toLowerCase() !== 'indtbn24001' && s.containerId)
+            .filter(s => s.shipName && !s.shipName.includes('_') && s.shipName.toLowerCase() !== 'inbount' && s.shipName.toLowerCase() !== 'indtbn24001' && s.shipName.toLowerCase() !== 'revezamento' && s.containerId)
             .map(s => s.shipName!)
     );
 
@@ -445,3 +445,5 @@ function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
         </div>
     );
 };
+
+    
