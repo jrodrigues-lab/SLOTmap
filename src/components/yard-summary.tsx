@@ -21,16 +21,6 @@ export default function YardSummary({ slots }: YardSummaryProps) {
         return null;
     }
 
-    const reeferZoneSlots = operationalSlots.filter(s => {
-        const moduleNum = parseInt(s.module, 10);
-        return moduleNum >= 6 && moduleNum <= 42;
-    });
-
-    const dryZoneSlots = operationalSlots.filter(s => {
-        const moduleNum = parseInt(s.module, 10);
-        return moduleNum >= 42;
-    });
-
     // General stats for the top cards
     const totalCapacity = operationalSlots.length;
     const occupied = operationalSlots.filter(s => !s.available && !s.isBlocked).length;
@@ -51,7 +41,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
         const moduleNum = parseInt(slot.module, 10);
         let typeKey: 'rh' | 'dry' | null = null;
         
-        if(moduleNum >= 6 && moduleNum <= 42) typeKey = 'rh';
+        if(moduleNum >= 6 && moduleNum < 42) typeKey = 'rh';
         if(moduleNum >= 42) typeKey = 'dry';
 
         if(typeKey){
@@ -163,6 +153,9 @@ export default function YardSummary({ slots }: YardSummaryProps) {
                 const blockData = summary.blockStats[blockKey];
                 const hasRhData = blockData.rh.total > 0;
                 const hasDryData = blockData.dry.total > 0;
+                
+                const rhPercentage = blockData.rh.total > 0 ? (blockData.rh.occupied / blockData.rh.total) * 100 : 0;
+                const dryPercentage = blockData.dry.total > 0 ? (blockData.dry.occupied / blockData.dry.total) * 100 : 0;
 
                 return (
                   <>
@@ -171,7 +164,10 @@ export default function YardSummary({ slots }: YardSummaryProps) {
                             <TableCell className="font-mono text-xs font-medium" rowSpan={hasDryData ? 2 : 1}>{blockKey}</TableCell>
                              <TableCell><Snowflake className="h-4 w-4 text-blue-500" title="Reefer (RH)"/></TableCell>
                             <TableCell>
-                                <Progress value={(blockData.rh.occupied / blockData.rh.total) * 100} className="h-1.5 w-20" />
+                                <div className="flex items-center gap-2">
+                                    <Progress value={rhPercentage} className="h-1.5 w-20" />
+                                    <span className="text-xs font-mono text-muted-foreground w-10 text-right">{rhPercentage.toFixed(0)}%</span>
+                                </div>
                             </TableCell>
                             <TableCell className="text-right text-xs font-medium text-blue-500">{blockData.rh.occupied}</TableCell>
                             <TableCell className="text-right text-xs font-medium text-green-500">{blockData.rh.available}</TableCell>
@@ -180,11 +176,14 @@ export default function YardSummary({ slots }: YardSummaryProps) {
                         </TableRow>
                     )}
                     {hasDryData && (
-                         <TableRow key={`${blockKey}-dry`} className={hasRhData ? 'border-b-2' : ''}>
+                         <TableRow key={`${blockKey}-dry`} className={hasRhData ? 'border-t-0' : ''}>
                              {!hasRhData && <TableCell className="font-mono text-xs font-medium">{blockKey}</TableCell>}
                              <TableCell><Box className="h-4 w-4 text-green-600" title="Dry"/></TableCell>
                             <TableCell>
-                                <Progress value={(blockData.dry.occupied / blockData.dry.total) * 100} className="h-1.5 w-20" />
+                                <div className="flex items-center gap-2">
+                                    <Progress value={dryPercentage} className="h-1.5 w-20" />
+                                    <span className="text-xs font-mono text-muted-foreground w-10 text-right">{dryPercentage.toFixed(0)}%</span>
+                                </div>
                             </TableCell>
                             <TableCell className="text-right text-xs font-medium text-blue-500">{blockData.dry.occupied}</TableCell>
                             <TableCell className="text-right text-xs font-medium text-green-500">{blockData.dry.available}</TableCell>
