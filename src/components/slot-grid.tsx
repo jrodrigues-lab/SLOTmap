@@ -113,30 +113,32 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
     });
     const reeferCapacity = reeferCapacitySlots.length;
     const reeferOccupied = reeferCapacitySlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'reefer').length;
+    const reeferAvailable = reeferCapacitySlots.filter(s => s.available && !s.isBlocked).length;
     const reeferOccupiedPercentage = reeferCapacity > 0 ? (reeferOccupied / reeferCapacity) * 100 : 0;
     
     // --- DRY STATS (Modules 42+) ---
     const dryCapacitySlots = operationalSlots.filter(s => parseInt(s.module, 10) >= 42);
     const dryCapacity = dryCapacitySlots.length;
     const dryOccupied = dryCapacitySlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'dry').length;
+    const dryAvailable = dryCapacitySlots.filter(s => s.available && !s.isBlocked).length;
     const dryOccupiedPercentage = dryCapacity > 0 ? (dryOccupied / dryCapacity) * 100 : 0;
     
     // Combined stats for the footer cards
     const totalBlocked = operationalSlots.filter(s => s.isBlocked).length;
-    const uniqueShipsInBlock = new Set(slotsForStats.filter(s => !s.available && s.shipName).map(s => s.shipName!));
-    const nav = uniqueShipsInBlock.size;
-
+    
     return (
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-1">
             <div className="font-bold text-[9px] text-blue-600 flex items-center gap-1 min-w-[30px]"><Snowflake className="h-2.5 w-2.5" /> RH:</div>
             <StatCard title="Capacidade" value={reeferCapacity} Icon={Warehouse} />
             <StatCard title="% Ocupada" value={`${reeferOccupiedPercentage.toFixed(0)}%`} Icon={Percent} colorClass="text-blue-500" description={`${reeferOccupied} Ocup.`} />
+            <StatCard title="Disponíveis" value={reeferAvailable} Icon={CheckCircle} colorClass="text-green-500"/>
         </div>
         <div className="flex flex-wrap items-center gap-1">
             <div className="font-bold text-[9px] text-green-600 flex items-center gap-1 min-w-[30px]"><Box className="h-2.5 w-2.5" /> DRY:</div>
             <StatCard title="Capacidade" value={dryCapacity} Icon={Warehouse} />
             <StatCard title="% Ocupada" value={`${dryOccupiedPercentage.toFixed(0)}%`} Icon={Percent} colorClass="text-green-500" description={`${dryOccupied} Ocup.`} />
+            <StatCard title="Disponíveis" value={dryAvailable} Icon={CheckCircle} colorClass="text-green-500"/>
         </div>
          <div className="flex flex-wrap items-center gap-1 border-t pt-1 mt-1">
              <StatCard title="Bloqueadas" value={totalBlocked} Icon={Ban} colorClass="text-amber-500" />
