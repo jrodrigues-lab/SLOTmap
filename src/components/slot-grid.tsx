@@ -5,7 +5,7 @@ import React, { useState, useMemo } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import SlotComponent from "@/components/slot";
 import type { Slot } from "@/types";
-import { HardDriveUpload, Ship, Warehouse, Ban, CheckCircle, Percent, Trucks, icons, AlertCircle, ChevronDown, Circle, Snowflake, Box } from "lucide-react";
+import { HardDriveUpload, Ship, Warehouse, Ban, CheckCircle, Percent, Trucks, icons, AlertCircle, ChevronDown, Circle, Snowflake, Box, Blocks } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
@@ -53,6 +53,7 @@ const SELECTION_COLOR_PALETTE = [
 
 export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStreet, onBlockHeight }: SlotGridProps) {
   const [selectedShips, setSelectedShips] = useState<string[]>([]);
+  const [selectedBlocks, setSelectedBlocks] = useState<string[]>([]);
   
   const shipSelectionColors = useMemo(() => {
     const colors = new Map<string, string>();
@@ -75,6 +76,21 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
         return newSelection;
     });
   };
+
+  const handleBlockSelectionChange = (block: string) => {
+    setSelectedBlocks(prev => {
+        const newSelection = [...prev];
+        const blockIndex = newSelection.indexOf(block);
+
+        if (blockIndex > -1) {
+            newSelection.splice(blockIndex, 1);
+        } else {
+            newSelection.push(block);
+        }
+        return newSelection.sort();
+    });
+  };
+
 
   const getGridData = () => {
     if (slots.length === 0) return null;
@@ -100,8 +116,18 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   }
 
   const gridData = getGridData();
-  const showEmptyState = !gridData;
+  
   const isAnyFilterActive = selectedShips.length > 0;
+  const isBlockFilterActive = selectedBlocks.length > 0;
+  
+  const filteredBlockKeys = useMemo(() => {
+    if (!gridData) return [];
+    if (!isBlockFilterActive) return gridData.sortedBlockKeys;
+    return gridData.sortedBlockKeys.filter(key => selectedBlocks.includes(key));
+  }, [gridData, isBlockFilterActive, selectedBlocks]);
+
+  const showEmptyState = !gridData;
+
 
   const getStatsDisplay = (slotsForStats: Slot[]) => {
     const operationalSlots = slotsForStats.filter(s => s.height !== 'E');
@@ -109,7 +135,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
     // --- REEFER STATS (Modules 06-42) ---
     const reeferCapacitySlots = operationalSlots.filter(s => {
         const moduleNum = parseInt(s.module, 10);
-        return moduleNum >= 6 && moduleNum <= 42;
+        return moduleNum >= 6 && moduleNum < 42;
     });
     const reeferCapacity = reeferCapacitySlots.length;
     const reeferOccupied = reeferCapacitySlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'reefer').length;
@@ -155,60 +181,124 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
           Shift + Duplo Clique para bloquear. Use 'X' para bloquear uma rua e clique na letra da fileira para bloquear.
         </CardDescription>
         <div className="pt-2 border-t mt-2 space-y-2">
-            <div className="flex items-center gap-2 sm:gap-4 flex-wrap">
-              <Label className="flex items-center gap-2 font-semibold text-sm mr-2 shrink-0">
-                  <Ship className="h-4 w-4" />
-                  Filtrar por Navio:
-              </Label>
-              
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="w-full sm:w-[280px] justify-between h-8">
-                        <span className="truncate">
-                          {selectedShips.length === 0
-                            ? "Selecione um ou mais navios..."
-                            : `${selectedShips.length} navio(s) selecionado(s)`}
-                        </span>
-                        <ChevronDown className="h-4 w-4 opacity-50" />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-full sm:w-[280px] max-h-[300px] overflow-y-auto">
-                    <DropdownMenuLabel>Navios Disponíveis</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                     {uniqueShips.map(ship => (
-                      <DropdownMenuCheckboxItem
-                        key={ship}
-                        checked={selectedShips.includes(ship)}
-                        onSelect={(e) => {
-                          e.preventDefault();
-                          handleShipSelectionChange(ship);
-                        }}
-                      >
-                        <div className="flex items-center gap-2">
-                           <div className="h-2 w-2 rounded-full" style={{ backgroundColor: shipSelectionColors.get(ship) || 'hsl(var(--muted))' }}/>
-                           <span className="truncate">{ship}</span>
-                        </div>
-                      </DropdownMenuCheckboxItem>
-                    ))}
-                    {selectedShips.length > 0 && (
-                        <>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuCheckboxItem
-                                onSelect={(e) => {
-                                  e.preventDefault();
-                                  setSelectedShips([]);
-                                }}
-                                className="text-destructive focus:bg-destructive/10 focus:text-destructive"
-                            >
-                                Limpar Seleção
-                            </DropdownMenuCheckboxItem>
-                        </>
-                    )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-              {isAnyFilterActive && (
-                  <div className="flex items-center gap-2 flex-wrap">
-                      {selectedShips.map((ship, index) => (
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 flex-wrap">
+              <div className="flex items-center gap-2">
+                <Label className="flex items-center gap-2 font-semibold text-sm mr-2 shrink-0">
+                    <Blocks className="h-4 w-4" />
+                    Filtrar Blocos:
+                </Label>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                      <Button variant="outline" className="w-full sm:w-[220px] justify-between h-8">
+                          <span className="truncate">
+                            {selectedBlocks.length === 0
+                              ? "Exibindo todos os blocos"
+                              : `${selectedBlocks.length} bloco(s) selecionado(s)`}
+                          </span>
+                          <ChevronDown className="h-4 w-4 opacity-50" />
+                      </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-full sm:w-[220px] max-h-[300px] overflow-y-auto">
+                      <DropdownMenuLabel>Blocos Disponíveis</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                       {gridData?.sortedBlockKeys.map(block => (
+                        <DropdownMenuCheckboxItem
+                          key={block}
+                          checked={selectedBlocks.includes(block)}
+                          onSelect={(e) => {
+                            e.preventDefault();
+                            handleBlockSelectionChange(block);
+                          }}
+                        >
+                           <span className="truncate">{block}</span>
+                        </DropdownMenuCheckboxItem>
+                      ))}
+                      {selectedBlocks.length > 0 && (
+                          <>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuCheckboxItem
+                                  onSelect={(e) => {
+                                    e.preventDefault();
+                                    setSelectedBlocks([]);
+                                  }}
+                                  className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+                              >
+                                  Limpar Seleção
+                              </DropdownMenuCheckboxItem>
+                          </>
+                      )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Label className="flex items-center gap-2 font-semibold text-sm mr-2 shrink-0">
+                    <Ship className="h-4 w-4" />
+                    Filtrar Navios:
+                </Label>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                      <Button variant="outline" className="w-full sm:w-[220px] justify-between h-8">
+                          <span className="truncate">
+                            {selectedShips.length === 0
+                              ? "Nenhum navio selecionado"
+                              : `${selectedShips.length} navio(s) selecionado(s)`}
+                          </span>
+                          <ChevronDown className="h-4 w-4 opacity-50" />
+                      </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-full sm:w-[220px] max-h-[300px] overflow-y-auto">
+                      <DropdownMenuLabel>Navios Disponíveis</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                       {uniqueShips.map(ship => (
+                        <DropdownMenuCheckboxItem
+                          key={ship}
+                          checked={selectedShips.includes(ship)}
+                          onSelect={(e) => {
+                            e.preventDefault();
+                            handleShipSelectionChange(ship);
+                          }}
+                        >
+                          <div className="flex items-center gap-2">
+                             <div className="h-2 w-2 rounded-full" style={{ backgroundColor: shipSelectionColors.get(ship) || 'hsl(var(--muted))' }}/>
+                             <span className="truncate">{ship}</span>
+                          </div>
+                        </DropdownMenuCheckboxItem>
+                      ))}
+                      {selectedShips.length > 0 && (
+                          <>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuCheckboxItem
+                                  onSelect={(e) => {
+                                    e.preventDefault();
+                                    setSelectedShips([]);
+                                  }}
+                                  className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+                              >
+                                  Limpar Seleção
+                              </DropdownMenuCheckboxItem>
+                          </>
+                      )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </div>
+             {(isAnyFilterActive || isBlockFilterActive) && (
+                  <div className="flex items-center gap-2 flex-wrap pt-2">
+                      {selectedBlocks.map((block) => (
+                          <Badge key={block} variant="secondary" className="flex gap-2 items-center text-xs pl-2 pr-1">
+                                <Blocks className="h-3 w-3" />
+                                {block}
+                                <button
+                                    onClick={() => handleBlockSelectionChange(block)}
+                                    className="ml-1 rounded-full hover:bg-muted-foreground/20 p-0.5"
+                                    aria-label={`Remover bloco ${block}`}
+                                >
+                                    <X className="h-3 w-3" />
+                                </button>
+                          </Badge>
+                      ))}
+                      {selectedShips.map((ship) => (
                           <Badge key={ship} variant="secondary" className="flex gap-2 items-center text-xs pl-2 pr-1">
                                 <div className="h-2 w-2 rounded-full" style={{ backgroundColor: shipSelectionColors.get(ship) }} />
                                 {ship}
@@ -223,7 +313,6 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                       ))}
                   </div>
               )}
-            </div>
         </div>
       </CardHeader>
       <CardContent>
@@ -239,7 +328,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
           </div>
         ) : (
           <div className="flex flex-col items-start gap-1 p-1">
-            {gridData.sortedBlockKeys.map(blockKey => {
+            {filteredBlockKeys.map(blockKey => {
               const blockModules = gridData.groupedByBlock[blockKey];
               const blockSlots = Object.values(blockModules).flat();
               const statsDisplay = getStatsDisplay(blockSlots);
@@ -364,9 +453,19 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                 </div>
               )
             })}
+             {filteredBlockKeys.length === 0 && isBlockFilterActive && (
+              <div className="flex flex-col items-center justify-center p-10 text-center text-muted-foreground">
+                  <h3 className="text-lg font-semibold">Nenhum Bloco Selecionado</h3>
+                  <p className="text-sm">
+                      Use o filtro acima para selecionar os blocos que deseja visualizar no mapa.
+                  </p>
+              </div>
+            )}
           </div>
         )}
       </CardContent>
     </Card>
   );
 }
+
+    
