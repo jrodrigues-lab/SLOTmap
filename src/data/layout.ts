@@ -36,6 +36,16 @@ const YARD_BLUEPRINT: { [block: string]: { maxHeight: number; streets: number } 
     'C02': { maxHeight: 6, streets: 6 },
     'C03': { maxHeight: 6, streets: 6 },
     'C04': { maxHeight: 6, streets: 6 },
+    'C05': { maxHeight: 5, streets: 6 },
+    'C06': { maxHeight: 5, streets: 6 },
+    'C07': { maxHeight: 5, streets: 6 },
+    'C08': { maxHeight: 5, streets: 6 },
+    'C09': { maxHeight: 5, streets: 6 },
+    'C10': { maxHeight: 5, streets: 6 },
+    'C11': { maxHeight: 5, streets: 6 },
+    'C12': { maxHeight: 5, streets: 6 },
+    'C13': { maxHeight: 5, streets: 6 },
+    'C14': { maxHeight: 5, streets: 6 },
 };
 
 const ALL_HEIGHTS = ['A', 'B', 'C', 'D', 'E', 'F'];
