@@ -10,7 +10,6 @@ import { Progress } from './ui/progress';
 import { Button } from './ui/button';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuSeparator } from './ui/dropdown-menu';
 import { getSlotZone } from '@/data/reefer-zones';
-import { Badge } from './ui/badge';
 
 interface YardSummaryProps {
   slots: Slot[];
@@ -201,30 +200,20 @@ export default function YardSummary({ slots }: YardSummaryProps) {
               </div>
               <Progress value={summary.dry.occupationPercentage} className="h-2" />
             </div>
-            <div className="border-t pt-4">
-                <div className="text-sm font-semibold flex items-center gap-1.5 mb-2">
-                    <CheckCircle className="h-4 w-4 text-green-600"/>
-                    <span>Stack Perfeita</span>
+            <div className="border-t pt-4 space-y-4">
+                 <div>
+                  <div className="flex justify-between items-center mb-1">
+                    <span className="text-sm font-medium text-green-600 flex items-center gap-1.5"><CheckCircle className="h-4 w-4"/> Stack Perfeita Dry</span>
+                    <span className="text-sm font-bold">{summary.perfectStacks.dry} ({summary.perfectStacks.dryPercentage.toFixed(1)}%)</span>
+                  </div>
+                  <Progress value={summary.perfectStacks.dryPercentage} className="h-2" />
                 </div>
-                <div className="flex flex-col gap-2">
-                     <div className="flex items-center gap-4">
-                        <Badge variant="secondary" className="bg-green-100 text-green-800 border-green-300 text-base py-1 px-3 w-24 justify-center">
-                            {summary.perfectStacks.dry} Dry
-                        </Badge>
-                        <div className="w-full flex items-center">
-                            <Progress value={summary.perfectStacks.dryPercentage} className="h-2 flex-grow" />
-                            <span className="text-xs font-bold w-12 text-right">{summary.perfectStacks.dryPercentage.toFixed(0)}%</span>
-                        </div>
-                     </div>
-                     <div className="flex items-center gap-4">
-                        <Badge variant="secondary" className="bg-blue-100 text-blue-800 border-blue-300 text-base py-1 px-3 w-24 justify-center">
-                            {summary.perfectStacks.reefer} RH
-                        </Badge>
-                         <div className="w-full flex items-center">
-                            <Progress value={summary.perfectStacks.reeferPercentage} className="h-2 flex-grow" />
-                            <span className="text-xs font-bold w-12 text-right">{summary.perfectStacks.reeferPercentage.toFixed(0)}%</span>
-                        </div>
-                     </div>
+                 <div>
+                  <div className="flex justify-between items-center mb-1">
+                    <span className="text-sm font-medium text-blue-500 flex items-center gap-1.5"><CheckCircle className="h-4 w-4"/> Stack Perfeita RH</span>
+                    <span className="text-sm font-bold">{summary.perfectStacks.reefer} ({summary.perfectStacks.reeferPercentage.toFixed(1)}%)</span>
+                  </div>
+                  <Progress value={summary.perfectStacks.reeferPercentage} className="h-2" />
                 </div>
             </div>
           </div>
