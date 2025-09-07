@@ -13,6 +13,7 @@ import { X } from "lucide-react";
 import { Separator } from "./ui/separator";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuSeparator, DropdownMenuLabel } from "./ui/dropdown-menu";
 import { Badge } from "./ui/badge";
+import { getSlotZone } from "@/data/reefer-zones";
 
 
 interface SlotGridProps {
@@ -132,24 +133,18 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   const getStatsDisplay = (slotsForStats: Slot[]) => {
     const operationalSlots = slotsForStats.filter(s => s.height !== 'E');
 
-    // --- REEFER STATS (Modules 06-42) ---
-    const reeferCapacitySlots = operationalSlots.filter(s => {
-        const moduleNum = parseInt(s.module, 10);
-        return moduleNum >= 6 && moduleNum < 42;
-    });
+    const reeferCapacitySlots = operationalSlots.filter(s => getSlotZone(s.block, s.module) === 'rh');
     const reeferCapacity = reeferCapacitySlots.length;
     const reeferOccupied = reeferCapacitySlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'reefer').length;
     const reeferAvailable = reeferCapacitySlots.filter(s => s.available && !s.isBlocked).length;
     const reeferOccupiedPercentage = reeferCapacity > 0 ? (reeferOccupied / reeferCapacity) * 100 : 0;
     
-    // --- DRY STATS (Modules 42+) ---
-    const dryCapacitySlots = operationalSlots.filter(s => parseInt(s.module, 10) >= 42);
+    const dryCapacitySlots = operationalSlots.filter(s => getSlotZone(s.block, s.module) === 'dry');
     const dryCapacity = dryCapacitySlots.length;
     const dryOccupied = dryCapacitySlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'dry').length;
     const dryAvailable = dryCapacitySlots.filter(s => s.available && !s.isBlocked).length;
     const dryOccupiedPercentage = dryCapacity > 0 ? (dryOccupied / dryCapacity) * 100 : 0;
     
-    // Combined stats for the footer cards
     const totalBlocked = operationalSlots.filter(s => s.isBlocked).length;
     
     return (
@@ -467,5 +462,3 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
     </Card>
   );
 }
-
-    

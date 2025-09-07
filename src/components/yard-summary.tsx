@@ -9,6 +9,7 @@ import { HardDriveUpload, Snowflake, Box, ChevronDown } from 'lucide-react';
 import { Progress } from './ui/progress';
 import { Button } from './ui/button';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuSeparator } from './ui/dropdown-menu';
+import { getSlotZone } from '@/data/reefer-zones';
 
 
 interface YardSummaryProps {
@@ -25,22 +26,16 @@ export default function YardSummary({ slots }: YardSummaryProps) {
         return null;
     }
 
-    // --- REEFER STATS (Modules 06-42) ---
-    const reeferCapacitySlots = operationalSlots.filter(s => {
-        const moduleNum = parseInt(s.module, 10);
-        return moduleNum >= 6 && moduleNum < 42;
-    });
+    const reeferCapacitySlots = operationalSlots.filter(s => getSlotZone(s.block, s.module) === 'rh');
     const reeferCapacity = reeferCapacitySlots.length;
     const reeferOccupied = reeferCapacitySlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'reefer').length;
     const reeferOccupiedPercentage = reeferCapacity > 0 ? (reeferOccupied / reeferCapacity) * 100 : 0;
 
-    // --- DRY STATS (Modules 42+) ---
-    const dryCapacitySlots = operationalSlots.filter(s => parseInt(s.module, 10) >= 42);
+    const dryCapacitySlots = operationalSlots.filter(s => getSlotZone(s.block, s.module) === 'dry');
     const dryCapacity = dryCapacitySlots.length;
     const dryOccupied = dryCapacitySlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'dry').length;
     const dryOccupiedPercentage = dryCapacity > 0 ? (dryOccupied / dryCapacity) * 100 : 0;
     
-    // Per-block stats logic
     const blockStats = operationalSlots.reduce((acc, slot) => {
         const blockKey = slot.block;
         if (!acc[blockKey]) {
@@ -50,20 +45,16 @@ export default function YardSummary({ slots }: YardSummaryProps) {
             };
         }
 
-        const moduleNum = parseInt(slot.module, 10);
-        let typeKey: 'rh' | 'dry' | null = null;
-        
-        if(moduleNum >= 6 && moduleNum < 42) typeKey = 'rh';
-        if(moduleNum >= 42) typeKey = 'dry';
+        const zone = getSlotZone(slot.block, slot.module);
 
-        if(typeKey){
-            acc[blockKey][typeKey].total++;
+        if(zone){
+            acc[blockKey][zone].total++;
              if (slot.isBlocked) {
-                acc[blockKey][typeKey].blocked++;
+                acc[blockKey][zone].blocked++;
             } else if (slot.available) {
-                acc[blockKey][typeKey].available++;
+                acc[blockKey][zone].available++;
             } else {
-                acc[blockKey][typeKey].occupied++;
+                acc[blockKey][zone].occupied++;
             }
         }
         return acc;
