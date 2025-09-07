@@ -16,7 +16,7 @@ const REEFER_ZONES: { [block: string]: { start: number; end: number } } = {
     'B06': { start: 26, end: 70 },
     'B07': { start: 26, end: 70 },
     'B08': { start: 26, end: 70 },
-    'C02': { start: 2, end: 62 },
+    'C02': { start: 2, end: 60 },
     'C03': { start: 2, end: 62 },
     'C04': { start: 2, end: 62 },
     'B15': { start: 14, end: 44 },
