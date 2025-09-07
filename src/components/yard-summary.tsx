@@ -70,8 +70,10 @@ export default function YardSummary({ slots }: YardSummaryProps) {
     // --- Perfect Stack Calculation ---
     const perfectStacksCount = { dry: 0, reefer: 0 };
     const stacks = new Map<string, Slot[]>();
-    slots.forEach(slot => {
-        if (!slot.containerId) return;
+    // Consider only occupied slots with a shipName for perfect stack calculation
+    const occupiedSlots = slots.filter(s => s.containerId && s.shipName);
+    
+    occupiedSlots.forEach(slot => {
         const stackKey = slot.label.slice(0, -1);
         if (!stacks.has(stackKey)) {
             stacks.set(stackKey, []);
@@ -83,6 +85,17 @@ export default function YardSummary({ slots }: YardSummaryProps) {
         stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(a.height) - HEIGHT_ORDER_DESC.indexOf(b.height));
     });
 
+    // We need to count total containers that are part of an export plan (have a shipName)
+    const totalExportContainers = { dry: 0, reefer: 0 };
+    occupiedSlots.forEach(slot => {
+         if (slot.cargoType === 'reefer') {
+            totalExportContainers.reefer++;
+        } else if (slot.cargoType === 'dry') {
+            totalExportContainers.dry++;
+        }
+    });
+
+
     stacks.forEach(stack => {
         for (let i = 0; i < stack.length; i++) {
             const currentSlot = stack[i];
@@ -90,6 +103,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
             if (!currentSlot.shipName) continue;
 
             const containersAbove = stack.slice(0, i);
+            // A stack is perfect for this container if no containers for OTHER ships are above it.
             const blockingContainers = containersAbove.filter(s => s.shipName !== currentSlot.shipName);
             
             if (blockingContainers.length === 0) {
@@ -98,6 +112,10 @@ export default function YardSummary({ slots }: YardSummaryProps) {
             }
         }
     });
+    
+    const perfectDryPercentage = totalExportContainers.dry > 0 ? (perfectStacksCount.dry / totalExportContainers.dry) * 100 : 0;
+    const perfectReeferPercentage = totalExportContainers.reefer > 0 ? (perfectStacksCount.reefer / totalExportContainers.reefer) * 100 : 0;
+
 
     return {
       rh: {
@@ -110,7 +128,12 @@ export default function YardSummary({ slots }: YardSummaryProps) {
         occupied: dryOccupied,
         capacity: dryCapacity,
       },
-      perfectStacks: perfectStacksCount,
+      perfectStacks: {
+          dry: perfectStacksCount.dry,
+          reefer: perfectStacksCount.reefer,
+          dryPercentage: perfectDryPercentage,
+          reeferPercentage: perfectReeferPercentage,
+      },
       blockStats,
       sortedBlocks,
     };
@@ -183,13 +206,25 @@ export default function YardSummary({ slots }: YardSummaryProps) {
                     <CheckCircle className="h-4 w-4 text-green-600"/>
                     <span>Stack Perfeita</span>
                 </div>
-                <div className="flex gap-4">
-                     <Badge variant="secondary" className="bg-green-100 text-green-800 border-green-300 text-base py-1 px-3">
-                       {summary.perfectStacks.dry} Dry
-                     </Badge>
-                     <Badge variant="secondary" className="bg-blue-100 text-blue-800 border-blue-300 text-base py-1 px-3">
-                       {summary.perfectStacks.reefer} RH
-                     </Badge>
+                <div className="flex flex-col gap-2">
+                     <div className="flex items-center gap-4">
+                        <Badge variant="secondary" className="bg-green-100 text-green-800 border-green-300 text-base py-1 px-3 w-24 justify-center">
+                            {summary.perfectStacks.dry} Dry
+                        </Badge>
+                        <div className="w-full flex items-center">
+                            <Progress value={summary.perfectStacks.dryPercentage} className="h-2 flex-grow" />
+                            <span className="text-xs font-bold w-12 text-right">{summary.perfectStacks.dryPercentage.toFixed(0)}%</span>
+                        </div>
+                     </div>
+                     <div className="flex items-center gap-4">
+                        <Badge variant="secondary" className="bg-blue-100 text-blue-800 border-blue-300 text-base py-1 px-3 w-24 justify-center">
+                            {summary.perfectStacks.reefer} RH
+                        </Badge>
+                         <div className="w-full flex items-center">
+                            <Progress value={summary.perfectStacks.reeferPercentage} className="h-2 flex-grow" />
+                            <span className="text-xs font-bold w-12 text-right">{summary.perfectStacks.reeferPercentage.toFixed(0)}%</span>
+                        </div>
+                     </div>
                 </div>
             </div>
           </div>
