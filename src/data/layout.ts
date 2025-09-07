@@ -99,28 +99,24 @@ export function generateGridFromData(
     let conflictCount = 0;
 
     // --- Step 1: Process uploaded data to determine the required layout ---
-    const requiredModules = new Set<string>(); // e.g., "A0205", "A0206"
-    
+    const requiredModules = new Set<string>(); // e.g., "A0205"
+
     uploadedData.forEach((data, label) => {
         const block = label.substring(0, 3);
         const moduleNumber = parseInt(label.substring(3, 5), 10);
         
         if (!YARD_BLUEPRINT[block]) return;
 
-        // Your logic: A 40ft module (even number) consists of two 20ft modules (odd numbers).
-        // e.g., 40ft module "50" is made of 20ft modules "49" and "51".
-        if (moduleNumber % 2 === 0) { // 40ft module found in data (e.g., 50)
-            requiredModules.add(`${block}${label.substring(3, 5)}`);
-        } else { // 20ft module found in data (e.g., 51)
-            // We need to create it and its pair.
-            // If we find 51, its pair is 49.
-            const pairModuleNumber = moduleNumber - 2; 
-            const modulePadded = moduleNumber.toString().padStart(2, '0');
-            const pairModulePadded = pairModuleNumber.toString().padStart(2, '0');
-            requiredModules.add(`${block}${modulePadded}`);
-            requiredModules.add(`${block}${pairModulePadded}`);
-        }
+        const moduleKey = `${block}${label.substring(3, 5)}`;
+        requiredModules.add(moduleKey);
+
+        // Your logic: A 40ft module (even number) implies the existence of two 20ft positions.
+        // We need to ensure the layout accounts for all positions based on the module numbers present.
+        // If an even number (40ft position) is found, its corresponding 20ft modules (e.g., 49 & 51 for position 50)
+        // are implicitly part of the structure, but we only need to generate based on the modules listed in the data.
+        // The key is to generate all slots for a module that appears in the data.
     });
+
 
     // --- Step 2: Build the grid based on the required modules ---
     requiredModules.forEach(moduleKey => {
