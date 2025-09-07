@@ -5,7 +5,7 @@ import { useState, useMemo, useRef } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Ship, Clipboard, Search, Info, Snowflake, Box, CheckCircle } from 'lucide-react';
+import { Ship, Clipboard, Search, Info } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -52,12 +52,6 @@ interface ShipData {
   };
 }
 
-interface PerfectStackCounts {
-    dry: number;
-    reefer: number;
-}
-
-
 const initialRemovalCounts = (): RemovalCounts => ({
   totalContainers: 0,
   removalsByCount: {},
@@ -72,9 +66,8 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
   const scrollAreaRef = useRef<HTMLDivElement | null>(null);
 
 
-  const { shipData, perfectStacks } = useMemo(() => {
+  const shipData = useMemo(() => {
     const data: { [shipName: string]: ShipData } = {};
-    const perfectStacksCount: PerfectStackCounts = { dry: 0, reefer: 0 };
     
     const allRelevantShipNames = new Set(
         slots
@@ -123,12 +116,10 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
         const containersAbove = stack.slice(0, i);
         const blockingContainers = containersAbove.filter(s => s.shipName !== currentSlot.shipName);
         const removals = blockingContainers.length;
-        const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
         
-        if (removals === 0) {
-            perfectStacksCount[cargoType]++;
-        } else {
+        if (removals > 0) {
             const shipName = currentSlot.shipName;
+            const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
             
             if (data[shipName]) {
                 const shipTypeInfo = data[shipName][cargoType];
@@ -171,17 +162,14 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       return true;
     });
 
-    return {
-        shipData: filteredData.sort(([nameA], [nameB]) => nameA.localeCompare(nameB)),
-        perfectStacks: perfectStacksCount
-    };
+    return filteredData.sort(([nameA], [nameB]) => nameA.localeCompare(nameB));
   }, [slots, shipFilter]);
   
   const hasAnyData = useMemo(() => {
       return shipData.length > 0;
   }, [shipData]);
 
-  if (!hasAnyData && perfectStacks.dry === 0 && perfectStacks.reefer === 0) {
+  if (!hasAnyData) {
     return (
       <Card className="shadow-lg">
         <CardHeader>
@@ -190,7 +178,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
             Análise de Remoções
           </CardTitle>
           <CardDescription>
-            Nenhum contêiner de embarque encontrado no pátio para análise.
+            Nenhum contêiner com remoções encontrado no pátio para análise.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -245,29 +233,13 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                 Análise de Remoções
                 </CardTitle>
                 <CardDescription>
-                Contêineres com remoções e em pilhas perfeitas (0 remoções).
+                  Contêineres de embarque que necessitam de remoções.
                 </CardDescription>
             </div>
-             <div className="flex flex-col gap-2 items-end">
-                <PdfExportButton 
-                    elementRef={() => cardRef.current} 
-                    fileName={`Analise_Remocoes_Completa.pdf`}
-                />
-                 <div className="flex flex-col items-end gap-1">
-                    <div className="text-xs font-semibold flex items-center gap-1">
-                        <CheckCircle className="h-3 w-3 text-green-600"/>
-                        <span>Pilhas Perfeitas</span>
-                    </div>
-                    <div className="flex gap-2">
-                         <Badge variant="secondary" className="bg-green-100 text-green-800 border-green-300">
-                           {perfectStacks.dry} Dry
-                         </Badge>
-                         <Badge variant="secondary" className="bg-blue-100 text-blue-800 border-blue-300">
-                           {perfectStacks.reefer} RH
-                         </Badge>
-                    </div>
-                 </div>
-            </div>
+            <PdfExportButton 
+                elementRef={() => cardRef.current} 
+                fileName={`Analise_Remocoes_Completa.pdf`}
+            />
         </div>
       </CardHeader>
       <CardContent>

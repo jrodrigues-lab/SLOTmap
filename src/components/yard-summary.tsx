@@ -5,16 +5,18 @@ import React, { useState, useMemo } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
-import { HardDriveUpload, Snowflake, Box, ChevronDown } from 'lucide-react';
+import { HardDriveUpload, Snowflake, Box, ChevronDown, CheckCircle } from 'lucide-react';
 import { Progress } from './ui/progress';
 import { Button } from './ui/button';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuSeparator } from './ui/dropdown-menu';
 import { getSlotZone } from '@/data/reefer-zones';
-
+import { Badge } from './ui/badge';
 
 interface YardSummaryProps {
   slots: Slot[];
 }
+
+const HEIGHT_ORDER_DESC = ['E', 'D', 'C', 'B', 'A'];
 
 export default function YardSummary({ slots }: YardSummaryProps) {
   const [blockFilter, setBlockFilter] = useState<string[]>([]);
@@ -65,6 +67,38 @@ export default function YardSummary({ slots }: YardSummaryProps) {
 
     const sortedBlocks = Object.keys(blockStats).sort();
 
+    // --- Perfect Stack Calculation ---
+    const perfectStacksCount = { dry: 0, reefer: 0 };
+    const stacks = new Map<string, Slot[]>();
+    slots.forEach(slot => {
+        if (!slot.containerId) return;
+        const stackKey = slot.label.slice(0, -1);
+        if (!stacks.has(stackKey)) {
+            stacks.set(stackKey, []);
+        }
+        stacks.get(stackKey)!.push(slot);
+    });
+
+    stacks.forEach(stackSlots => {
+        stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(a.height) - HEIGHT_ORDER_DESC.indexOf(b.height));
+    });
+
+    stacks.forEach(stack => {
+        for (let i = 0; i < stack.length; i++) {
+            const currentSlot = stack[i];
+            
+            if (!currentSlot.shipName) continue;
+
+            const containersAbove = stack.slice(0, i);
+            const blockingContainers = containersAbove.filter(s => s.shipName !== currentSlot.shipName);
+            
+            if (blockingContainers.length === 0) {
+                const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
+                perfectStacksCount[cargoType]++;
+            }
+        }
+    });
+
     return {
       rh: {
         occupationPercentage: reeferOccupiedPercentage,
@@ -76,6 +110,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
         occupied: dryOccupied,
         capacity: dryCapacity,
       },
+      perfectStacks: perfectStacksCount,
       blockStats,
       sortedBlocks,
     };
@@ -125,23 +160,37 @@ export default function YardSummary({ slots }: YardSummaryProps) {
       <Card className="shadow-lg">
         <CardHeader>
           <CardTitle>Estatísticas Gerais do Pátio</CardTitle>
-          <CardDescription>Visão geral da capacidade e ocupação (excluindo fileira E).</CardDescription>
+          <CardDescription>Visão geral da capacidade, ocupação e eficiência (excluindo fileira E).</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
             <div>
               <div className="flex justify-between items-center mb-1">
-                <span className="text-xs font-medium text-blue-500 flex items-center gap-1.5"><Snowflake className="h-3 w-3"/> Ocupação RH</span>
-                <span className="text-xs font-bold">{summary.rh.occupied} / {summary.rh.capacity} ({summary.rh.occupationPercentage.toFixed(1)}%)</span>
+                <span className="text-sm font-medium text-blue-500 flex items-center gap-1.5"><Snowflake className="h-4 w-4"/> Ocupação RH</span>
+                <span className="text-sm font-bold">{summary.rh.occupied} / {summary.rh.capacity} ({summary.rh.occupationPercentage.toFixed(1)}%)</span>
               </div>
               <Progress value={summary.rh.occupationPercentage} className="h-2" />
             </div>
              <div>
               <div className="flex justify-between items-center mb-1">
-                <span className="text-xs font-medium text-green-600 flex items-center gap-1.5"><Box className="h-3 w-3"/> Ocupação Dry</span>
-                <span className="text-xs font-bold">{summary.dry.occupied} / {summary.dry.capacity} ({summary.dry.occupationPercentage.toFixed(1)}%)</span>
+                <span className="text-sm font-medium text-green-600 flex items-center gap-1.5"><Box className="h-4 w-4"/> Ocupação Dry</span>
+                <span className="text-sm font-bold">{summary.dry.occupied} / {summary.dry.capacity} ({summary.dry.occupationPercentage.toFixed(1)}%)</span>
               </div>
               <Progress value={summary.dry.occupationPercentage} className="h-2" />
+            </div>
+            <div className="border-t pt-4">
+                <div className="text-sm font-semibold flex items-center gap-1.5 mb-2">
+                    <CheckCircle className="h-4 w-4 text-green-600"/>
+                    <span>Pilhas Perfeitas (0 Remoções)</span>
+                </div>
+                <div className="flex gap-4">
+                     <Badge variant="secondary" className="bg-green-100 text-green-800 border-green-300 text-base py-1 px-3">
+                       {summary.perfectStacks.dry} Dry
+                     </Badge>
+                     <Badge variant="secondary" className="bg-blue-100 text-blue-800 border-blue-300 text-base py-1 px-3">
+                       {summary.perfectStacks.reefer} RH
+                     </Badge>
+                </div>
             </div>
           </div>
         </CardContent>
