@@ -22,7 +22,11 @@ interface ServiceStat {
 export default function ServiceSummary({ slots }: ServiceSummaryProps) {
   const serviceStats = useMemo(() => {
     const stats: Record<string, ServiceStat> = {};
-    const occupiedSlots = slots.filter(s => s.containerId && s.service);
+    const occupiedSlots = slots.filter(s => 
+        s.containerId && 
+        s.service && 
+        s.category !== 'IMPRT'
+    );
 
     if (occupiedSlots.length === 0) {
         return null;
@@ -55,11 +59,11 @@ export default function ServiceSummary({ slots }: ServiceSummaryProps) {
             <Truck className="text-primary" />
             Resumo por Serviço
           </CardTitle>
-          <CardDescription>Nenhum contêiner com serviço definido encontrado no pátio.</CardDescription>
+          <CardDescription>Nenhum contêiner de exportação com serviço definido encontrado no pátio.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="text-center text-sm text-muted-foreground p-4 border-2 border-dashed rounded-lg">
-            Carregue uma planilha com a coluna 'Service' para ver a análise.
+            Carregue uma planilha com as colunas 'Service' e 'Category' para ver a análise.
           </div>
         </CardContent>
       </Card>
@@ -73,7 +77,7 @@ export default function ServiceSummary({ slots }: ServiceSummaryProps) {
             <Truck className="text-primary" />
             Resumo por Serviço
         </CardTitle>
-        <CardDescription>Total de contêineres em pátio agrupados por serviço.</CardDescription>
+        <CardDescription>Total de contêineres em pátio agrupados por serviço (excluindo categoria 'IMPRT').</CardDescription>
       </CardHeader>
       <CardContent>
         <ScrollArea className="h-[200px] pr-4">
