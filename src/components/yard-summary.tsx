@@ -68,9 +68,13 @@ export default function YardSummary({ slots }: YardSummaryProps) {
     return {
       rh: {
         occupationPercentage: reeferOccupiedPercentage,
+        occupied: reeferOccupied,
+        capacity: reeferCapacity,
       },
       dry: {
         occupationPercentage: dryOccupiedPercentage,
+        occupied: dryOccupied,
+        capacity: dryCapacity,
       },
       blockStats,
       sortedBlocks,
@@ -128,14 +132,14 @@ export default function YardSummary({ slots }: YardSummaryProps) {
             <div>
               <div className="flex justify-between items-center mb-1">
                 <span className="text-xs font-medium text-blue-500 flex items-center gap-1.5"><Snowflake className="h-3 w-3"/> Ocupação RH</span>
-                <span className="text-xs font-bold">{summary.rh.occupationPercentage.toFixed(1)}%</span>
+                <span className="text-xs font-bold">{summary.rh.occupied} / {summary.rh.capacity} ({summary.rh.occupationPercentage.toFixed(1)}%)</span>
               </div>
               <Progress value={summary.rh.occupationPercentage} className="h-2" />
             </div>
              <div>
               <div className="flex justify-between items-center mb-1">
                 <span className="text-xs font-medium text-green-600 flex items-center gap-1.5"><Box className="h-3 w-3"/> Ocupação Dry</span>
-                <span className="text-xs font-bold">{summary.dry.occupationPercentage.toFixed(1)}%</span>
+                <span className="text-xs font-bold">{summary.dry.occupied} / {summary.dry.capacity} ({summary.dry.occupationPercentage.toFixed(1)}%)</span>
               </div>
               <Progress value={summary.dry.occupationPercentage} className="h-2" />
             </div>
