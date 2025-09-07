@@ -5,7 +5,7 @@ import { useState, useMemo, useRef } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Ship, Clipboard, Search, Info, Snowflake, Box } from 'lucide-react';
+import { Ship, Clipboard, Search, Info, Snowflake, Box, CheckCircle } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -47,10 +47,16 @@ interface ShipData {
   dry: RemovalCounts;
   reefer: RemovalCounts;
   summary: {
-    dry: { count: number, removals: Record<number, number> };
-    reefer: { count: number, removals: Record<number, number> };
+    dry: { count: number; removals: Record<number, number> };
+    reefer: { count: number; removals: Record<number, number> };
   };
 }
+
+interface PerfectStackCounts {
+    dry: number;
+    reefer: number;
+}
+
 
 const initialRemovalCounts = (): RemovalCounts => ({
   totalContainers: 0,
@@ -66,16 +72,15 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
   const scrollAreaRef = useRef<HTMLDivElement | null>(null);
 
 
-  const shipData = useMemo(() => {
+  const { shipData, perfectStacks } = useMemo(() => {
     const data: { [shipName: string]: ShipData } = {};
+    const perfectStacksCount: PerfectStackCounts = { dry: 0, reefer: 0 };
     
-    // First, find all relevant ships from all slots
     const allRelevantShipNames = new Set(
         slots
             .filter(s => {
                 if (!s.shipName || !s.containerId) return false;
                 const lowerCaseShipName = s.shipName.toLowerCase();
-                // Exclude specific, non-ship categories
                 return lowerCaseShipName !== 'inbount' 
                     && lowerCaseShipName !== 'indtbn24001' 
                     && lowerCaseShipName !== 'revezamento' 
@@ -97,7 +102,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       
     const stacks = new Map<string, Slot[]>();
     slots.forEach(slot => {
-      if (!slot.containerId) return; // Only consider occupied slots for stacks
+      if (!slot.containerId) return;
       const stackKey = slot.label.slice(0, -1);
       if (!stacks.has(stackKey)) {
         stacks.set(stackKey, []);
@@ -113,20 +118,18 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       for (let i = 0; i < stack.length; i++) {
         const currentSlot = stack[i];
         
-        // If the ship is not in our `data` map, it's one of the excluded ones, so we skip it.
         if (!currentSlot.shipName || !data[currentSlot.shipName]) continue;
 
         const containersAbove = stack.slice(0, i);
-        
-        // A container needs removal if any container on top of it is for a different ship or has no ship
         const blockingContainers = containersAbove.filter(s => s.shipName !== currentSlot.shipName);
         const removals = blockingContainers.length;
+        const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
         
-        if (removals > 0) {
+        if (removals === 0) {
+            perfectStacksCount[cargoType]++;
+        } else {
             const shipName = currentSlot.shipName;
-            const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
             
-            // This check is important, ensures we only process relevant ships
             if (data[shipName]) {
                 const shipTypeInfo = data[shipName][cargoType];
                 
@@ -161,7 +164,6 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       shipInfo.reefer.containers.sort((a, b) => a.block.localeCompare(b.block) || a.label.localeCompare(b.label));
     });
 
-    // Now, filter the data for presentation
     const filteredData = Object.entries(data).filter(([shipName, shipInfo]) => {
       const totalRemovals = shipInfo.dry.containers.length + shipInfo.reefer.containers.length;
       if (totalRemovals === 0) return false;
@@ -169,14 +171,17 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
       return true;
     });
 
-    return filteredData.sort(([nameA], [nameB]) => nameA.localeCompare(nameB));
+    return {
+        shipData: filteredData.sort(([nameA], [nameB]) => nameA.localeCompare(nameB)),
+        perfectStacks: perfectStacksCount
+    };
   }, [slots, shipFilter]);
   
   const hasAnyData = useMemo(() => {
       return shipData.length > 0;
   }, [shipData]);
 
-  if (!hasAnyData) {
+  if (!hasAnyData && perfectStacks.dry === 0 && perfectStacks.reefer === 0) {
     return (
       <Card className="shadow-lg">
         <CardHeader>
@@ -185,12 +190,12 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
             Análise de Remoções
           </CardTitle>
           <CardDescription>
-            Nenhum contêiner com necessidade de remoção encontrado no pátio.
+            Nenhum contêiner de embarque encontrado no pátio para análise.
           </CardDescription>
         </CardHeader>
         <CardContent>
            <div className="text-center text-sm text-muted-foreground p-4 border-2 border-dashed rounded-lg">
-                O pátio não possui contêineres de embarque bloqueados.
+                Carregue uma planilha com navios para ver a análise.
             </div>
         </CardContent>
       </Card>
@@ -240,13 +245,29 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                 Análise de Remoções
                 </CardTitle>
                 <CardDescription>
-                Detalhes de contêineres que necessitam de remoções.
+                Contêineres com remoções e em pilhas perfeitas (0 remoções).
                 </CardDescription>
             </div>
-            <PdfExportButton 
-                elementRef={() => cardRef.current} 
-                fileName={`Analise_Remocoes_Completa.pdf`}
-            />
+             <div className="flex flex-col gap-2 items-end">
+                <PdfExportButton 
+                    elementRef={() => cardRef.current} 
+                    fileName={`Analise_Remocoes_Completa.pdf`}
+                />
+                 <div className="flex flex-col items-end gap-1">
+                    <div className="text-xs font-semibold flex items-center gap-1">
+                        <CheckCircle className="h-3 w-3 text-green-600"/>
+                        <span>Pilhas Perfeitas</span>
+                    </div>
+                    <div className="flex gap-2">
+                         <Badge variant="secondary" className="bg-green-100 text-green-800 border-green-300">
+                           {perfectStacks.dry} Dry
+                         </Badge>
+                         <Badge variant="secondary" className="bg-blue-100 text-blue-800 border-blue-300">
+                           {perfectStacks.reefer} RH
+                         </Badge>
+                    </div>
+                 </div>
+            </div>
         </div>
       </CardHeader>
       <CardContent>
@@ -298,7 +319,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                 </Accordion>
             ) : (
                 <div className="text-center text-sm text-muted-foreground p-4">
-                    Nenhum navio encontrado para o filtro "{shipFilter}".
+                    Nenhum navio com remoções encontrado para o filtro "{shipFilter}".
                 </div>
             )}
           </ScrollArea>
