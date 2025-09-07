@@ -24,8 +24,8 @@ export default function ServiceSummary({ slots }: ServiceSummaryProps) {
     const stats: Record<string, ServiceStat> = {};
     const occupiedSlots = slots.filter(s => 
         s.containerId && 
-        s.service && 
-        s.category !== 'IMPRT'
+        s.service &&
+        s.category !== 'IMPRT' // Only exclude if category is explicitly 'IMPRT'
     );
 
     if (occupiedSlots.length === 0) {
