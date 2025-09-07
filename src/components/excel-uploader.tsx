@@ -72,6 +72,7 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         
         const findHeader = (headers: string[], keywords: string[]) => {
             for (const header of headers) {
+                if (!header) continue;
                 const normalizedHeader = normalizeHeader(header);
                 for (const keyword of keywords) {
                     if (normalizedHeader.toLowerCase().includes(keyword.toLowerCase())) {
@@ -94,8 +95,8 @@ export default function ExcelUploader({ onDataUpload }: ExcelUploaderProps) {
         if (!containerHeader) throw new Error("Não foi possível encontrar uma coluna de 'Contêiner' ou 'Unit Nbr' na planilha.");
 
         jsonData.forEach((row) => {
-            const positionString = row[positionHeader] ? String(row[positionHeader]).trim() : null;
-            const containerId = row[containerHeader] ? String(row[containerHeader]).trim() : null;
+            const positionString = row[positionHeader!] ? String(row[positionHeader!]).trim() : null;
+            const containerId = row[containerHeader!] ? String(row[containerHeader!]).trim() : null;
 
             if (!positionString || !containerId) {
                 return; // Skip invalid rows
