@@ -181,7 +181,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
             <div className="border-t pt-4">
                 <div className="text-sm font-semibold flex items-center gap-1.5 mb-2">
                     <CheckCircle className="h-4 w-4 text-green-600"/>
-                    <span>Pilhas Perfeitas (0 Remoções)</span>
+                    <span>Stack Perfeita</span>
                 </div>
                 <div className="flex gap-4">
                      <Badge variant="secondary" className="bg-green-100 text-green-800 border-green-300 text-base py-1 px-3">
