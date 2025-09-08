@@ -286,8 +286,11 @@ export default function YardSummary({ slots }: YardSummaryProps) {
                     const hasRhData = blockData.rh.total > 0;
                     const hasDryData = blockData.dry.total > 0;
                     
-                    const rhPercentage = blockData.rh.total > 0 ? (blockData.rh.occupied / blockData.rh.total) * 100 : 0;
-                    const dryPercentage = blockData.dry.total > 0 ? (blockData.dry.occupied / blockData.dry.total) * 100 : 0;
+                    const rhOperationalCapacity = blockData.rh.total - blockData.rh.blocked;
+                    const dryOperationalCapacity = blockData.dry.total - blockData.dry.blocked;
+                    
+                    const rhPercentage = rhOperationalCapacity > 0 ? (blockData.rh.occupied / rhOperationalCapacity) * 100 : 0;
+                    const dryPercentage = dryOperationalCapacity > 0 ? (blockData.dry.occupied / dryOperationalCapacity) * 100 : 0;
 
                     return (
                     <React.Fragment key={blockKey}>
