@@ -16,7 +16,6 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
-import PdfExportButton from './pdf-export-button';
 
 
 interface ShipRemovalsSummaryProps {
@@ -62,8 +61,6 @@ const HEIGHT_ORDER_DESC = ['E', 'D', 'C', 'B', 'A'];
 
 export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps) {
   const [shipFilter, setShipFilter] = useState('');
-  const cardRef = useRef<HTMLDivElement | null>(null);
-  const scrollAreaRef = useRef<HTMLDivElement | null>(null);
 
 
   const shipData = useMemo(() => {
@@ -224,7 +221,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
 
 
   return (
-    <Card className="shadow-lg" ref={cardRef}>
+    <Card className="shadow-lg">
       <CardHeader>
         <div className="flex justify-between items-start">
             <div>
@@ -236,10 +233,6 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                   Contêineres de embarque que necessitam de remoções.
                 </CardDescription>
             </div>
-            <PdfExportButton 
-                elementRef={() => cardRef.current} 
-                fileName={`Analise_Remocoes_Completa.pdf`}
-            />
         </div>
       </CardHeader>
       <CardContent>
@@ -252,7 +245,7 @@ export default function ShipRemovalsSummary({ slots }: ShipRemovalsSummaryProps)
                 className="pl-10"
             />
         </div>
-        <ScrollArea className="h-[250px] pr-4" ref={scrollAreaRef}>
+        <ScrollArea className="h-[250px] pr-4">
             {shipData.length > 0 ? (
                 <Accordion type="multiple" className="w-full">
                   {shipData.map(([shipName, info]) => {
@@ -447,5 +440,3 @@ function RemovalsView({ counts, shipName, type }: RemovalsViewProps) {
         </div>
     );
 };
-
-    
