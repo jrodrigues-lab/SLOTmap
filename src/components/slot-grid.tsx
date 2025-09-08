@@ -121,7 +121,8 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   
   const filteredBlockKeys = useMemo(() => {
     if (!gridData) return [];
-    if (!isBlockFilterActive) return gridData.sortedBlockKeys;
+    // Only return keys if a filter is active
+    if (!isBlockFilterActive) return [];
     return gridData.sortedBlockKeys.filter(key => selectedBlocks.includes(key));
   }, [gridData, isBlockFilterActive, selectedBlocks]);
 
@@ -182,10 +183,10 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                 </Label>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                      <Button variant="outline" className="w-full sm:w-[220px] justify-between h-8">
+                      <Button variant="outline" className="w-full sm:w-[220px] justify-between h-8" disabled={!gridData}>
                           <span className="truncate">
                             {selectedBlocks.length === 0
-                              ? "Exibindo todos os blocos"
+                              ? "Selecionar blocos..."
                               : `${selectedBlocks.length} bloco(s) selecionado(s)`}
                           </span>
                           <ChevronDown className="h-4 w-4 opacity-50" />
@@ -231,7 +232,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                 </Label>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                      <Button variant="outline" className="w-full sm:w-[220px] justify-between h-8">
+                      <Button variant="outline" className="w-full sm:w-[220px] justify-between h-8" disabled={!gridData}>
                           <span className="truncate">
                             {selectedShips.length === 0
                               ? "Nenhum navio selecionado"
@@ -454,6 +455,15 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                   </p>
               </div>
             )}
+             {filteredBlockKeys.length === 0 && !isBlockFilterActive && (
+                <div className="flex flex-col items-center justify-center p-10 border-2 border-dashed rounded-lg text-center text-muted-foreground">
+                    <Blocks className="w-12 h-12 mb-4" />
+                    <h3 className="text-lg font-semibold">Selecione um Bloco</h3>
+                    <p className="text-sm">
+                        Para otimizar o desempenho, use o filtro acima para carregar e visualizar os blocos desejados.
+                    </p>
+                </div>
+             )}
           </div>
         )}
       </CardContent>
