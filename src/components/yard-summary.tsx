@@ -44,13 +44,15 @@ export default function YardSummary({ slots }: YardSummaryProps) {
         }
 
         const type = slot.cargoType === 'reefer' ? 'rh' : 'dry';
+        
+        // This check ensures we only process slots that are classified as either reefer or dry
         if (slot.cargoType) {
             acc[blockKey][type].total++;
              if (slot.isBlocked) {
                 acc[blockKey][type].blocked++;
             } else if (slot.available) {
                 acc[blockKey][type].available++;
-            } else {
+            } else { // It's occupied
                 acc[blockKey][type].occupied++;
             }
         }
@@ -304,9 +306,9 @@ export default function YardSummary({ slots }: YardSummaryProps) {
                                         <span className="text-xs font-mono text-muted-foreground w-10 text-right">{rhPercentage.toFixed(0)}%</span>
                                     </div>
                                 </TableCell>
-                                <TableCell className="text-right text-xs font-medium text-blue-500">{blockData.rh.occupied}</TableCell>
-                                <TableCell className="text-right text-xs font-medium text-green-500">{blockData.rh.available}</TableCell>
-                                <TableCell className="text-right text-xs font-medium text-amber-500">{blockData.rh.blocked}</TableCell>
+                                <TableCell className="text-right text-xs font-medium">{blockData.rh.occupied}</TableCell>
+                                <TableCell className="text-right text-xs font-medium">{blockData.rh.available}</TableCell>
+                                <TableCell className="text-right text-xs font-medium">{blockData.rh.blocked}</TableCell>
                                 <TableCell className="text-right text-xs font-bold">{blockData.rh.total}</TableCell>
                             </TableRow>
                         )}
@@ -320,9 +322,9 @@ export default function YardSummary({ slots }: YardSummaryProps) {
                                         <span className="text-xs font-mono text-muted-foreground w-10 text-right">{dryPercentage.toFixed(0)}%</span>
                                     </div>
                                 </TableCell>
-                                <TableCell className="text-right text-xs font-medium text-blue-500">{blockData.dry.occupied}</TableCell>
-                                <TableCell className="text-right text-xs font-medium text-green-500">{blockData.dry.available}</TableCell>
-                                <TableCell className="text-right text-xs font-medium text-amber-500">{blockData.dry.blocked}</TableCell>
+                                <TableCell className="text-right text-xs font-medium">{blockData.dry.occupied}</TableCell>
+                                <TableCell className="text-right text-xs font-medium">{blockData.dry.available}</TableCell>
+                                <TableCell className="text-right text-xs font-medium">{blockData.dry.blocked}</TableCell>
                                 <TableCell className="text-right text-xs font-bold">{blockData.dry.total}</TableCell>
                             </TableRow>
                         )}
