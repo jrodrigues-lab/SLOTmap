@@ -9,7 +9,10 @@ export interface Slot {
   street: string;
   height: string;
   containerId?: string;
-  cargoType?: 'reefer' | 'dry';
+  // This represents the capacity of the slot itself (e.g. a reefer-enabled slot)
+  cargoType?: 'reefer' | 'dry'; 
+  // This represents the type of the container in the slot, from the upload
+  containerCargoType?: 'reefer' | 'dry';
   shipName?: string;
   service?: string;
   category?: string;

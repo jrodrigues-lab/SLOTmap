@@ -136,14 +136,16 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   const filteredBlockKeys = useMemo(() => {
     if (!gridData) return [];
 
+    const allBlockKeys = gridData.sortedBlockKeys;
+
     // If no filters are active at all, return an empty array to show the placeholder.
     if (selectedBlocks.length === 0 && selectedShips.length === 0) {
         return [];
     }
 
-    const manuallySelectedBlocks = gridData.sortedBlockKeys.filter(key => selectedBlocks.includes(key));
+    const manuallySelectedBlocks = allBlockKeys.filter(key => selectedBlocks.includes(key));
     const hasManualBlockSelection = manuallySelectedBlocks.length > 0;
-    
+
     // If ships are selected, this is the primary filter driver.
     if (selectedShips.length > 0) {
         const blocksWithSelectedShips = new Set<string>();
@@ -180,18 +182,24 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   const getStatsDisplay = (slotsForStats: Slot[]) => {
     const operationalSlots = slotsForStats.filter(s => s.height !== 'E');
 
+    // Capacity is based on the pre-assigned cargoType of the slot itself.
     const reeferCapacity = operationalSlots.filter(s => s.cargoType === 'reefer').length;
-    const reeferOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'reefer').length;
-    const reeferBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'reefer').length;
-    const reeferAvailable = operationalSlots.filter(s => s.available && !s.isBlocked && s.cargoType === 'reefer').length;
-    const reeferOperationalCapacity = reeferCapacity - reeferBlocked;
-    const reeferOccupiedPercentage = reeferOperationalCapacity > 0 ? (reeferOccupied / reeferOperationalCapacity) * 100 : 0;
-    
     const dryCapacity = operationalSlots.filter(s => s.cargoType === 'dry').length;
-    const dryOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'dry').length;
+
+    // Occupation is based on the containerId being present.
+    const reeferOccupied = operationalSlots.filter(s => s.containerId && s.cargoType === 'reefer').length;
+    const dryOccupied = operationalSlots.filter(s => s.containerId && s.cargoType === 'dry').length;
+
+    const reeferBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'reefer').length;
     const dryBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'dry').length;
-    const dryAvailable = operationalSlots.filter(s => s.available && !s.isBlocked && s.cargoType === 'dry').length;
+    
+    const reeferOperationalCapacity = reeferCapacity - reeferBlocked;
     const dryOperationalCapacity = dryCapacity - dryBlocked;
+
+    const reeferAvailable = reeferOperationalCapacity - reeferOccupied;
+    const dryAvailable = dryOperationalCapacity - dryOccupied;
+
+    const reeferOccupiedPercentage = reeferOperationalCapacity > 0 ? (reeferOccupied / reeferOperationalCapacity) * 100 : 0;
     const dryOccupiedPercentage = dryOperationalCapacity > 0 ? (dryOccupied / dryOperationalCapacity) * 100 : 0;
     
     const totalBlocked = reeferBlocked + dryBlocked;

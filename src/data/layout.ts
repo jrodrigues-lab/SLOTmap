@@ -21,9 +21,9 @@ const YARD_BLUEPRINT: { [block: string]: { maxHeight: number; streets: number } 
     'A13': { maxHeight: 5, streets: 6 },
     'A14': { maxHeight: 5, streets: 6 },
     'B02': { maxHeight: 5, streets: 6 },
-    'B03': { maxHeight: 6, streets: 6 },
-    'B04': { maxHeight: 6, streets: 6 },
-    'B05': { maxHeight: 6, streets: 6 },
+    'B03': { maxHeight: 6, streets: 6 }, // Powered
+    'B04': { maxHeight: 6, streets: 6 }, // Powered
+    'B05': { maxHeight: 6, streets: 6 }, // Powered
     'B06': { maxHeight: 5, streets: 6 },
     'B07': { maxHeight: 5, streets: 6 },
     'B08': { maxHeight: 5, streets: 6 },
@@ -33,9 +33,9 @@ const YARD_BLUEPRINT: { [block: string]: { maxHeight: number; streets: number } 
     'B13': { maxHeight: 5, streets: 6 },
     'B14': { maxHeight: 5, streets: 6 },
     'B15': { maxHeight: 5, streets: 6 },
-    'C02': { maxHeight: 6, streets: 6 },
-    'C03': { maxHeight: 6, streets: 6 },
-    'C04': { maxHeight: 6, streets: 6 },
+    'C02': { maxHeight: 6, streets: 6 }, // Powered
+    'C03': { maxHeight: 6, streets: 6 }, // Powered
+    'C04': { maxHeight: 6, streets: 6 }, // Powered
     'C05': { maxHeight: 5, streets: 6 },
     'C06': { maxHeight: 5, streets: 6 },
     'C07': { maxHeight: 5, streets: 6 },
@@ -48,6 +48,7 @@ const YARD_BLUEPRINT: { [block: string]: { maxHeight: number; streets: number } 
     'C14': { maxHeight: 5, streets: 6 },
 };
 
+const POWERED_BLOCKS = ['B03', 'B04', 'B05', 'C02', 'C03', 'C04'];
 const ALL_HEIGHTS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 /**
@@ -64,6 +65,9 @@ function createSlotFromLabel(label: string, idCounter: number): Slot | null {
 
     if (!YARD_BLUEPRINT[block]) return null;
 
+    // Assign a base cargoType to every slot upon creation based on block power.
+    const initialCargoType = POWERED_BLOCKS.includes(block) ? 'reefer' : 'dry';
+
     return {
         id: `slot-layout-${idCounter}`,
         label: label,
@@ -74,7 +78,7 @@ function createSlotFromLabel(label: string, idCounter: number): Slot | null {
         street: parseInt(street, 10).toString(), // Store without leading zero
         height: height,
         containerId: undefined,
-        cargoType: undefined,
+        cargoType: initialCargoType, // All slots now have a base capacity type
         shipName: undefined,
         service: undefined,
         category: undefined,
@@ -162,7 +166,7 @@ export function generateGridFromData(
                 shipName: undefined,
                 service: undefined,
                 category: undefined,
-                cargoType: undefined,
+                // Do not override the base cargoType
                 isConflict: false,
             };
             // If it's also in the upload, it's a conflict
@@ -173,7 +177,8 @@ export function generateGridFromData(
                 finalSlot.shipName = uploadedSlotData.shipName;
                 finalSlot.service = uploadedSlotData.service;
                 finalSlot.category = uploadedSlotData.category;
-                finalSlot.cargoType = uploadedSlotData.cargoType;
+                // The cargoType from the sheet now represents the container, not the slot capacity
+                finalSlot.containerCargoType = uploadedSlotData.cargoType; 
             }
         } 
         // Case 2: Slot is in the uploaded data (and not manually blocked)
@@ -188,7 +193,8 @@ export function generateGridFromData(
                 shipName: uploadedSlotData.shipName,
                 service: uploadedSlotData.service,
                 category: uploadedSlotData.category,
-                cargoType: uploadedSlotData.cargoType,
+                 // The cargoType from the sheet now represents the container, not the slot capacity
+                containerCargoType: uploadedSlotData.cargoType,
             };
         }
 
