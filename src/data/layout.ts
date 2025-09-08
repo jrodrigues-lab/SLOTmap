@@ -107,18 +107,11 @@ export function generateGridFromData(
 
     uploadedData.forEach((data, label) => {
         const block = label.substring(0, 3);
-        const moduleNumber = parseInt(label.substring(3, 5), 10);
         
         if (!YARD_BLUEPRINT[block]) return;
 
         const moduleKey = `${block}${label.substring(3, 5)}`;
         requiredModules.add(moduleKey);
-
-        // Your logic: A 40ft module (even number) implies the existence of two 20ft positions.
-        // We need to ensure the layout accounts for all positions based on the module numbers present.
-        // If an even number (40ft position) is found, its corresponding 20ft modules (e.g., 49 & 51 for position 50)
-        // are implicitly part of the structure, but we only need to generate based on the modules listed in the data.
-        // The key is to generate all slots for a module that appears in the data.
     });
 
 
@@ -166,7 +159,6 @@ export function generateGridFromData(
                 shipName: undefined,
                 service: undefined,
                 category: undefined,
-                // Do not override the base cargoType
                 isConflict: false,
             };
             // If it's also in the upload, it's a conflict
@@ -177,7 +169,8 @@ export function generateGridFromData(
                 finalSlot.shipName = uploadedSlotData.shipName;
                 finalSlot.service = uploadedSlotData.service;
                 finalSlot.category = uploadedSlotData.category;
-                // The cargoType from the sheet now represents the container, not the slot capacity
+                // CRITICAL FIX: Update slot's own cargoType based on the container
+                finalSlot.cargoType = uploadedSlotData.cargoType;
                 finalSlot.containerCargoType = uploadedSlotData.cargoType; 
             }
         } 
@@ -193,7 +186,8 @@ export function generateGridFromData(
                 shipName: uploadedSlotData.shipName,
                 service: uploadedSlotData.service,
                 category: uploadedSlotData.category,
-                 // The cargoType from the sheet now represents the container, not the slot capacity
+                 // CRITICAL FIX: Update slot's own cargoType based on the container
+                cargoType: uploadedSlotData.cargoType,
                 containerCargoType: uploadedSlotData.cargoType,
             };
         }
