@@ -17,6 +17,8 @@ import { Badge } from "./ui/badge";
 interface SlotGridProps {
   slots: Slot[];
   uniqueShips: string[];
+  selectedBlocks: string[];
+  onSelectedBlocksChange: (blocks: string[]) => void;
   onToggleSlot: (slotId: string, event: React.MouseEvent) => void;
   onBlockStreet: (moduleId: string, street: string) => void;
   onBlockHeight: (moduleId: string, height: string) => void;
@@ -50,9 +52,8 @@ const SELECTION_COLOR_PALETTE = [
 ];
 
 
-export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStreet, onBlockHeight }: SlotGridProps) {
+export default function SlotGrid({ slots, uniqueShips, selectedBlocks, onSelectedBlocksChange, onToggleSlot, onBlockStreet, onBlockHeight }: SlotGridProps) {
   const [selectedShips, setSelectedShips] = useState<string[]>([]);
-  const [selectedBlocks, setSelectedBlocks] = useState<string[]>([]);
   
   const shipSelectionColors = useMemo(() => {
     const colors = new Map<string, string>();
@@ -77,17 +78,11 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   };
 
   const handleBlockSelectionChange = (block: string) => {
-    setSelectedBlocks(prev => {
-        const newSelection = [...prev];
-        const blockIndex = newSelection.indexOf(block);
-
-        if (blockIndex > -1) {
-            newSelection.splice(blockIndex, 1);
-        } else {
-            newSelection.push(block);
-        }
-        return newSelection.sort();
-    });
+    onSelectedBlocksChange(
+        selectedBlocks.includes(block)
+        ? selectedBlocks.filter(b => b !== block)
+        : [...selectedBlocks, block].sort()
+    );
   };
 
 
@@ -182,16 +177,14 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   const getStatsDisplay = (slotsForStats: Slot[]) => {
     const operationalSlots = slotsForStats.filter(s => s.height !== 'E');
 
-    // Capacity is based on the pre-assigned cargoType of the slot itself.
     const reeferCapacity = operationalSlots.filter(s => s.cargoType === 'reefer').length;
     const dryCapacity = operationalSlots.filter(s => s.cargoType === 'dry').length;
+    
+    const reeferOccupied = operationalSlots.filter(s => s.cargoType === 'reefer' && !s.available && !s.isBlocked).length;
+    const dryOccupied = operationalSlots.filter(s => s.cargoType === 'dry' && !s.available && !s.isBlocked).length;
 
-    // Occupation is based on the containerId being present.
-    const reeferOccupied = operationalSlots.filter(s => s.containerId && s.cargoType === 'reefer').length;
-    const dryOccupied = operationalSlots.filter(s => s.containerId && s.cargoType === 'dry').length;
-
-    const reeferBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'reefer').length;
-    const dryBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'dry').length;
+    const reeferBlocked = operationalSlots.filter(s => s.cargoType === 'reefer' && s.isBlocked).length;
+    const dryBlocked = operationalSlots.filter(s => s.cargoType === 'dry' && s.isBlocked).length;
     
     const reeferOperationalCapacity = reeferCapacity - reeferBlocked;
     const dryOperationalCapacity = dryCapacity - dryBlocked;
@@ -273,7 +266,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                               <DropdownMenuCheckboxItem
                                   onSelect={(e) => {
                                     e.preventDefault();
-                                    setSelectedBlocks([]);
+                                    onSelectedBlocksChange([]);
                                   }}
                                   className="text-destructive focus:bg-destructive/10 focus:text-destructive"
                               >

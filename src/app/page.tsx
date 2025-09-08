@@ -34,6 +34,7 @@ export default function Home() {
   const { toast } = useToast();
   const [pendingUpload, setPendingUpload] = useState<{ uploadedData: Map<string, UploadedSlotData>; currentlyBlockedSlots: Slot[] } | null>(null);
   const [keepBlockedSelection, setKeepBlockedSelection] = useState<Set<string>>(new Set());
+  const [selectedBlocks, setSelectedBlocks] = useState<string[]>([]);
 
   const handleToggleSlot = (slotId: string, event: React.MouseEvent) => {
     setSlots(prevSlots =>
@@ -253,6 +254,8 @@ export default function Home() {
                             onToggleSlot={handleToggleSlot} 
                             onBlockStreet={handleBlockStreet}
                             onBlockHeight={handleBlockHeight}
+                            selectedBlocks={selectedBlocks}
+                            onSelectedBlocksChange={setSelectedBlocks}
                         />
                     </div>
                 </div>
@@ -260,7 +263,7 @@ export default function Home() {
               <TabsContent value="summary">
                   <div className="flex flex-col md:flex-row gap-4">
                       <div className="flex-grow space-y-4">
-                          <YardSummary slots={slots} />
+                          <YardSummary slots={slots} selectedBlocks={selectedBlocks} />
                           <ServiceSummary slots={slots} />
                       </div>
                       <aside className="md:w-1/3 lg:w-1/4 space-y-4">

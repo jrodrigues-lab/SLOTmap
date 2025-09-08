@@ -5,20 +5,20 @@ import React, { useState, useMemo } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
-import { HardDriveUpload, Snowflake, Box, CheckCircle, Search } from 'lucide-react';
+import { HardDriveUpload, Snowflake, Box, CheckCircle, Search, Info } from 'lucide-react';
 import { Progress } from './ui/progress';
 import { Input } from './ui/input';
 import { ScrollArea } from './ui/scroll-area';
 
 interface YardSummaryProps {
   slots: Slot[];
+  selectedBlocks: string[];
 }
 
 const HEIGHT_ORDER_DESC = ['E', 'D', 'C', 'B', 'A'];
 
-export default function YardSummary({ slots }: YardSummaryProps) {
-  const [blockSearch, setBlockSearch] = useState('');
-
+export default function YardSummary({ slots, selectedBlocks }: YardSummaryProps) {
+  
   const summary = useMemo(() => {
     const operationalSlots = slots.filter(s => s.height !== 'E');
     
@@ -28,16 +28,16 @@ export default function YardSummary({ slots }: YardSummaryProps) {
 
     const reeferCapacity = operationalSlots.filter(s => s.cargoType === 'reefer').length;
     const reeferOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'reefer').length;
-    const reeferAvailable = operationalSlots.filter(s => s.available && !s.isBlocked && s.cargoType === 'reefer').length;
     const reeferBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'reefer').length;
     const reeferOperationalCapacity = reeferCapacity - reeferBlocked;
+    const reeferAvailable = reeferOperationalCapacity - reeferOccupied;
     const reeferOccupiedPercentage = reeferOperationalCapacity > 0 ? (reeferOccupied / reeferOperationalCapacity) * 100 : 0;
 
     const dryCapacity = operationalSlots.filter(s => s.cargoType === 'dry').length;
     const dryOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'dry').length;
-    const dryAvailable = operationalSlots.filter(s => s.available && !s.isBlocked && s.cargoType === 'dry').length;
     const dryBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'dry').length;
     const dryOperationalCapacity = dryCapacity - dryBlocked;
+    const dryAvailable = dryOperationalCapacity - dryOccupied;
     const dryOccupiedPercentage = dryOperationalCapacity > 0 ? (dryOccupied / dryOperationalCapacity) * 100 : 0;
     
     const blockStats = operationalSlots.reduce((acc, slot) => {
@@ -140,13 +140,10 @@ export default function YardSummary({ slots }: YardSummaryProps) {
   
   const filteredBlockKeys = useMemo(() => {
     if (!summary) return [];
-    if (!blockSearch) {
-      return summary.sortedBlocks;
-    }
     return summary.sortedBlocks.filter(key => 
-        key.toLowerCase().includes(blockSearch.toLowerCase())
+        selectedBlocks.includes(key)
     );
-  }, [summary, blockSearch]);
+  }, [summary, selectedBlocks]);
 
   if (!summary) {
     return (
@@ -164,6 +161,8 @@ export default function YardSummary({ slots }: YardSummaryProps) {
         </Card>
     );
   }
+
+  const showDetailsCard = selectedBlocks.length > 0;
 
   return (
     <div className="space-y-4">
@@ -217,97 +216,76 @@ export default function YardSummary({ slots }: YardSummaryProps) {
           </div>
         </CardContent>
       </Card>
-      <Card className="shadow-lg">
-          <CardHeader>
-              <CardTitle>Detalhes por Bloco</CardTitle>
-              <CardDescription>Análise de ocupação e disponibilidade para cada bloco.</CardDescription>
-              <div className="relative pt-2">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input 
-                      placeholder="Pesquisar Bloco..."
-                      value={blockSearch}
-                      onChange={(e) => setBlockSearch(e.target.value)}
-                      className="pl-10"
-                  />
-              </div>
-          </CardHeader>
-          <CardContent>
-            <ScrollArea className="h-[240px]">
-              <Table>
-                  <TableHeader>
-                      <TableRow>
-                          <TableHead className="w-[100px]">Bloco</TableHead>
-                          <TableHead className="w-[80px]">Tipo</TableHead>
-                          <TableHead>% Ocup.</TableHead>
-                          <TableHead className="text-right">O/D/B/T</TableHead>
-                      </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                      {filteredBlockKeys.length > 0 ? filteredBlockKeys.map(blockKey => {
-                          const blockData = summary.blockStats[blockKey];
-                          const hasRhData = blockData.rh.total > 0;
-                          const hasDryData = blockData.dry.total > 0;
-                          
-                          const rhOperationalCapacity = blockData.rh.total - blockData.rh.blocked;
-                          const rhPercentage = rhOperationalCapacity > 0 ? (blockData.rh.occupied / rhOperationalCapacity) * 100 : 0;
-                          
-                          const dryOperationalCapacity = blockData.dry.total - blockData.dry.blocked;
-                          const dryPercentage = dryOperationalCapacity > 0 ? (blockData.dry.occupied / dryOperationalCapacity) * 100 : 0;
-
-                          return (
-                              <React.Fragment key={blockKey}>
-                                  {hasRhData && (
-                                       <TableRow>
-                                          <TableCell className="font-medium">{blockKey}</TableCell>
-                                          <TableCell>
-                                              <span className="font-semibold text-blue-500">RH</span>
-                                          </TableCell>
-                                          <TableCell>
-                                              <div className="flex items-center gap-2">
-                                                  <Progress value={rhPercentage} className="h-1.5 w-16" />
-                                                  <span className="text-xs text-muted-foreground w-12 text-right">
-                                                      {rhPercentage.toFixed(1)}%
-                                                  </span>
-                                              </div>
-                                          </TableCell>
-                                          <TableCell className="text-right font-mono text-xs">
-                                              {`${blockData.rh.occupied}/${blockData.rh.available}/${blockData.rh.blocked}/${blockData.rh.total}`}
-                                          </TableCell>
-                                      </TableRow>
-                                  )}
-                                  {hasDryData && (
-                                       <TableRow>
-                                          <TableCell className="font-medium">{blockKey}</TableCell>
-                                          <TableCell>
-                                              <span className="font-semibold text-green-600">Dry</span>
-                                          </TableCell>
-                                          <TableCell>
-                                              <div className="flex items-center gap-2">
-                                                  <Progress value={dryPercentage} className="h-1.5 w-16" />
-                                                  <span className="text-xs text-muted-foreground w-12 text-right">
-                                                      {dryPercentage.toFixed(1)}%
-                                                  </span>
-                                              </div>
-                                          </TableCell>
-                                          <TableCell className="text-right font-mono text-xs">
-                                              {`${blockData.dry.occupied}/${blockData.dry.available}/${blockData.dry.blocked}/${blockData.dry.total}`}
-                                          </TableCell>
-                                      </TableRow>
-                                  )}
-                              </React.Fragment>
-                          );
-                      }) : (
+      {showDetailsCard && (
+        <Card className="shadow-lg">
+            <CardHeader>
+                <CardTitle>Detalhes por Bloco Selecionado</CardTitle>
+                <CardDescription>Análise de ocupação e disponibilidade para cada bloco selecionado no mapa.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ScrollArea className="h-[240px]">
+                <Table>
+                    <TableHeader>
                         <TableRow>
-                          <TableCell colSpan={4} className="h-24 text-center">
-                            Nenhum bloco encontrado para "{blockSearch}".
-                          </TableCell>
+                            <TableHead className="w-[80px]">Bloco</TableHead>
+                            <TableHead className="w-[70px]">Tipo</TableHead>
+                            <TableHead className="w-[100px] text-right">Ocupadas</TableHead>
+                            <TableHead className="w-[100px] text-right">Disponíveis</TableHead>
+                            <TableHead className="w-[100px] text-right">Bloqueadas</TableHead>
+                            <TableHead className="text-right">Total</TableHead>
                         </TableRow>
-                      )}
-                  </TableBody>
-              </Table>
-              </ScrollArea>
-          </CardContent>
-      </Card>
+                    </TableHeader>
+                    <TableBody>
+                        {filteredBlockKeys.length > 0 ? filteredBlockKeys.map(blockKey => {
+                            const blockData = summary.blockStats[blockKey];
+                            const hasRhData = blockData.rh.total > 0;
+                            const hasDryData = blockData.dry.total > 0;
+
+                            return (
+                                <React.Fragment key={blockKey}>
+                                    {hasRhData && (
+                                         <TableRow>
+                                            <TableCell className="font-medium">{blockKey}</TableCell>
+                                            <TableCell>
+                                                <span className="font-semibold text-blue-500">RH</span>
+                                            </TableCell>
+                                            <TableCell className="text-right font-mono">{blockData.rh.occupied}</TableCell>
+                                            <TableCell className="text-right font-mono text-green-600">{blockData.rh.available}</TableCell>
+                                            <TableCell className="text-right font-mono text-amber-500">{blockData.rh.blocked}</TableCell>
+                                            <TableCell className="text-right font-mono font-bold">{blockData.rh.total}</TableCell>
+                                        </TableRow>
+                                    )}
+                                    {hasDryData && (
+                                         <TableRow>
+                                            <TableCell className="font-medium">{blockKey}</TableCell>
+                                            <TableCell>
+                                                <span className="font-semibold text-green-600">Dry</span>
+                                            </TableCell>
+                                            <TableCell className="text-right font-mono">{blockData.dry.occupied}</TableCell>
+                                            <TableCell className="text-right font-mono text-green-600">{blockData.dry.available}</TableCell>
+                                            <TableCell className="text-right font-mono text-amber-500">{blockData.dry.blocked}</TableCell>
+                                            <TableCell className="text-right font-mono font-bold">{blockData.dry.total}</TableCell>
+                                        </TableRow>
+                                    )}
+                                </React.Fragment>
+                            );
+                        }) : (
+                          <TableRow>
+                            <TableCell colSpan={6} className="h-24 text-center">
+                                <div className="flex flex-col items-center justify-center text-muted-foreground">
+                                    <Info className="h-6 w-6 mb-2"/>
+                                    <p className="font-semibold">Nenhum bloco selecionado</p>
+                                    <p className="text-xs">Selecione um ou mais blocos no mapa para ver os detalhes aqui.</p>
+                                </div>
+                            </TableCell>
+                          </TableRow>
+                        )}
+                    </TableBody>
+                </Table>
+                </ScrollArea>
+            </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
