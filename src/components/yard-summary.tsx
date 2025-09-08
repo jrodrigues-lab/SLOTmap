@@ -45,7 +45,6 @@ export default function YardSummary({ slots }: YardSummaryProps) {
 
         const type = slot.cargoType === 'reefer' ? 'rh' : 'dry';
         
-        // This check ensures we only process slots that are classified as either reefer or dry
         if (slot.cargoType) {
             acc[blockKey][type].total++;
              if (slot.isBlocked) {
@@ -64,10 +63,8 @@ export default function YardSummary({ slots }: YardSummaryProps) {
 
     const sortedBlocks = Object.keys(blockStats).sort();
 
-    // --- Perfect Stack Calculation ---
     const perfectStacksCount = { dry: 0, reefer: 0 };
     const stacks = new Map<string, Slot[]>();
-    // Consider only occupied slots with a shipName for perfect stack calculation
     const occupiedSlots = slots.filter(s => s.containerId && s.shipName);
     
     occupiedSlots.forEach(slot => {
@@ -82,7 +79,6 @@ export default function YardSummary({ slots }: YardSummaryProps) {
         stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(a.height) - HEIGHT_ORDER_DESC.indexOf(b.height));
     });
 
-    // We need to count total containers that are part of an export plan (have a shipName)
     const totalExportContainers = { dry: 0, reefer: 0 };
     occupiedSlots.forEach(slot => {
          if (slot.cargoType === 'reefer') {
@@ -100,7 +96,6 @@ export default function YardSummary({ slots }: YardSummaryProps) {
             if (!currentSlot.shipName) continue;
 
             const containersAbove = stack.slice(0, i);
-            // A stack is perfect for this container if no containers for OTHER ships are above it.
             const blockingContainers = containersAbove.filter(s => s.shipName !== currentSlot.shipName);
             
             if (blockingContainers.length === 0) {
