@@ -289,20 +289,14 @@ export default function YardSummary({ slots }: YardSummaryProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredBlockKeys.length > 0 ? filteredBlockKeys.map(blockKey => {
+              {filteredBlockKeys.length > 0 ? filteredBlockKeys.flatMap(blockKey => {
                     const blockData = summary.blockStats[blockKey];
-                    const hasRhData = blockData.rh.total > 0;
-                    const hasDryData = blockData.dry.total > 0;
-                    
-                    const rhOperationalCapacity = blockData.rh.total - blockData.rh.blocked;
-                    const dryOperationalCapacity = blockData.dry.total - blockData.dry.blocked;
-                    
-                    const rhPercentage = rhOperationalCapacity > 0 ? (blockData.rh.occupied / rhOperationalCapacity) * 100 : 0;
-                    const dryPercentage = dryOperationalCapacity > 0 ? (blockData.dry.occupied / dryOperationalCapacity) * 100 : 0;
-
                     const rows = [];
 
-                    if (hasRhData) {
+                    // Render Reefer (RH) row if data exists
+                    if (blockData.rh.total > 0) {
+                      const rhOperationalCapacity = blockData.rh.total - blockData.rh.blocked;
+                      const rhPercentage = rhOperationalCapacity > 0 ? (blockData.rh.occupied / rhOperationalCapacity) * 100 : 0;
                       rows.push(
                         <TableRow key={`${blockKey}-rh`}>
                             <TableCell className="font-mono text-xs font-medium">{blockKey}</TableCell>
@@ -321,9 +315,12 @@ export default function YardSummary({ slots }: YardSummaryProps) {
                       );
                     }
 
-                    if (hasDryData) {
+                    // Render Dry row if data exists
+                    if (blockData.dry.total > 0) {
+                       const dryOperationalCapacity = blockData.dry.total - blockData.dry.blocked;
+                       const dryPercentage = dryOperationalCapacity > 0 ? (blockData.dry.occupied / dryOperationalCapacity) * 100 : 0;
                       rows.push(
-                         <TableRow key={`${blockKey}-dry`} className={hasRhData ? 'border-t-2 border-transparent' : ''}>
+                         <TableRow key={`${blockKey}-dry`}>
                             <TableCell className="font-mono text-xs font-medium">{blockKey}</TableCell>
                             <TableCell><Box className="h-4 w-4 text-green-600" title="Dry"/></TableCell>
                             <TableCell>
@@ -355,5 +352,3 @@ export default function YardSummary({ slots }: YardSummaryProps) {
     </div>
   );
 }
-
-    
