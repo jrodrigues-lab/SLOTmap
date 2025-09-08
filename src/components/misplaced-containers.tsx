@@ -13,6 +13,8 @@ import { ScrollArea } from './ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { getSlotZone } from '@/data/reefer-zones';
+
 
 interface MisplacedContainersProps {
   slots: Slot[];
@@ -40,8 +42,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
 
   const { groupedSlots, totalCount } = useMemo(() => {
     const filteredSlots = slots.filter(slot => {
-      const poweredBlocksOnE = ['B03', 'B04', 'B05', 'C02', 'C03', 'C04'];
-      const isMisplaced = slot.cargoType === 'reefer' && slot.height === 'E' && !poweredBlocksOnE.includes(slot.block);
+      const isMisplaced = slot.cargoType === 'reefer' && getSlotZone(slot.block, slot.module) === 'dry';
       if (!isMisplaced) return false;
 
       // Ship filter
@@ -129,8 +130,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
   
   const blockKeys = Object.keys(groupedSlots);
   const anyMisplaced = useMemo(() => slots.some(s => {
-    const poweredBlocksOnE = ['B03', 'B04', 'B05', 'C02', 'C03', 'C04'];
-    return s.cargoType === 'reefer' && s.height === 'E' && !poweredBlocksOnE.includes(s.block);
+    return s.cargoType === 'reefer' && getSlotZone(s.block, s.module) === 'dry';
   }), [slots]);
 
   return (
