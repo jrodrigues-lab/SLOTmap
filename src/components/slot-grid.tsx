@@ -119,12 +119,37 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   const isAnyFilterActive = selectedShips.length > 0;
   const isBlockFilterActive = selectedBlocks.length > 0;
   
-  const filteredBlockKeys = useMemo(() => {
+ const filteredBlockKeys = useMemo(() => {
     if (!gridData) return [];
-    // Only return keys if a filter is active
-    if (!isBlockFilterActive) return [];
-    return gridData.sortedBlockKeys.filter(key => selectedBlocks.includes(key));
-  }, [gridData, isBlockFilterActive, selectedBlocks]);
+
+    // If ships are selected, find the blocks they are in.
+    if (selectedShips.length > 0) {
+        const blocksWithSelectedShips = new Set<string>();
+        slots.forEach(slot => {
+            if (slot.shipName && selectedShips.includes(slot.shipName)) {
+                blocksWithSelectedShips.add(slot.block);
+            }
+        });
+        
+        const shipFilteredKeys = Array.from(blocksWithSelectedShips).sort();
+
+        // If block filter is also active, return the intersection
+        if (selectedBlocks.length > 0) {
+            return selectedBlocks; // Prioritize manual block selection
+        }
+        
+        return shipFilteredKeys;
+    }
+
+    // If only block filter is active, use that.
+    if (selectedBlocks.length > 0) {
+        return gridData.sortedBlockKeys.filter(key => selectedBlocks.includes(key));
+    }
+    
+    // If no filters are active, show nothing.
+    return [];
+
+  }, [gridData, selectedBlocks, selectedShips, slots]);
 
   const showEmptyState = !gridData;
 
@@ -447,20 +472,20 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
                 </div>
               )
             })}
-             {filteredBlockKeys.length === 0 && isBlockFilterActive && (
+             {filteredBlockKeys.length === 0 && (isBlockFilterActive || isAnyFilterActive) && (
               <div className="flex flex-col items-center justify-center p-10 text-center text-muted-foreground">
-                  <h3 className="text-lg font-semibold">Nenhum Bloco Selecionado</h3>
+                  <h3 className="text-lg font-semibold">Nenhum Bloco Encontrado</h3>
                   <p className="text-sm">
-                      Use o filtro acima para selecionar os blocos que deseja visualizar no mapa.
+                      Nenhum bloco corresponde aos filtros de navio selecionados.
                   </p>
               </div>
             )}
-             {filteredBlockKeys.length === 0 && !isBlockFilterActive && (
+             {filteredBlockKeys.length === 0 && !isBlockFilterActive && !isAnyFilterActive && (
                 <div className="flex flex-col items-center justify-center p-10 border-2 border-dashed rounded-lg text-center text-muted-foreground">
                     <Blocks className="w-12 h-12 mb-4" />
-                    <h3 className="text-lg font-semibold">Selecione um Bloco</h3>
+                    <h3 className="text-lg font-semibold">Selecione um Filtro</h3>
                     <p className="text-sm">
-                        Para otimizar o desempenho, use o filtro acima para carregar e visualizar os blocos desejados.
+                        Use os filtros de Bloco ou Navio acima para carregar e visualizar o mapa do pátio.
                     </p>
                 </div>
              )}
