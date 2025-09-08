@@ -30,13 +30,13 @@ export default function YardSummary({ slots }: YardSummaryProps) {
     const reeferOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'reefer').length;
     const reeferAvailable = operationalSlots.filter(s => s.available && !s.isBlocked && s.cargoType === 'reefer').length;
     const reeferBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'reefer').length;
-    const reeferOccupiedPercentage = reeferCapacity > 0 ? (reeferOccupied / (reeferCapacity - reeferBlocked)) * 100 : 0;
+    const reeferOccupiedPercentage = (reeferCapacity - reeferBlocked) > 0 ? (reeferOccupied / (reeferCapacity - reeferBlocked)) * 100 : 0;
 
     const dryCapacity = operationalSlots.filter(s => s.cargoType === 'dry').length;
     const dryOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'dry').length;
     const dryAvailable = operationalSlots.filter(s => s.available && !s.isBlocked && s.cargoType === 'dry').length;
     const dryBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'dry').length;
-    const dryOccupiedPercentage = dryCapacity > 0 ? (dryOccupied / (dryCapacity - dryBlocked)) * 100 : 0;
+    const dryOccupiedPercentage = (dryCapacity - dryBlocked) > 0 ? (dryOccupied / (dryCapacity - dryBlocked)) * 100 : 0;
     
     const blockStats = operationalSlots.reduce((acc, slot) => {
         const blockKey = slot.block;
@@ -47,9 +47,8 @@ export default function YardSummary({ slots }: YardSummaryProps) {
             };
         }
 
-        const type = slot.cargoType === 'reefer' ? 'rh' : 'dry';
-        
-        if (slot.cargoType) {
+        if (slot.cargoType === 'reefer' || slot.cargoType === 'dry') {
+            const type = slot.cargoType === 'reefer' ? 'rh' : 'dry';
             acc[blockKey][type].total++;
              if (slot.isBlocked) {
                 acc[blockKey][type].blocked++;
@@ -85,9 +84,9 @@ export default function YardSummary({ slots }: YardSummaryProps) {
 
     const totalExportContainers = { dry: 0, reefer: 0 };
     occupiedSlots.forEach(slot => {
-         if (slot.cargoType === 'reefer') {
+         if (slot.containerCargoType === 'reefer') {
             totalExportContainers.reefer++;
-        } else if (slot.cargoType === 'dry') {
+        } else if (slot.containerCargoType === 'dry') {
             totalExportContainers.dry++;
         }
     });
@@ -103,7 +102,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
             const blockingContainers = containersAbove.filter(s => s.shipName !== currentSlot.shipName);
             
             if (blockingContainers.length === 0) {
-                const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
+                const cargoType = currentSlot.containerCargoType === 'reefer' ? 'reefer' : 'dry';
                 perfectStacksCount[cargoType]++;
             }
         }
@@ -290,7 +289,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredBlockKeys.length > 0 ? filteredBlockKeys.flatMap(blockKey => {
+              {filteredBlockKeys.length > 0 ? filteredBlockKeys.map(blockKey => {
                     const blockData = summary.blockStats[blockKey];
                     const hasRhData = blockData.rh.total > 0;
                     const hasDryData = blockData.dry.total > 0;
