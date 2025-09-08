@@ -263,7 +263,7 @@ export default function Home() {
               <TabsContent value="summary">
                   <div className="flex flex-col md:flex-row gap-4">
                       <div className="flex-grow space-y-4">
-                          <YardSummary slots={slots} selectedBlocks={selectedBlocks} />
+                          <YardSummary slots={slots} />
                           <ServiceSummary slots={slots} />
                       </div>
                       <aside className="md:w-1/3 lg:w-1/4 space-y-4">
