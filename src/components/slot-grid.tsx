@@ -139,6 +139,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
     const manuallySelectedBlocks = gridData.sortedBlockKeys.filter(key => selectedBlocks.includes(key));
     const hasManualBlockSelection = manuallySelectedBlocks.length > 0;
 
+    // If ships are selected, this is the primary filter driver.
     if (selectedShips.length > 0) {
         const blocksWithSelectedShips = new Set<string>();
         selectedShips.forEach(ship => {
@@ -158,15 +159,16 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
         return shipFilteredKeys;
     }
     
-    // If no ships are selected, the view is controlled *only* by the manual block selection.
+    // If no ships are selected, the view is controlled by manual block selection or it stays empty if none
     if (hasManualBlockSelection) {
         return manuallySelectedBlocks;
     }
     
-    // If no filters are active, return an empty array to show the placeholder.
+    // If no filters are active at all, return an empty array to show the placeholder.
     return [];
 
   }, [gridData, selectedBlocks, selectedShips, shipToBlocksMap]);
+
 
   const showEmptyState = !gridData;
 
@@ -176,15 +178,19 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
 
     const reeferCapacity = operationalSlots.filter(s => s.cargoType === 'reefer').length;
     const reeferOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'reefer').length;
-    const reeferAvailable = operationalSlots.filter(s => s.available && !s.isBlocked && s.cargoType === 'reefer').length;
-    const reeferOccupiedPercentage = reeferCapacity > 0 ? (reeferOccupied / reeferCapacity) * 100 : 0;
+    const reeferBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'reefer').length;
+    const reeferOperationalCapacity = reeferCapacity - reeferBlocked;
+    const reeferAvailable = reeferOperationalCapacity - reeferOccupied;
+    const reeferOccupiedPercentage = reeferOperationalCapacity > 0 ? (reeferOccupied / reeferOperationalCapacity) * 100 : 0;
     
     const dryCapacity = operationalSlots.filter(s => s.cargoType === 'dry').length;
     const dryOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'dry').length;
-    const dryAvailable = operationalSlots.filter(s => s.available && !s.isBlocked && s.cargoType === 'dry').length;
-    const dryOccupiedPercentage = dryCapacity > 0 ? (dryOccupied / dryCapacity) * 100 : 0;
+    const dryBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'dry').length;
+    const dryOperationalCapacity = dryCapacity - dryBlocked;
+    const dryAvailable = dryOperationalCapacity - dryOccupied;
+    const dryOccupiedPercentage = dryOperationalCapacity > 0 ? (dryOccupied / dryOperationalCapacity) * 100 : 0;
     
-    const totalBlocked = operationalSlots.filter(s => s.isBlocked).length;
+    const totalBlocked = reeferBlocked + dryBlocked;
     const totalCapacity = reeferCapacity + dryCapacity;
     
     return (
@@ -193,13 +199,13 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
             <div className="font-bold text-[9px] text-blue-600 flex items-center gap-1 min-w-[30px]"><Snowflake className="h-2.5 w-2.5" /> RH:</div>
             <StatCard title="Capacidade" value={reeferCapacity} Icon={Warehouse} />
             <StatCard title="% Ocupada" value={`${reeferOccupiedPercentage.toFixed(0)}%`} Icon={Percent} colorClass="text-blue-500" description={`${reeferOccupied} Ocup.`} />
-            <StatCard title="Disponíveis" value={reeferAvailable} Icon={CheckCircle} colorClass="text-green-500"/>
+            <StatCard title="Disponíveis" value={reeferAvailable < 0 ? 0 : reeferAvailable} Icon={CheckCircle} colorClass="text-green-500"/>
         </div>
         <div className="flex flex-wrap items-center gap-1">
             <div className="font-bold text-[9px] text-green-600 flex items-center gap-1 min-w-[30px]"><Box className="h-2.5 w-2.5" /> DRY:</div>
             <StatCard title="Capacidade" value={dryCapacity} Icon={Warehouse} />
             <StatCard title="% Ocupada" value={`${dryOccupiedPercentage.toFixed(0)}%`} Icon={Percent} colorClass="text-green-500" description={`${dryOccupied} Ocup.`} />
-            <StatCard title="Disponíveis" value={dryAvailable} Icon={CheckCircle} colorClass="text-green-500"/>
+            <StatCard title="Disponíveis" value={dryAvailable < 0 ? 0 : dryAvailable} Icon={CheckCircle} colorClass="text-green-500"/>
         </div>
          <div className="flex flex-wrap items-center gap-1 border-t pt-1 mt-1">
              <StatCard title="Bloqueadas" value={totalBlocked} Icon={Ban} colorClass="text-amber-500" />
@@ -512,5 +518,3 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
     </Card>
   );
 }
-
-    
