@@ -30,13 +30,15 @@ export default function YardSummary({ slots }: YardSummaryProps) {
     const reeferOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'reefer').length;
     const reeferAvailable = operationalSlots.filter(s => s.available && !s.isBlocked && s.cargoType === 'reefer').length;
     const reeferBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'reefer').length;
-    const reeferOccupiedPercentage = (reeferCapacity - reeferBlocked) > 0 ? (reeferOccupied / (reeferCapacity - reeferBlocked)) * 100 : 0;
+    const reeferOperationalCapacity = reeferCapacity - reeferBlocked;
+    const reeferOccupiedPercentage = reeferOperationalCapacity > 0 ? (reeferOccupied / reeferOperationalCapacity) * 100 : 0;
 
     const dryCapacity = operationalSlots.filter(s => s.cargoType === 'dry').length;
     const dryOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'dry').length;
     const dryAvailable = operationalSlots.filter(s => s.available && !s.isBlocked && s.cargoType === 'dry').length;
     const dryBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'dry').length;
-    const dryOccupiedPercentage = (dryCapacity - dryBlocked) > 0 ? (dryOccupied / (dryCapacity - dryBlocked)) * 100 : 0;
+    const dryOperationalCapacity = dryCapacity - dryBlocked;
+    const dryOccupiedPercentage = dryOperationalCapacity > 0 ? (dryOccupied / dryOperationalCapacity) * 100 : 0;
     
     const blockStats = operationalSlots.reduce((acc, slot) => {
         const blockKey = slot.block;
