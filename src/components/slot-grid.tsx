@@ -118,46 +118,55 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   
   const isAnyFilterActive = selectedShips.length > 0;
   const isBlockFilterActive = selectedBlocks.length > 0;
+
+  // OPTIMIZATION: Pre-calculate which blocks each ship is in to avoid re-calculating on every render.
+  const shipToBlocksMap = useMemo(() => {
+    const map = new Map<string, Set<string>>();
+    slots.forEach(slot => {
+        if (slot.shipName) {
+            if (!map.has(slot.shipName)) {
+                map.set(slot.shipName, new Set());
+            }
+            map.get(slot.shipName)!.add(slot.block);
+        }
+    });
+    return map;
+  }, [slots]);
   
   const filteredBlockKeys = useMemo(() => {
     if (!gridData) return [];
 
-    let finalKeys: string[] = [];
+    const manuallySelectedBlocks = gridData.sortedBlockKeys.filter(key => selectedBlocks.includes(key));
+    const hasManualBlockSelection = manuallySelectedBlocks.length > 0;
 
-    // If blocks are manually selected, start with those
-    if (selectedBlocks.length > 0) {
-      finalKeys = gridData.sortedBlockKeys.filter(key => selectedBlocks.includes(key));
-    }
-
-    // If ships are selected, find the blocks they are in.
     if (selectedShips.length > 0) {
-      const blocksWithSelectedShips = new Set<string>();
-      slots.forEach(slot => {
-        if (slot.shipName && selectedShips.includes(slot.shipName)) {
-          blocksWithSelectedShips.add(slot.block);
-        }
-      });
-      
-      const shipFilteredKeys = Array.from(blocksWithSelectedShips).sort();
+        const blocksWithSelectedShips = new Set<string>();
+        selectedShips.forEach(ship => {
+            shipToBlocksMap.get(ship)?.forEach(block => {
+                blocksWithSelectedShips.add(block);
+            });
+        });
 
-      // If blocks were also manually selected, find the intersection
-      if (selectedBlocks.length > 0) {
-        finalKeys = finalKeys.filter(key => shipFilteredKeys.includes(key));
-      } else {
-        // Otherwise, just use the blocks derived from the ship selection
-        finalKeys = shipFilteredKeys;
-      }
+        const shipFilteredKeys = Array.from(blocksWithSelectedShips).sort();
+
+        // If blocks are also manually selected, show the intersection
+        if (hasManualBlockSelection) {
+            return manuallySelectedBlocks.filter(key => shipFilteredKeys.includes(key));
+        }
+        
+        // Otherwise, show all blocks related to the selected ships
+        return shipFilteredKeys;
     }
     
     // If no ships are selected, the view is controlled *only* by the manual block selection.
-    // If no blocks are selected either, the view is empty.
-    if (selectedShips.length === 0) {
-       return gridData.sortedBlockKeys.filter(key => selectedBlocks.includes(key));
+    if (hasManualBlockSelection) {
+        return manuallySelectedBlocks;
     }
     
-    return finalKeys;
+    // If no filters are active, return an empty array to show the placeholder.
+    return [];
 
-  }, [gridData, selectedBlocks, selectedShips, slots]);
+  }, [gridData, selectedBlocks, selectedShips, shipToBlocksMap]);
 
   const showEmptyState = !gridData;
 
@@ -503,3 +512,5 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
     </Card>
   );
 }
+
+    
