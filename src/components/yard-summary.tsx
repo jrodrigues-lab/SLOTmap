@@ -5,10 +5,10 @@ import React, { useState, useMemo } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
-import { HardDriveUpload, Snowflake, Box, ChevronDown, CheckCircle } from 'lucide-react';
+import { HardDriveUpload, Snowflake, Box, CheckCircle, Search } from 'lucide-react';
 import { Progress } from './ui/progress';
-import { Button } from './ui/button';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuSeparator } from './ui/dropdown-menu';
+import { Input } from './ui/input';
+import { ScrollArea } from './ui/scroll-area';
 
 interface YardSummaryProps {
   slots: Slot[];
@@ -17,7 +17,7 @@ interface YardSummaryProps {
 const HEIGHT_ORDER_DESC = ['E', 'D', 'C', 'B', 'A'];
 
 export default function YardSummary({ slots }: YardSummaryProps) {
-  const [blockFilter, setBlockFilter] = useState<string[]>([]);
+  const [blockSearch, setBlockSearch] = useState('');
 
   const summary = useMemo(() => {
     const operationalSlots = slots.filter(s => s.height !== 'E');
@@ -48,17 +48,15 @@ export default function YardSummary({ slots }: YardSummaryProps) {
                 dry: { total: 0, occupied: 0, available: 0, blocked: 0 },
             };
         }
-
-        if (slot.cargoType === 'reefer' || slot.cargoType === 'dry') {
-            const type = slot.cargoType === 'reefer' ? 'rh' : 'dry';
-            acc[blockKey][type].total++;
-             if (slot.isBlocked) {
-                acc[blockKey][type].blocked++;
-            } else if (slot.available) {
-                acc[blockKey][type].available++;
-            } else { // It's occupied
-                acc[blockKey][type].occupied++;
-            }
+        
+        const type = slot.cargoType === 'reefer' ? 'rh' : 'dry';
+        acc[blockKey][type].total++;
+          if (slot.isBlocked) {
+            acc[blockKey][type].blocked++;
+        } else if (slot.available) {
+            acc[blockKey][type].available++;
+        } else { // It's occupied
+            acc[blockKey][type].occupied++;
         }
         return acc;
     }, {} as { [key: string]: { 
@@ -140,27 +138,15 @@ export default function YardSummary({ slots }: YardSummaryProps) {
     };
   }, [slots]);
   
-  const handleBlockSelectionChange = (block: string) => {
-    setBlockFilter(prev => {
-        const newSelection = [...prev];
-        const blockIndex = newSelection.indexOf(block);
-
-        if (blockIndex > -1) {
-            newSelection.splice(blockIndex, 1);
-        } else {
-            newSelection.push(block);
-        }
-        return newSelection.sort();
-    });
-  };
-
   const filteredBlockKeys = useMemo(() => {
     if (!summary) return [];
-    if (blockFilter.length === 0) {
+    if (!blockSearch) {
       return summary.sortedBlocks;
     }
-    return summary.sortedBlocks.filter(key => blockFilter.includes(key));
-  }, [summary, blockFilter]);
+    return summary.sortedBlocks.filter(key => 
+        key.toLowerCase().includes(blockSearch.toLowerCase())
+    );
+  }, [summary, blockSearch]);
 
   if (!summary) {
     return (
@@ -204,7 +190,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
               <div className="flex justify-between items-center mb-1">
                 <div className="flex items-center gap-2">
                     <span className="text-sm font-medium text-green-600 flex items-center gap-1.5"><Box className="h-4 w-4"/> Posições Dry</span>
-                    <span className="text-sm font-bold text-muted-foreground">({summary.dry.occupationPercentage.toFixed(1)}%)</span>
+                     <span className="text-sm font-bold text-muted-foreground">({summary.dry.occupationPercentage.toFixed(1)}%)</span>
                 </div>
                 <span className="text-xs font-mono">
                     Ocup: {summary.dry.occupied} | Disp: {summary.dry.available} | Bloq: {summary.dry.blocked} | Total: {summary.dry.capacity}
@@ -230,6 +216,97 @@ export default function YardSummary({ slots }: YardSummaryProps) {
             </div>
           </div>
         </CardContent>
+      </Card>
+      <Card className="shadow-lg">
+          <CardHeader>
+              <CardTitle>Detalhes por Bloco</CardTitle>
+              <CardDescription>Análise de ocupação e disponibilidade para cada bloco.</CardDescription>
+              <div className="relative pt-2">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input 
+                      placeholder="Pesquisar Bloco..."
+                      value={blockSearch}
+                      onChange={(e) => setBlockSearch(e.target.value)}
+                      className="pl-10"
+                  />
+              </div>
+          </CardHeader>
+          <CardContent>
+            <ScrollArea className="h-[240px]">
+              <Table>
+                  <TableHeader>
+                      <TableRow>
+                          <TableHead className="w-[100px]">Bloco</TableHead>
+                          <TableHead className="w-[80px]">Tipo</TableHead>
+                          <TableHead>% Ocup.</TableHead>
+                          <TableHead className="text-right">O/D/B/T</TableHead>
+                      </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                      {filteredBlockKeys.length > 0 ? filteredBlockKeys.map(blockKey => {
+                          const blockData = summary.blockStats[blockKey];
+                          const hasRhData = blockData.rh.total > 0;
+                          const hasDryData = blockData.dry.total > 0;
+                          
+                          const rhOperationalCapacity = blockData.rh.total - blockData.rh.blocked;
+                          const rhPercentage = rhOperationalCapacity > 0 ? (blockData.rh.occupied / rhOperationalCapacity) * 100 : 0;
+                          
+                          const dryOperationalCapacity = blockData.dry.total - blockData.dry.blocked;
+                          const dryPercentage = dryOperationalCapacity > 0 ? (blockData.dry.occupied / dryOperationalCapacity) * 100 : 0;
+
+                          return (
+                              <React.Fragment key={blockKey}>
+                                  {hasRhData && (
+                                       <TableRow>
+                                          <TableCell className="font-medium">{blockKey}</TableCell>
+                                          <TableCell>
+                                              <span className="font-semibold text-blue-500">RH</span>
+                                          </TableCell>
+                                          <TableCell>
+                                              <div className="flex items-center gap-2">
+                                                  <Progress value={rhPercentage} className="h-1.5 w-16" />
+                                                  <span className="text-xs text-muted-foreground w-12 text-right">
+                                                      {rhPercentage.toFixed(1)}%
+                                                  </span>
+                                              </div>
+                                          </TableCell>
+                                          <TableCell className="text-right font-mono text-xs">
+                                              {`${blockData.rh.occupied}/${blockData.rh.available}/${blockData.rh.blocked}/${blockData.rh.total}`}
+                                          </TableCell>
+                                      </TableRow>
+                                  )}
+                                  {hasDryData && (
+                                       <TableRow>
+                                          <TableCell className="font-medium">{blockKey}</TableCell>
+                                          <TableCell>
+                                              <span className="font-semibold text-green-600">Dry</span>
+                                          </TableCell>
+                                          <TableCell>
+                                              <div className="flex items-center gap-2">
+                                                  <Progress value={dryPercentage} className="h-1.5 w-16" />
+                                                  <span className="text-xs text-muted-foreground w-12 text-right">
+                                                      {dryPercentage.toFixed(1)}%
+                                                  </span>
+                                              </div>
+                                          </TableCell>
+                                          <TableCell className="text-right font-mono text-xs">
+                                              {`${blockData.dry.occupied}/${blockData.dry.available}/${blockData.dry.blocked}/${blockData.dry.total}`}
+                                          </TableCell>
+                                      </TableRow>
+                                  )}
+                              </React.Fragment>
+                          );
+                      }) : (
+                        <TableRow>
+                          <TableCell colSpan={4} className="h-24 text-center">
+                            Nenhum bloco encontrado para "{blockSearch}".
+                          </TableCell>
+                        </TableRow>
+                      )}
+                  </TableBody>
+              </Table>
+              </ScrollArea>
+          </CardContent>
       </Card>
     </div>
   );
