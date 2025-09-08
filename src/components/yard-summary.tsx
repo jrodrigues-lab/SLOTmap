@@ -9,7 +9,6 @@ import { HardDriveUpload, Snowflake, Box, ChevronDown, CheckCircle } from 'lucid
 import { Progress } from './ui/progress';
 import { Button } from './ui/button';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuSeparator } from './ui/dropdown-menu';
-import { getSlotZone } from '@/data/reefer-zones';
 
 interface YardSummaryProps {
   slots: Slot[];
@@ -27,14 +26,12 @@ export default function YardSummary({ slots }: YardSummaryProps) {
         return null;
     }
 
-    const reeferCapacitySlots = operationalSlots.filter(s => getSlotZone(s.block, s.module) === 'rh');
-    const reeferCapacity = reeferCapacitySlots.length;
-    const reeferOccupied = reeferCapacitySlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'reefer').length;
+    const reeferCapacity = operationalSlots.filter(s => s.cargoType === 'reefer').length;
+    const reeferOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'reefer').length;
     const reeferOccupiedPercentage = reeferCapacity > 0 ? (reeferOccupied / reeferCapacity) * 100 : 0;
 
-    const dryCapacitySlots = operationalSlots.filter(s => getSlotZone(s.block, s.module) === 'dry');
-    const dryCapacity = dryCapacitySlots.length;
-    const dryOccupied = dryCapacitySlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'dry').length;
+    const dryCapacity = operationalSlots.filter(s => s.cargoType === 'dry').length;
+    const dryOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'dry').length;
     const dryOccupiedPercentage = dryCapacity > 0 ? (dryOccupied / dryCapacity) * 100 : 0;
     
     const blockStats = operationalSlots.reduce((acc, slot) => {
@@ -46,16 +43,15 @@ export default function YardSummary({ slots }: YardSummaryProps) {
             };
         }
 
-        const zone = getSlotZone(slot.block, slot.module);
-
-        if(zone){
-            acc[blockKey][zone].total++;
+        const type = slot.cargoType === 'reefer' ? 'rh' : 'dry';
+        if (slot.cargoType) {
+            acc[blockKey][type].total++;
              if (slot.isBlocked) {
-                acc[blockKey][zone].blocked++;
+                acc[blockKey][type].blocked++;
             } else if (slot.available) {
-                acc[blockKey][zone].available++;
+                acc[blockKey][type].available++;
             } else {
-                acc[blockKey][zone].occupied++;
+                acc[blockKey][type].occupied++;
             }
         }
         return acc;

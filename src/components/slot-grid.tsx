@@ -13,8 +13,6 @@ import { X } from "lucide-react";
 import { Separator } from "./ui/separator";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuSeparator, DropdownMenuLabel } from "./ui/dropdown-menu";
 import { Badge } from "./ui/badge";
-import { getSlotZone } from "@/data/reefer-zones";
-
 
 interface SlotGridProps {
   slots: Slot[];
@@ -133,19 +131,18 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   const getStatsDisplay = (slotsForStats: Slot[]) => {
     const operationalSlots = slotsForStats.filter(s => s.height !== 'E');
 
-    const reeferCapacitySlots = operationalSlots.filter(s => getSlotZone(s.block, s.module) === 'rh');
-    const reeferCapacity = reeferCapacitySlots.length;
-    const reeferOccupied = reeferCapacitySlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'reefer').length;
-    const reeferAvailable = reeferCapacitySlots.filter(s => s.available && !s.isBlocked).length;
+    const reeferCapacity = operationalSlots.filter(s => s.cargoType === 'reefer').length;
+    const reeferOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'reefer').length;
+    const reeferAvailable = operationalSlots.filter(s => s.available && !s.isBlocked && s.cargoType === 'reefer').length;
     const reeferOccupiedPercentage = reeferCapacity > 0 ? (reeferOccupied / reeferCapacity) * 100 : 0;
     
-    const dryCapacitySlots = operationalSlots.filter(s => getSlotZone(s.block, s.module) === 'dry');
-    const dryCapacity = dryCapacitySlots.length;
-    const dryOccupied = dryCapacitySlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'dry').length;
-    const dryAvailable = dryCapacitySlots.filter(s => s.available && !s.isBlocked).length;
+    const dryCapacity = operationalSlots.filter(s => s.cargoType === 'dry').length;
+    const dryOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'dry').length;
+    const dryAvailable = operationalSlots.filter(s => s.available && !s.isBlocked && s.cargoType === 'dry').length;
     const dryOccupiedPercentage = dryCapacity > 0 ? (dryOccupied / dryCapacity) * 100 : 0;
     
     const totalBlocked = operationalSlots.filter(s => s.isBlocked).length;
+    const totalCapacity = reeferCapacity + dryCapacity;
     
     return (
       <div className="space-y-1">
@@ -163,6 +160,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
         </div>
          <div className="flex flex-wrap items-center gap-1 border-t pt-1 mt-1">
              <StatCard title="Bloqueadas" value={totalBlocked} Icon={Ban} colorClass="text-amber-500" />
+             <StatCard title="Total" value={totalCapacity} Icon={Warehouse} />
         </div>
       </div>
     );

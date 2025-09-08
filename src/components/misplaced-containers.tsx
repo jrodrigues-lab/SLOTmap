@@ -13,8 +13,8 @@ import { ScrollArea } from './ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
-import { getSlotZone } from '@/data/reefer-zones';
 
+const POWERED_BLOCKS_ON_E = ['B03', 'B04', 'B05', 'C02', 'C03', 'C04'];
 
 interface MisplacedContainersProps {
   slots: Slot[];
@@ -42,7 +42,8 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
 
   const { groupedSlots, totalCount } = useMemo(() => {
     const filteredSlots = slots.filter(slot => {
-      const isMisplaced = slot.cargoType === 'reefer' && getSlotZone(slot.block, slot.module) === 'dry';
+      // A container is misplaced if it's a reefer, on height 'E', and its block is NOT in the powered list.
+      const isMisplaced = slot.cargoType === 'reefer' && slot.height === 'E' && !POWERED_BLOCKS_ON_E.includes(slot.block);
       if (!isMisplaced) return false;
 
       // Ship filter
@@ -130,7 +131,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
   
   const blockKeys = Object.keys(groupedSlots);
   const anyMisplaced = useMemo(() => slots.some(s => {
-    return s.cargoType === 'reefer' && getSlotZone(s.block, s.module) === 'dry';
+      return s.cargoType === 'reefer' && s.height === 'E' && !POWERED_BLOCKS_ON_E.includes(s.block);
   }), [slots]);
 
   return (
@@ -138,10 +139,10 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <AlertTriangle className="text-destructive" />
-          Fora de Posição (RH)
+          RH na Fileira E (Sem Energia)
         </CardTitle>
         <CardDescription>
-          Contêineres 'reefer' em posições sem energia.
+          Contêineres 'reefer' em posições da fileira 'E' que não possuem energia.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -218,7 +219,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
           </div>
         ) : (
           <div className="text-center text-sm text-muted-foreground p-4 border-2 border-dashed rounded-lg">
-            Nenhum contêiner fora de posição encontrado.
+            Nenhum contêiner RH fora de posição encontrado.
           </div>
         )}
       </CardContent>

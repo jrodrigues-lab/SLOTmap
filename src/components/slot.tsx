@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils";
 import type { Slot } from "@/types";
 import { Snowflake, Box, AlertTriangle, Ban } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { getSlotZone } from "@/data/reefer-zones";
+
+const POWERED_BLOCKS_ON_E = ['B03', 'B04', 'B05', 'C02', 'C03', 'C04'];
 
 interface SlotProps {
   slot: Slot;
@@ -17,7 +18,7 @@ interface SlotProps {
 }
 
 export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipSelected, isAnyFilterActive, shipColor }: SlotProps) {
-  const isMisplaced = slot.cargoType === 'reefer' && getSlotZone(slot.block, slot.module) === 'dry';
+  const isMisplaced = slot.cargoType === 'reefer' && slot.height === 'E' && !POWERED_BLOCKS_ON_E.includes(slot.block);
 
   const Icon = slot.isConflict
     ? AlertTriangle
