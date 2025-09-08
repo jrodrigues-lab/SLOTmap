@@ -28,10 +28,14 @@ export default function YardSummary({ slots }: YardSummaryProps) {
 
     const reeferCapacity = operationalSlots.filter(s => s.cargoType === 'reefer').length;
     const reeferOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'reefer').length;
+    const reeferAvailable = operationalSlots.filter(s => s.available && !s.isBlocked && s.cargoType === 'reefer').length;
+    const reeferBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'reefer').length;
     const reeferOccupiedPercentage = reeferCapacity > 0 ? (reeferOccupied / reeferCapacity) * 100 : 0;
 
     const dryCapacity = operationalSlots.filter(s => s.cargoType === 'dry').length;
     const dryOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'dry').length;
+    const dryAvailable = operationalSlots.filter(s => s.available && !s.isBlocked && s.cargoType === 'dry').length;
+    const dryBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'dry').length;
     const dryOccupiedPercentage = dryCapacity > 0 ? (dryOccupied / dryCapacity) * 100 : 0;
     
     const blockStats = operationalSlots.reduce((acc, slot) => {
@@ -113,11 +117,15 @@ export default function YardSummary({ slots }: YardSummaryProps) {
       rh: {
         occupationPercentage: reeferOccupiedPercentage,
         occupied: reeferOccupied,
+        available: reeferAvailable,
+        blocked: reeferBlocked,
         capacity: reeferCapacity,
       },
       dry: {
         occupationPercentage: dryOccupiedPercentage,
         occupied: dryOccupied,
+        available: dryAvailable,
+        blocked: dryBlocked,
         capacity: dryCapacity,
       },
       perfectStacks: {
@@ -181,15 +189,19 @@ export default function YardSummary({ slots }: YardSummaryProps) {
           <div className="space-y-4">
             <div>
               <div className="flex justify-between items-center mb-1">
-                <span className="text-sm font-medium text-blue-500 flex items-center gap-1.5"><Snowflake className="h-4 w-4"/> Ocupação RH</span>
-                <span className="text-sm font-bold">{summary.rh.occupied} / {summary.rh.capacity} ({summary.rh.occupationPercentage.toFixed(1)}%)</span>
+                <span className="text-sm font-medium text-blue-500 flex items-center gap-1.5"><Snowflake className="h-4 w-4"/> Posições RH</span>
+                <span className="text-xs font-mono">
+                    Ocup: {summary.rh.occupied} | Disp: {summary.rh.available} | Bloq: {summary.rh.blocked} | Total: {summary.rh.capacity}
+                </span>
               </div>
               <Progress value={summary.rh.occupationPercentage} className="h-2" />
             </div>
              <div>
               <div className="flex justify-between items-center mb-1">
-                <span className="text-sm font-medium text-green-600 flex items-center gap-1.5"><Box className="h-4 w-4"/> Ocupação Dry</span>
-                <span className="text-sm font-bold">{summary.dry.occupied} / {summary.dry.capacity} ({summary.dry.occupationPercentage.toFixed(1)}%)</span>
+                <span className="text-sm font-medium text-green-600 flex items-center gap-1.5"><Box className="h-4 w-4"/> Posições Dry</span>
+                <span className="text-xs font-mono">
+                    Ocup: {summary.dry.occupied} | Disp: {summary.dry.available} | Bloq: {summary.dry.blocked} | Total: {summary.dry.capacity}
+                </span>
               </div>
               <Progress value={summary.dry.occupationPercentage} className="h-2" />
             </div>
@@ -339,3 +351,5 @@ export default function YardSummary({ slots }: YardSummaryProps) {
     </div>
   );
 }
+
+    
