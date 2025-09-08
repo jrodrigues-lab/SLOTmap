@@ -119,35 +119,43 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
   const isAnyFilterActive = selectedShips.length > 0;
   const isBlockFilterActive = selectedBlocks.length > 0;
   
- const filteredBlockKeys = useMemo(() => {
+  const filteredBlockKeys = useMemo(() => {
     if (!gridData) return [];
+
+    let finalKeys: string[] = [];
+
+    // If blocks are manually selected, start with those
+    if (selectedBlocks.length > 0) {
+      finalKeys = gridData.sortedBlockKeys.filter(key => selectedBlocks.includes(key));
+    }
 
     // If ships are selected, find the blocks they are in.
     if (selectedShips.length > 0) {
-        const blocksWithSelectedShips = new Set<string>();
-        slots.forEach(slot => {
-            if (slot.shipName && selectedShips.includes(slot.shipName)) {
-                blocksWithSelectedShips.add(slot.block);
-            }
-        });
-        
-        const shipFilteredKeys = Array.from(blocksWithSelectedShips).sort();
-
-        // If block filter is also active, return the intersection
-        if (selectedBlocks.length > 0) {
-            return selectedBlocks; // Prioritize manual block selection
+      const blocksWithSelectedShips = new Set<string>();
+      slots.forEach(slot => {
+        if (slot.shipName && selectedShips.includes(slot.shipName)) {
+          blocksWithSelectedShips.add(slot.block);
         }
-        
-        return shipFilteredKeys;
-    }
+      });
+      
+      const shipFilteredKeys = Array.from(blocksWithSelectedShips).sort();
 
-    // If only block filter is active, use that.
-    if (selectedBlocks.length > 0) {
-        return gridData.sortedBlockKeys.filter(key => selectedBlocks.includes(key));
+      // If blocks were also manually selected, find the intersection
+      if (selectedBlocks.length > 0) {
+        finalKeys = finalKeys.filter(key => shipFilteredKeys.includes(key));
+      } else {
+        // Otherwise, just use the blocks derived from the ship selection
+        finalKeys = shipFilteredKeys;
+      }
     }
     
-    // If no filters are active, show nothing.
-    return [];
+    // If no ships are selected, the view is controlled *only* by the manual block selection.
+    // If no blocks are selected either, the view is empty.
+    if (selectedShips.length === 0) {
+       return gridData.sortedBlockKeys.filter(key => selectedBlocks.includes(key));
+    }
+    
+    return finalKeys;
 
   }, [gridData, selectedBlocks, selectedShips, slots]);
 
@@ -476,7 +484,7 @@ export default function SlotGrid({ slots, uniqueShips, onToggleSlot, onBlockStre
               <div className="flex flex-col items-center justify-center p-10 text-center text-muted-foreground">
                   <h3 className="text-lg font-semibold">Nenhum Bloco Encontrado</h3>
                   <p className="text-sm">
-                      Nenhum bloco corresponde aos filtros de navio selecionados.
+                      Nenhum bloco corresponde aos filtros selecionados.
                   </p>
               </div>
             )}
