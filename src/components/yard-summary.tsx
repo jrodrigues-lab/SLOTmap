@@ -30,13 +30,13 @@ export default function YardSummary({ slots }: YardSummaryProps) {
     const reeferOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'reefer').length;
     const reeferAvailable = operationalSlots.filter(s => s.available && !s.isBlocked && s.cargoType === 'reefer').length;
     const reeferBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'reefer').length;
-    const reeferOccupiedPercentage = reeferCapacity > 0 ? (reeferOccupied / reeferCapacity) * 100 : 0;
+    const reeferOccupiedPercentage = reeferCapacity > 0 ? (reeferOccupied / (reeferCapacity - reeferBlocked)) * 100 : 0;
 
     const dryCapacity = operationalSlots.filter(s => s.cargoType === 'dry').length;
     const dryOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'dry').length;
     const dryAvailable = operationalSlots.filter(s => s.available && !s.isBlocked && s.cargoType === 'dry').length;
     const dryBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'dry').length;
-    const dryOccupiedPercentage = dryCapacity > 0 ? (dryOccupied / dryCapacity) * 100 : 0;
+    const dryOccupiedPercentage = dryCapacity > 0 ? (dryOccupied / (dryCapacity - dryBlocked)) * 100 : 0;
     
     const blockStats = operationalSlots.reduce((acc, slot) => {
         const blockKey = slot.block;
@@ -290,7 +290,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredBlockKeys.length > 0 ? filteredBlockKeys.map(blockKey => {
+              {filteredBlockKeys.length > 0 ? filteredBlockKeys.flatMap(blockKey => {
                     const blockData = summary.blockStats[blockKey];
                     const hasRhData = blockData.rh.total > 0;
                     const hasDryData = blockData.dry.total > 0;
@@ -301,42 +301,47 @@ export default function YardSummary({ slots }: YardSummaryProps) {
                     const rhPercentage = rhOperationalCapacity > 0 ? (blockData.rh.occupied / rhOperationalCapacity) * 100 : 0;
                     const dryPercentage = dryOperationalCapacity > 0 ? (blockData.dry.occupied / dryOperationalCapacity) * 100 : 0;
 
-                    return (
-                    <React.Fragment key={blockKey}>
-                        {hasRhData && (
-                            <TableRow>
-                                <TableCell className="font-mono text-xs font-medium" rowSpan={hasDryData ? 2 : 1}>{blockKey}</TableCell>
-                                <TableCell><Snowflake className="h-4 w-4 text-blue-500" title="Reefer (RH)"/></TableCell>
-                                <TableCell>
-                                    <div className="flex items-center gap-2">
-                                        <Progress value={rhPercentage} className="h-1.5 w-20" />
-                                        <span className="text-xs font-mono text-muted-foreground w-10 text-right">{rhPercentage.toFixed(0)}%</span>
-                                    </div>
-                                </TableCell>
-                                <TableCell className="text-right text-xs font-medium">{blockData.rh.occupied}</TableCell>
-                                <TableCell className="text-right text-xs font-medium">{blockData.rh.available}</TableCell>
-                                <TableCell className="text-right text-xs font-medium">{blockData.rh.blocked}</TableCell>
-                                <TableCell className="text-right text-xs font-bold">{blockData.rh.total}</TableCell>
-                            </TableRow>
-                        )}
-                        {hasDryData && (
-                            <TableRow className={hasRhData ? 'border-t-0' : ''}>
-                                {!hasRhData && <TableCell className="font-mono text-xs font-medium">{blockKey}</TableCell>}
-                                <TableCell><Box className="h-4 w-4 text-green-600" title="Dry"/></TableCell>
-                                <TableCell>
-                                    <div className="flex items-center gap-2">
-                                        <Progress value={dryPercentage} className="h-1.5 w-20" />
-                                        <span className="text-xs font-mono text-muted-foreground w-10 text-right">{dryPercentage.toFixed(0)}%</span>
-                                    </div>
-                                </TableCell>
-                                <TableCell className="text-right text-xs font-medium">{blockData.dry.occupied}</TableCell>
-                                <TableCell className="text-right text-xs font-medium">{blockData.dry.available}</TableCell>
-                                <TableCell className="text-right text-xs font-medium">{blockData.dry.blocked}</TableCell>
-                                <TableCell className="text-right text-xs font-bold">{blockData.dry.total}</TableCell>
-                            </TableRow>
-                        )}
-                    </React.Fragment>
-                    );
+                    const rows = [];
+
+                    if (hasRhData) {
+                      rows.push(
+                        <TableRow key={`${blockKey}-rh`}>
+                            <TableCell className="font-mono text-xs font-medium">{blockKey}</TableCell>
+                            <TableCell><Snowflake className="h-4 w-4 text-blue-500" title="Reefer (RH)"/></TableCell>
+                            <TableCell>
+                                <div className="flex items-center gap-2">
+                                    <Progress value={rhPercentage} className="h-1.5 w-20" />
+                                    <span className="text-xs font-mono text-muted-foreground w-10 text-right">{rhPercentage.toFixed(0)}%</span>
+                                </div>
+                            </TableCell>
+                            <TableCell className="text-right text-xs font-medium">{blockData.rh.occupied}</TableCell>
+                            <TableCell className="text-right text-xs font-medium">{blockData.rh.available}</TableCell>
+                            <TableCell className="text-right text-xs font-medium">{blockData.rh.blocked}</TableCell>
+                            <TableCell className="text-right text-xs font-bold">{blockData.rh.total}</TableCell>
+                        </TableRow>
+                      );
+                    }
+
+                    if (hasDryData) {
+                      rows.push(
+                         <TableRow key={`${blockKey}-dry`} className={hasRhData ? 'border-t-2 border-transparent' : ''}>
+                            <TableCell className="font-mono text-xs font-medium">{blockKey}</TableCell>
+                            <TableCell><Box className="h-4 w-4 text-green-600" title="Dry"/></TableCell>
+                            <TableCell>
+                                <div className="flex items-center gap-2">
+                                    <Progress value={dryPercentage} className="h-1.5 w-20" />
+                                    <span className="text-xs font-mono text-muted-foreground w-10 text-right">{dryPercentage.toFixed(0)}%</span>
+                                </div>
+                            </TableCell>
+                            <TableCell className="text-right text-xs font-medium">{blockData.dry.occupied}</TableCell>
+                            <TableCell className="text-right text-xs font-medium">{blockData.dry.available}</TableCell>
+                            <TableCell className="text-right text-xs font-medium">{blockData.dry.blocked}</TableCell>
+                            <TableCell className="text-right text-xs font-bold">{blockData.dry.total}</TableCell>
+                        </TableRow>
+                      );
+                    }
+
+                    return rows;
                 }) : (
                    <TableRow>
                         <TableCell colSpan={7} className="h-24 text-center">
