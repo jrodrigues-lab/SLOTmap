@@ -81,41 +81,39 @@ export default function YardSummary({ slots, onSelectBlock }: YardSummaryProps) 
     const sortedBlocks = Object.keys(blockStats).sort();
 
     // --- Perfect Stack Calculation ---
-    const perfectDryStacks: { [block: string]: number } = {};
-    const perfectReeferStacks: { [block: string]: number } = {};
+    const perfectDryStacksByBlock: { [block: string]: number } = {};
+    const perfectReeferStacksByBlock: { [block: string]: number } = {};
     let perfectDryContainerCount = 0;
     let perfectReeferContainerCount = 0;
     let perfectDryStackCount = 0;
     let perfectReeferStackCount = 0;
-    
+
     const perfectStackSlots = slots.filter(s => s.isPerfectStack);
+    const perfectStreetKeys = new Set<string>();
     
-    if (perfectStackSlots.length > 0) {
-      const perfectStreets = new Set<string>();
-      perfectStackSlots.forEach(slot => {
-        perfectStreets.add(`${slot.block}-${slot.module}-${slot.street}`);
-      });
-      
-      perfectStreets.forEach(streetKey => {
-        const slotsInStreet = slots.filter(s => s.isPerfectStack && `${s.block}-${s.module}-${s.street}` === streetKey);
+    perfectStackSlots.forEach(slot => {
+        perfectStreetKeys.add(`${slot.block}-${slot.module}-${slot.street}`);
+    });
+    
+    perfectStreetKeys.forEach(streetKey => {
+        const slotsInStreet = perfectStackSlots.filter(s => `${s.block}-${s.module}-${s.street}` === streetKey);
         if (slotsInStreet.length > 0) {
-          const firstSlot = slotsInStreet[0];
-          const block = firstSlot.block;
-          
-          if (firstSlot.cargoType === 'dry') {
-            perfectDryStackCount++;
-            perfectDryContainerCount += slotsInStreet.length;
-            if (!perfectDryStacks[block]) perfectDryStacks[block] = 0;
-            perfectDryStacks[block]++;
-          } else if (firstSlot.cargoType === 'reefer') {
-            perfectReeferStackCount++;
-            perfectReeferContainerCount += slotsInStreet.length;
-            if (!perfectReeferStacks[block]) perfectReeferStacks[block] = 0;
-            perfectReeferStacks[block]++;
-          }
+            const firstSlot = slotsInStreet[0];
+            const block = firstSlot.block;
+            
+            if (firstSlot.cargoType === 'dry') {
+                perfectDryStackCount++;
+                perfectDryContainerCount += slotsInStreet.length;
+                if (!perfectDryStacksByBlock[block]) perfectDryStacksByBlock[block] = 0;
+                perfectDryStacksByBlock[block]++;
+            } else if (firstSlot.cargoType === 'reefer') {
+                perfectReeferStackCount++;
+                perfectReeferContainerCount += slotsInStreet.length;
+                if (!perfectReeferStacksByBlock[block]) perfectReeferStacksByBlock[block] = 0;
+                perfectReeferStacksByBlock[block]++;
+            }
         }
-      });
-    }
+    });
 
     const totalExportDry = slots.filter(s => s.shipName && s.containerId && s.cargoType === 'dry').length;
     const totalExportReefer = slots.filter(s => s.shipName && s.containerId && s.cargoType === 'reefer').length;
@@ -146,8 +144,8 @@ export default function YardSummary({ slots, onSelectBlock }: YardSummaryProps) 
           reeferContainers: perfectReeferContainerCount,
           dryPercentage: perfectDryPercentage,
           reeferPercentage: perfectReeferPercentage,
-          dryByBlock: Object.entries(perfectDryStacks).sort(([a], [b]) => a.localeCompare(b)),
-          reeferByBlock: Object.entries(perfectReeferStacks).sort(([a], [b]) => a.localeCompare(b)),
+          dryByBlock: Object.entries(perfectDryStacksByBlock).sort(([a], [b]) => a.localeCompare(b)),
+          reeferByBlock: Object.entries(perfectReeferStacksByBlock).sort(([a], [b]) => a.localeCompare(b)),
       },
       blockStats,
       sortedBlocks,
