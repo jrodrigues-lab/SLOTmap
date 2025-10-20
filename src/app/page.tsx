@@ -34,6 +34,7 @@ export default function Home() {
   const [pendingUpload, setPendingUpload] = useState<{ uploadedData: Map<string, UploadedSlotData>; currentlyBlockedSlots: Slot[] } | null>(null);
   const [keepBlockedSelection, setKeepBlockedSelection] = useState<Set<string>>(new Set());
   const [selectedBlocks, setSelectedBlocks] = useState<string[]>([]);
+  const [activeTab, setActiveTab] = useState("map");
 
   const handleToggleSlot = (slotId: string, event: React.MouseEvent) => {
     setSlots(prevSlots =>
@@ -211,6 +212,11 @@ export default function Home() {
     return Array.from(ships).sort();
   }, [slots]);
 
+  const handleSelectBlockFromSummary = (block: string) => {
+    setSelectedBlocks([block]);
+    setActiveTab("map");
+  };
+
 
   return (
     <>
@@ -229,7 +235,7 @@ export default function Home() {
           </div>
         </header>
         <main className="flex-grow px-4 sm:px-6 lg:px-8 pt-2">
-            <Tabs defaultValue="map" className="w-full">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList className="grid w-full grid-cols-2 max-w-sm mx-auto mb-2">
                 <TabsTrigger value="map">
                   <Map className="mr-2 h-4 w-4" />
@@ -262,7 +268,7 @@ export default function Home() {
               <TabsContent value="summary">
                   <div className="flex flex-col md:flex-row gap-4">
                       <div className="flex-grow space-y-4">
-                          <YardSummary slots={slots} />
+                          <YardSummary slots={slots} onSelectBlock={handleSelectBlockFromSummary} />
                       </div>
                       <aside className="md:w-1/3 lg:w-1/4 space-y-4">
                            <YardChat slots={slots} />

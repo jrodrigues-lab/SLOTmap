@@ -10,14 +10,16 @@ import { Progress } from './ui/progress';
 import { Input } from './ui/input';
 import { ScrollArea } from './ui/scroll-area';
 import { Badge } from './ui/badge';
+import { Button } from './ui/button';
 
 interface YardSummaryProps {
   slots: Slot[];
+  onSelectBlock?: (block: string) => void;
 }
 
 const HEIGHT_ORDER_DESC = ['E', 'D', 'C', 'B', 'A'];
 
-export default function YardSummary({ slots }: YardSummaryProps) {
+export default function YardSummary({ slots, onSelectBlock }: YardSummaryProps) {
   const [filterText, setFilterText] = useState('');
 
   const summary = useMemo(() => {
@@ -168,6 +170,22 @@ export default function YardSummary({ slots }: YardSummaryProps) {
         </Card>
     );
   }
+  
+  const renderBlockBadges = (blocks: string[]) => {
+    if (blocks.length === 0) return <span className="text-xs text-muted-foreground">N/A</span>;
+    return blocks.map(block => (
+        <Button
+            key={block}
+            variant="secondary"
+            size="sm"
+            className="h-auto px-2 py-0.5 font-mono text-xs rounded-md"
+            onClick={() => onSelectBlock?.(block)}
+            aria-label={`Selecionar bloco ${block}`}
+        >
+            {block}
+        </Button>
+    ));
+};
 
   return (
     <div className="space-y-4">
@@ -212,9 +230,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
                    {summary.perfectStacks.dryBlocks.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-1 items-center">
                        <Blocks className="h-3 w-3 mr-1 text-muted-foreground" />
-                       {summary.perfectStacks.dryBlocks.map(block => (
-                           <Badge key={block} variant="secondary" className="font-mono text-xs">{block}</Badge>
-                       ))}
+                       {renderBlockBadges(summary.perfectStacks.dryBlocks)}
                     </div>
                   )}
                 </div>
@@ -227,9 +243,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
                    {summary.perfectStacks.reeferBlocks.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-1 items-center">
                        <Blocks className="h-3 w-3 mr-1 text-muted-foreground" />
-                       {summary.perfectStacks.reeferBlocks.map(block => (
-                           <Badge key={block} variant="secondary" className="font-mono text-xs">{block}</Badge>
-                       ))}
+                       {renderBlockBadges(summary.perfectStacks.reeferBlocks)}
                     </div>
                   )}
                 </div>
