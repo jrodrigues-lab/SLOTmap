@@ -41,68 +41,41 @@ export default function Home() {
   const slotsWithPerfectStack = useMemo(() => {
     const exportSlots = slots.filter(s => s.shipName && s.containerId);
     if (exportSlots.length === 0) return slots;
-    
-    // --- STEP 1: HORIZONTAL CHECK ---
-    // Group slots by their horizontal street and height (e.g., 'A02-01-A')
-    const streetHeightGroups = new Map<string, Slot[]>();
+  
+    // --- STEP 1: Group all occupied slots by their full street key (e.g., 'A02-06-01') ---
+    const streetGroups = new Map<string, Slot[]>();
     exportSlots.forEach(slot => {
-        const groupKey = `${slot.block}-${slot.street}-${slot.height}`;
-        if (!streetHeightGroups.has(groupKey)) {
-            streetHeightGroups.set(groupKey, []);
+        const streetKey = `${slot.block}-${slot.module}-${slot.street}`;
+        if (!streetGroups.has(streetKey)) {
+            streetGroups.set(streetKey, []);
         }
-        streetHeightGroups.get(groupKey)!.push(slot);
+        streetGroups.get(streetKey)!.push(slot);
     });
-
-    // Identify slots that are in a "perfect horizontal row"
-    const horizontallyPerfectSlotIds = new Set<string>();
-    streetHeightGroups.forEach(group => {
-        if (group.length === 0) return;
-        const firstShipName = group[0].shipName;
-        const isPerfectRow = group.every(slot => slot.shipName === firstShipName);
-        
-        if (isPerfectRow) {
-            group.forEach(slot => horizontallyPerfectSlotIds.add(slot.id));
-        }
-    });
-
-    // --- STEP 2: VERTICAL CHECK ---
-    const stacks = new Map<string, Slot[]>();
-    slots.forEach(slot => {
-        if (!slot.containerId) return;
-        const stackKey = slot.label.slice(0, -1); // Key is label without height: "A020101"
-        if (!stacks.has(stackKey)) {
-            stacks.set(stackKey, []);
-        }
-        stacks.get(stackKey)!.push(slot);
-    });
-
-    stacks.forEach(stackSlots => {
-        stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(a.height) - HEIGHT_ORDER_DESC.indexOf(b.height));
-    });
-
-    const verticallyPerfectSlotIds = new Set<string>();
-    stacks.forEach(stack => {
-        for (let i = 0; i < stack.length; i++) {
-            const currentSlot = stack[i];
-            if (!currentSlot.shipName) continue;
-
-            const containersAbove = stack.slice(0, i);
-            const hasBlockingContainer = containersAbove.some(
-                slotAbove => slotAbove.shipName && slotAbove.shipName !== currentSlot.shipName
-            );
-
-            if (!hasBlockingContainer) {
-                verticallyPerfectSlotIds.add(currentSlot.id);
+  
+    // --- STEP 2: Identify which entire streets are 'perfect' ---
+    const perfectStreetKeys = new Set<string>();
+    streetGroups.forEach((group, streetKey) => {
+        if (group.length > 0) {
+            const firstShipName = group[0].shipName;
+            const isPerfectStreet = group.every(slot => slot.shipName === firstShipName);
+            
+            if (isPerfectStreet) {
+                perfectStreetKeys.add(streetKey);
             }
         }
     });
-
-    // --- STEP 3: FINAL DECISION ---
-    // A slot is perfect only if it passes both checks
-    return slots.map(slot => ({
-        ...slot,
-        isPerfectStack: horizontallyPerfectSlotIds.has(slot.id) && verticallyPerfectSlotIds.has(slot.id)
-    }));
+  
+    // --- STEP 3: Mark all slots belonging to a perfect street ---
+    return slots.map(slot => {
+        if (!slot.containerId || !slot.shipName) {
+            return { ...slot, isPerfectStack: false };
+        }
+        const streetKey = `${slot.block}-${slot.module}-${slot.street}`;
+        return {
+            ...slot,
+            isPerfectStack: perfectStreetKeys.has(streetKey)
+        };
+    });
   }, [slots]);
 
 
