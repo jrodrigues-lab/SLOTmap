@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from './ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
+import { cn } from '@/lib/utils';
 
 interface RiskyEmptyStacksProps {
   slots: Slot[];
@@ -203,5 +204,3 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
     </Card>
   );
 }
-
-    
