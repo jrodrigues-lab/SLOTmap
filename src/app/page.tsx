@@ -1,12 +1,13 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import type { Slot } from '@/types';
 import SlotGrid from '@/components/slot-grid';
 import YardSummary from '@/components/yard-summary';
 import ExcelUploader, { UploadedSlotData } from '@/components/excel-uploader';
 import MisplacedContainers from '@/components/misplaced-containers';
+import RiskyEmptyStacks from '@/components/risky-empty-stacks';
 import { generateGridFromData } from '@/data/layout';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -24,9 +25,10 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Map, List, Anchor } from 'lucide-react';
+import { Map as MapIcon, List, Anchor } from 'lucide-react';
 import YardChat from '@/components/yard-chat';
 
+const HEIGHT_ORDER_DESC = ['E', 'D', 'C', 'B', 'A'];
 
 export default function Home() {
   const [slots, setSlots] = useState<Slot[]>([]);
@@ -35,6 +37,44 @@ export default function Home() {
   const [keepBlockedSelection, setKeepBlockedSelection] = useState<Set<string>>(new Set());
   const [selectedBlocks, setSelectedBlocks] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState("map");
+
+  const slotsWithPerfectStack = useMemo(() => {
+    const stacks = new Map<string, Slot[]>();
+    slots.forEach(slot => {
+        if (!slot.containerId) return;
+        const stackKey = slot.label.slice(0, -1); // Group by position without height
+        if (!stacks.has(stackKey)) {
+            stacks.set(stackKey, []);
+        }
+        stacks.get(stackKey)!.push(slot);
+    });
+
+    stacks.forEach(stackSlots => {
+        stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(a.height) - HEIGHT_ORDER_DESC.indexOf(b.height));
+    });
+
+    const perfectSlotIds = new Set<string>();
+
+    stacks.forEach(stack => {
+        for (let i = 0; i < stack.length; i++) {
+            const currentSlot = stack[i];
+            if (!currentSlot.shipName) continue;
+
+            const containersAbove = stack.slice(0, i);
+            const blockingContainers = containersAbove.filter(s => s.shipName !== currentSlot.shipName);
+            
+            if (blockingContainers.length === 0) {
+                perfectSlotIds.add(currentSlot.id);
+            }
+        }
+    });
+
+    return slots.map(slot => ({
+        ...slot,
+        isPerfectStack: perfectSlotIds.has(slot.id)
+    }));
+  }, [slots]);
+
 
   const handleToggleSlot = (slotId: string, event: React.MouseEvent) => {
     setSlots(prevSlots =>
@@ -238,7 +278,7 @@ export default function Home() {
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList className="grid w-full grid-cols-2 max-w-sm mx-auto mb-2">
                 <TabsTrigger value="map">
-                  <Map className="mr-2 h-4 w-4" />
+                  <MapIcon className="mr-2 h-4 w-4" />
                   Mapa do Pátio
                 </TabsTrigger>
                 <TabsTrigger value="summary">
@@ -254,7 +294,7 @@ export default function Home() {
                     </header>
                     <div className="space-y-4">
                         <SlotGrid 
-                            slots={slots} 
+                            slots={slotsWithPerfectStack} 
                             uniqueShips={uniqueShips} 
                             onToggleSlot={handleToggleSlot} 
                             onBlockStreet={handleBlockStreet}
@@ -273,6 +313,7 @@ export default function Home() {
                       <aside className="md:w-1/3 lg:w-1/4 space-y-4">
                            <YardChat slots={slots} />
                            <MisplacedContainers slots={slots} />
+                           <RiskyEmptyStacks slots={slots} />
                       </aside>
                   </div>
               </TabsContent>

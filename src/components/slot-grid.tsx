@@ -177,14 +177,14 @@ export default function SlotGrid({ slots, uniqueShips, selectedBlocks, onSelecte
   const getStatsDisplay = (slotsForStats: Slot[]) => {
     const operationalSlots = slotsForStats.filter(s => s.height !== 'E');
 
-    const reeferCapacity = operationalSlots.filter(s => s.cargoType === 'reefer').length;
-    const dryCapacity = operationalSlots.filter(s => s.cargoType === 'dry').length;
+    const reeferCapacity = operationalSlots.filter(s => isPoweredSlot(s)).length;
+    const dryCapacity = operationalSlots.filter(s => !isPoweredSlot(s)).length;
     
-    const reeferOccupied = operationalSlots.filter(s => s.cargoType === 'reefer' && !s.available && !s.isBlocked).length;
-    const dryOccupied = operationalSlots.filter(s => s.cargoType === 'dry' && !s.available && !s.isBlocked).length;
+    const reeferOccupied = operationalSlots.filter(s => isPoweredSlot(s) && !s.available && !s.isBlocked).length;
+    const dryOccupied = operationalSlots.filter(s => !isPoweredSlot(s) && !s.available && !s.isBlocked).length;
 
-    const reeferBlocked = operationalSlots.filter(s => s.cargoType === 'reefer' && s.isBlocked).length;
-    const dryBlocked = operationalSlots.filter(s => s.cargoType === 'dry' && s.isBlocked).length;
+    const reeferBlocked = operationalSlots.filter(s => isPoweredSlot(s) && s.isBlocked).length;
+    const dryBlocked = operationalSlots.filter(s => !isPoweredSlot(s) && s.isBlocked).length;
     
     const reeferOperationalCapacity = reeferCapacity - reeferBlocked;
     const dryOperationalCapacity = dryCapacity - dryBlocked;
@@ -197,6 +197,11 @@ export default function SlotGrid({ slots, uniqueShips, selectedBlocks, onSelecte
     
     const totalBlocked = reeferBlocked + dryBlocked;
     const totalCapacity = reeferCapacity + dryCapacity;
+
+    const isPoweredSlot = (slot: Slot) => {
+        const poweredBlocks = ['B03', 'B04', 'B05', 'C02', 'C03', 'C04'];
+        return poweredBlocks.includes(slot.block);
+    }
     
     return (
       <div className="space-y-1">
@@ -523,3 +528,5 @@ export default function SlotGrid({ slots, uniqueShips, selectedBlocks, onSelecte
     </Card>
   );
 }
+
+    

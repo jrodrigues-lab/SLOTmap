@@ -45,6 +45,9 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipSel
         "relative h-3 w-3 transition-colors duration-200 flex items-center justify-center",
         "focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-accent focus:z-10",
         {
+          // Highlight for perfect stack
+          "ring-1 ring-offset-0 ring-purple-500": slot.isPerfectStack,
+
           // Highest priority: special states
           "bg-red-600 text-white": !!slot.isConflict,
           "bg-warning text-warning-foreground": !slot.isConflict && !!slot.isBlocked,
@@ -93,3 +96,5 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipSel
   
   return renderSlot();
 }
+
+    

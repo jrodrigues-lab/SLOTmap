@@ -18,6 +18,7 @@ export interface Slot {
   category?: string;
   isBlocked?: boolean;
   isConflict?: boolean;
+  isPerfectStack?: boolean;
 }
 
 
@@ -90,3 +91,5 @@ export interface YardInsightsInput {
 export interface YardInsightsOutput {
   insights: string;
 }
+
+    
