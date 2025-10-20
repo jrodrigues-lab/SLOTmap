@@ -5,10 +5,11 @@ import React, { useState, useMemo } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
-import { HardDriveUpload, Snowflake, Box, CheckCircle, Search } from 'lucide-react';
+import { HardDriveUpload, Snowflake, Box, CheckCircle, Search, Blocks } from 'lucide-react';
 import { Progress } from './ui/progress';
 import { Input } from './ui/input';
 import { ScrollArea } from './ui/scroll-area';
+import { Badge } from './ui/badge';
 
 interface YardSummaryProps {
   slots: Slot[];
@@ -67,6 +68,8 @@ export default function YardSummary({ slots }: YardSummaryProps) {
     const sortedBlocks = Object.keys(blockStats).sort();
 
     const perfectStacksCount = { dry: 0, reefer: 0 };
+    const perfectStacksBlocks = { dry: new Set<string>(), reefer: new Set<string>() };
+
     const stacks = new Map<string, Slot[]>();
     const occupiedSlots = slots.filter(s => s.containerId && s.shipName);
     
@@ -104,6 +107,7 @@ export default function YardSummary({ slots }: YardSummaryProps) {
             if (blockingContainers.length === 0) {
                 const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
                 perfectStacksCount[cargoType]++;
+                perfectStacksBlocks[cargoType].add(currentSlot.block);
             }
         }
     });
@@ -132,6 +136,8 @@ export default function YardSummary({ slots }: YardSummaryProps) {
           reefer: perfectStacksCount.reefer,
           dryPercentage: perfectDryPercentage,
           reeferPercentage: perfectReeferPercentage,
+          dryBlocks: Array.from(perfectStacksBlocks.dry).sort(),
+          reeferBlocks: Array.from(perfectStacksBlocks.reefer).sort(),
       },
       blockStats,
       sortedBlocks,
@@ -203,6 +209,14 @@ export default function YardSummary({ slots }: YardSummaryProps) {
                     <span className="text-sm font-bold">{summary.perfectStacks.dry} ({summary.perfectStacks.dryPercentage.toFixed(1)}%)</span>
                   </div>
                   <Progress value={summary.perfectStacks.dryPercentage} className="h-2" />
+                   {summary.perfectStacks.dryBlocks.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1 items-center">
+                       <Blocks className="h-3 w-3 mr-1 text-muted-foreground" />
+                       {summary.perfectStacks.dryBlocks.map(block => (
+                           <Badge key={block} variant="secondary" className="font-mono text-xs">{block}</Badge>
+                       ))}
+                    </div>
+                  )}
                 </div>
                  <div>
                   <div className="flex justify-between items-center mb-1">
@@ -210,6 +224,14 @@ export default function YardSummary({ slots }: YardSummaryProps) {
                     <span className="text-sm font-bold">{summary.perfectStacks.reefer} ({summary.perfectStacks.reeferPercentage.toFixed(1)}%)</span>
                   </div>
                   <Progress value={summary.perfectStacks.reeferPercentage} className="h-2" />
+                   {summary.perfectStacks.reeferBlocks.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1 items-center">
+                       <Blocks className="h-3 w-3 mr-1 text-muted-foreground" />
+                       {summary.perfectStacks.reeferBlocks.map(block => (
+                           <Badge key={block} variant="secondary" className="font-mono text-xs">{block}</Badge>
+                       ))}
+                    </div>
+                  )}
                 </div>
             </div>
           </div>
@@ -286,3 +308,5 @@ export default function YardSummary({ slots }: YardSummaryProps) {
     </div>
   );
 }
+
+    
