@@ -27,6 +27,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Map as MapIcon, List, Anchor } from 'lucide-react';
 import YardChat from '@/components/yard-chat';
+import MixedStacks from '@/components/mixed-stacks';
 
 const HEIGHT_ORDER_DESC = ['F', 'E', 'D', 'C', 'B', 'A'];
 const HEIGHT_RANK: { [key: string]: number } = { 'A': 1, 'B': 2, 'C': 3, 'D': 4, 'E': 5, 'F': 6 };
@@ -323,6 +324,7 @@ export default function Home() {
                            <YardChat slots={slots} />
                            <MisplacedContainers slots={slots} />
                            <RiskyEmptyStacks slots={slots} />
+                           <MixedStacks slots={slots} />
                       </aside>
                   </div>
               </TabsContent>
@@ -389,7 +391,3 @@ export default function Home() {
     </>
   );
 }
-
-    
-
-    
