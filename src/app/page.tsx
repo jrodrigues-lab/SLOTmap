@@ -39,8 +39,34 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState("map");
 
   const slotsWithPerfectStack = useMemo(() => {
+    const exportSlots = slots.filter(s => s.shipName && s.containerId);
+    if (exportSlots.length === 0) return slots;
+    
+    // --- STEP 1: HORIZONTAL CHECK ---
+    // Group slots by their horizontal street and height (e.g., 'A02-01-A')
+    const streetHeightGroups = new Map<string, Slot[]>();
+    exportSlots.forEach(slot => {
+        const groupKey = `${slot.block}-${slot.street}-${slot.height}`;
+        if (!streetHeightGroups.has(groupKey)) {
+            streetHeightGroups.set(groupKey, []);
+        }
+        streetHeightGroups.get(groupKey)!.push(slot);
+    });
+
+    // Identify slots that are in a "perfect horizontal row"
+    const horizontallyPerfectSlotIds = new Set<string>();
+    streetHeightGroups.forEach(group => {
+        if (group.length === 0) return;
+        const firstShipName = group[0].shipName;
+        const isPerfectRow = group.every(slot => slot.shipName === firstShipName);
+        
+        if (isPerfectRow) {
+            group.forEach(slot => horizontallyPerfectSlotIds.add(slot.id));
+        }
+    });
+
+    // --- STEP 2: VERTICAL CHECK ---
     const stacks = new Map<string, Slot[]>();
-    // 1. Group slots by their vertical stack key (e.g., "A020101")
     slots.forEach(slot => {
         if (!slot.containerId) return;
         const stackKey = slot.label.slice(0, -1); // Key is label without height: "A020101"
@@ -50,38 +76,32 @@ export default function Home() {
         stacks.get(stackKey)!.push(slot);
     });
 
-    // 2. For each vertical stack, sort containers from top to bottom
     stacks.forEach(stackSlots => {
         stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(a.height) - HEIGHT_ORDER_DESC.indexOf(b.height));
     });
 
-    const perfectSlotIds = new Set<string>();
-
-    // 3. Iterate through each stack to identify perfect slots
+    const verticallyPerfectSlotIds = new Set<string>();
     stacks.forEach(stack => {
         for (let i = 0; i < stack.length; i++) {
             const currentSlot = stack[i];
-            if (!currentSlot.shipName) continue; // Only export containers can be "perfect"
+            if (!currentSlot.shipName) continue;
 
-            // Get all containers physically *above* the current one in the same vertical stack
             const containersAbove = stack.slice(0, i);
-            
-            // Check if any container above belongs to a *different* ship
             const hasBlockingContainer = containersAbove.some(
                 slotAbove => slotAbove.shipName && slotAbove.shipName !== currentSlot.shipName
             );
 
-            // If there are no blocking containers above, it's a perfect stack slot
             if (!hasBlockingContainer) {
-                perfectSlotIds.add(currentSlot.id);
+                verticallyPerfectSlotIds.add(currentSlot.id);
             }
         }
     });
 
-    // 4. Return the full slot list with the new `isPerfectStack` flag
+    // --- STEP 3: FINAL DECISION ---
+    // A slot is perfect only if it passes both checks
     return slots.map(slot => ({
         ...slot,
-        isPerfectStack: perfectSlotIds.has(slot.id)
+        isPerfectStack: horizontallyPerfectSlotIds.has(slot.id) && verticallyPerfectSlotIds.has(slot.id)
     }));
   }, [slots]);
 
