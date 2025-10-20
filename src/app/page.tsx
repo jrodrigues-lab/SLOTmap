@@ -311,7 +311,7 @@ export default function Home() {
               <TabsContent value="summary">
                   <div className="flex flex-col gap-4">
                       <YardSummary slots={slotsWithPerfectStack} onSelectBlock={handleSelectBlockFromSummary} />
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      <div className="flex flex-col gap-4">
                            <MisplacedContainers slots={slots} />
                            <RiskyEmptyStacks slots={slots} />
                            <MixedStacks slots={slots} />
