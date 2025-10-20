@@ -30,6 +30,7 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
     });
 
     const atRisk: Slot[] = [];
+    const riskyHeights = ['C', 'D', 'E', 'F'];
 
     // 2. Iterate through each stack to find the risky ones
     stacks.forEach(stack => {
@@ -37,8 +38,8 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
         if (stack.length === 1) {
             const singleSlot = stack[0];
             // Condition 2: The container must be empty ('MTY')
-            // Condition 3: The container must be at height 'C' (3) or 'D' (4)
-            if (singleSlot.category === 'MTY' && (singleSlot.height === 'C' || singleSlot.height === 'D')) {
+            // Condition 3: The container must be at height 'C' (3) or higher
+            if (singleSlot.category === 'MTY' && riskyHeights.includes(singleSlot.height)) {
                 atRisk.push(singleSlot);
             }
         }
@@ -90,7 +91,7 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
           Pilhas de Vazios em Risco
         </CardTitle>
         <CardDescription>
-          Pilhas "solteiras" de contêineres vazios ('MTY') nas alturas 3 (C) ou 4 (D).
+          Pilhas "solteiras" de contêineres vazios ('MTY') em altura igual ou superior a 'C'.
         </CardDescription>
       </CardHeader>
       <CardContent>
