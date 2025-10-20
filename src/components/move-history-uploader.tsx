@@ -13,6 +13,17 @@ interface MoveHistoryUploaderProps {
   onDataUpload: (moves: Move[]) => void;
 }
 
+const getTurno = (date: Date): string => {
+    const hour = date.getHours();
+    if (hour >= 7 && hour < 15) {
+        return 'P1';
+    } else if (hour >= 15 && hour < 23) {
+        return 'P2';
+    } else {
+        return 'P3';
+    }
+};
+
 export default function MoveHistoryUploader({ onDataUpload }: MoveHistoryUploaderProps) {
   const [loading, setLoading] = useState(false);
   const [uploadDate, setUploadDate] = useState<Date | null>(null);
@@ -86,15 +97,15 @@ export default function MoveHistoryUploader({ onDataUpload }: MoveHistoryUploade
             const dateValue = row[dateHeader!];
 
             if (containerId && fromPosition && toPosition && dateValue) {
-                // XLSX with cellDates can return Date objects or formatted strings
-                const date = dateValue instanceof Date ? dateValue.toISOString() : String(dateValue);
+                const moveDate = dateValue instanceof Date ? dateValue : new Date(dateValue);
 
                 moves.push({
                     id: `move-${Date.now()}-${index}`,
                     containerId: String(containerId),
                     fromPosition: String(fromPosition),
                     toPosition: String(toPosition),
-                    date: date,
+                    date: moveDate.toISOString(),
+                    turno: getTurno(moveDate),
                 });
             }
         });

@@ -24,6 +24,7 @@ export interface Move {
   fromPosition: string;
   toPosition: string;
   date: string | null;
+  turno?: string;
 }
 
 

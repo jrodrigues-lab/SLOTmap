@@ -358,6 +358,7 @@ export default function Home() {
                               <TableHead>De</TableHead>
                               <TableHead>Para</TableHead>
                               <TableHead>Data</TableHead>
+                              <TableHead>Turno</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -368,11 +369,12 @@ export default function Home() {
                                   <TableCell>{move.fromPosition}</TableCell>
                                   <TableCell>{move.toPosition}</TableCell>
                                   <TableCell>{move.date ? new Date(move.date).toLocaleString('pt-BR') : 'N/A'}</TableCell>
+                                  <TableCell className="font-bold">{move.turno}</TableCell>
                                 </TableRow>
                               ))
                             ) : (
                               <TableRow>
-                                <TableCell colSpan={4} className="h-24 text-center text-muted-foreground">
+                                <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
                                   Nenhum dado de movimentação.
                                 </TableCell>
                               </TableRow>
