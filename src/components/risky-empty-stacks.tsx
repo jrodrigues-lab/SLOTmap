@@ -1,9 +1,10 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Wind, Clipboard } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
@@ -14,54 +15,87 @@ interface RiskyEmptyStacksProps {
   slots: Slot[];
 }
 
+interface IsolatedStackInfo {
+  streetKey: string;
+  containers: Slot[];
+}
+
 export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
   const { toast } = useToast();
 
-  const riskySlots = useMemo(() => {
-    // 1. Group all occupied slots by their vertical stack key (label without height)
-    const stacks = new Map<string, Slot[]>();
+  const { isolatedStacks, totalCount } = useMemo(() => {
+    if (slots.length === 0) {
+      return { isolatedStacks: [], totalCount: 0 };
+    }
+
+    // 1. Group all slots by module
+    const modules = new Map<string, Slot[]>();
     slots.forEach(slot => {
-        if (!slot.containerId) return;
-        const stackKey = slot.label.slice(0, -1);
-        if (!stacks.has(stackKey)) {
-            stacks.set(stackKey, []);
-        }
-        stacks.get(stackKey)!.push(slot);
+      const moduleKey = `${slot.block}-${slot.module}`;
+      if (!modules.has(moduleKey)) {
+        modules.set(moduleKey, []);
+      }
+      modules.get(moduleKey)!.push(slot);
     });
 
-    const atRisk: Slot[] = [];
-    const riskyHeights = ['C', 'D', 'E', 'F'];
+    const atRisk: IsolatedStackInfo[] = [];
 
-    // 2. Iterate through each stack to find the risky ones
-    stacks.forEach(stack => {
-        // Condition 1: Must be a "single stack" (only one container in the whole column)
-        if (stack.length === 1) {
-            const singleSlot = stack[0];
-            // Condition 2: The container must be empty ('MTY')
-            // Condition 3: The container must be at height 'C' (3) or higher
-            if (singleSlot.category === 'MTY' && riskyHeights.includes(singleSlot.height)) {
-                atRisk.push(singleSlot);
-            }
+    // 2. For each module, analyze its streets
+    modules.forEach((moduleSlots, moduleKey) => {
+      const streets = new Map<string, Slot[]>();
+      moduleSlots.forEach(slot => {
+        if (!streets.has(slot.street)) {
+          streets.set(slot.street, []);
         }
+        streets.get(slot.street)!.push(slot);
+      });
+      
+      const sortedStreetNumbers = Array.from(streets.keys()).map(Number).sort((a, b) => a - b);
+
+      // 3. Check each street for isolation
+      for (let i = 0; i < sortedStreetNumbers.length; i++) {
+        const currentStreetNum = sortedStreetNumbers[i];
+        const currentStreetKey = String(currentStreetNum);
+        const currentStreetSlots = streets.get(currentStreetKey)!;
+        
+        const hasContainers = currentStreetSlots.some(s => s.containerId);
+        if (!hasContainers) continue; // Only check streets that have containers
+
+        // Check left adjacent street
+        const leftStreetNum = sortedStreetNumbers[i - 1];
+        const isLeftEmpty = leftStreetNum === undefined || streets.get(String(leftStreetNum))!.every(s => !s.containerId);
+
+        // Check right adjacent street
+        const rightStreetNum = sortedStreetNumbers[i + 1];
+        const isRightEmpty = rightStreetNum === undefined || streets.get(String(rightStreetNum))!.every(s => !s.containerId);
+
+        // A street is at risk if both its neighbors are empty
+        if (isLeftEmpty && isRightEmpty) {
+          atRisk.push({
+            streetKey: `${moduleKey}-${currentStreetKey.padStart(2, '0')}`,
+            containers: currentStreetSlots.filter(s => s.containerId).sort((a,b) => a.label.localeCompare(b.label)),
+          });
+        }
+      }
     });
 
-    // Sort the results for consistent display
-    return atRisk.sort((a, b) => a.label.localeCompare(b.label));
+    return { 
+        isolatedStacks: atRisk.sort((a,b) => a.streetKey.localeCompare(b.streetKey)), 
+        totalCount: atRisk.length 
+    };
 
   }, [slots]);
   
   const copyToClipboard = () => {
-    if (riskySlots.length === 0) {
-      toast({
-        variant: 'destructive',
-        title: 'Nada para copiar',
-        description: 'Não há pilhas de risco para copiar.',
-      });
+    if (totalCount === 0) {
+      toast({ variant: 'destructive', title: 'Nada para copiar' });
       return;
     }
     
-    const tableContent = riskySlots.map(slot => 
-      `${slot.block}\t${slot.label}\t${slot.containerId || 'N/A'}`
+    const tableContent = isolatedStacks.flatMap(stack => 
+        stack.containers.map(slot => 
+            `${slot.block}\t${slot.label}\t${slot.containerId || 'N/A'}`
+        )
     ).join('\n');
     
     const header = "Bloco\tPosição\tContêiner\n";
@@ -69,15 +103,13 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
     navigator.clipboard.writeText(header + tableContent).then(() => {
       toast({
         title: 'Copiado!',
-        description: `${riskySlots.length} linhas copiadas para a área de transferência.`,
+        description: `${isolatedStacks.flatMap(s => s.containers).length} contêineres em ${totalCount} pilhas de risco copiados.`,
       });
     }, (err) => {
       toast({
         variant: 'destructive',
         title: 'Falha ao copiar',
-        description: 'Não foi possível copiar os dados.',
       });
-      console.error('Could not copy text: ', err);
     });
   };
 
@@ -88,45 +120,59 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Wind className="text-destructive" />
-          Pilhas de Vazios em Risco
+          Pilhas Isoladas em Risco (Vento)
         </CardTitle>
         <CardDescription>
-          Pilhas "solteiras" de contêineres vazios ('MTY') em altura igual ou superior a 'C'.
+          Ruas que possuem contêineres, mas cujas ruas vizinhas (à esquerda e à direita) estão vazias.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        {hasData && riskySlots.length > 0 ? (
+        {hasData && totalCount > 0 ? (
           <ScrollArea className="h-[240px] border rounded-md">
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                    <TableHead className="h-6 w-[80px] py-1">Bloco</TableHead>
-                    <TableHead className="h-6 w-[120px] py-1">Posição</TableHead>
-                    <TableHead className="h-6 py-1">Contêiner</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {riskySlots.map(slot => (
-                    <TableRow key={slot.id}>
-                        <TableCell className="font-mono text-xs py-0.5">{slot.block}</TableCell>
-                        <TableCell className="font-mono text-xs py-0.5">{slot.label}</TableCell>
-                        <TableCell className="text-xs py-0.5">{slot.containerId}</TableCell>
-                    </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
+            <Accordion type="multiple" className="w-full px-2">
+              {isolatedStacks.map((stack) => (
+                <AccordionItem value={stack.streetKey} key={stack.streetKey}>
+                  <AccordionTrigger className="text-sm font-medium hover:no-underline py-2">
+                    <div className="flex justify-between items-center w-full">
+                      <span className="font-mono text-sm font-bold">{stack.streetKey}</span>
+                      <span className="font-mono bg-destructive/10 text-destructive rounded-md px-2 py-0.5 text-xs">
+                        {stack.containers.length}
+                      </span>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="pt-1 pb-2 pl-0 pr-1 text-xs">
+                     <Table>
+                       <TableHeader>
+                         <TableRow>
+                           <TableHead className="h-6 w-[80px] py-1">Posição</TableHead>
+                           <TableHead className="h-6 py-1">Contêiner</TableHead>
+                         </TableRow>
+                       </TableHeader>
+                       <TableBody>
+                         {stack.containers.map(c => (
+                           <TableRow key={c.label}>
+                             <TableCell className="font-mono text-xs py-0.5">{c.label}</TableCell>
+                             <TableCell className="text-xs py-0.5">{c.containerId}</TableCell>
+                           </TableRow>
+                         ))}
+                       </TableBody>
+                     </Table>
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
           </ScrollArea>
         ) : (
           <div className="text-center text-sm text-muted-foreground p-4 border-2 border-dashed rounded-lg">
-            {hasData ? "Nenhuma pilha de risco encontrada." : "Aguardando dados de ocupação."}
+            {hasData ? "Nenhuma pilha isolada encontrada." : "Aguardando dados de ocupação."}
           </div>
         )}
       </CardContent>
-       {riskySlots.length > 0 && (
+       {totalCount > 0 && (
         <CardFooter>
           <Button className="w-full" variant="outline" onClick={copyToClipboard}>
             <Clipboard className="mr-2 h-4 w-4" />
-            Copiar Lista ({riskySlots.length})
+            Copiar Lista ({totalCount})
           </Button>
         </CardFooter>
       )}
