@@ -2,10 +2,11 @@
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
-import type { Slot } from '@/types';
+import type { Slot, Move } from '@/types';
 import SlotGrid from '@/components/slot-grid';
 import YardSummary from '@/components/yard-summary';
 import ExcelUploader, { UploadedSlotData } from '@/components/excel-uploader';
+import MoveHistoryUploader from '@/components/move-history-uploader';
 import MisplacedContainers from '@/components/misplaced-containers';
 import RiskyEmptyStacks from '@/components/risky-empty-stacks';
 import { generateGridFromData } from '@/data/layout';
@@ -25,9 +26,11 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Map as MapIcon, List, Anchor, Blocks } from 'lucide-react';
+import { Map as MapIcon, List, Anchor, Blocks, History } from 'lucide-react';
 import MixedStacks from '@/components/mixed-stacks';
 import BlockDetails from '@/components/block-details';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 const HEIGHT_ORDER_DESC = ['F', 'E', 'D', 'C', 'B', 'A'];
 const HEIGHT_RANK: { [key: string]: number } = { 'A': 1, 'B': 2, 'C': 3, 'D': 4, 'E': 5, 'F': 6 };
@@ -35,6 +38,7 @@ const HEIGHT_RANK: { [key: string]: number } = { 'A': 1, 'B': 2, 'C': 3, 'D': 4,
 
 export default function Home() {
   const [slots, setSlots] = useState<Slot[]>([]);
+  const [moves, setMoves] = useState<Move[]>([]);
   const { toast } = useToast();
   const [pendingUpload, setPendingUpload] = useState<{ uploadedData: Map<string, UploadedSlotData>; currentlyBlockedSlots: Slot[] } | null>(null);
   const [keepBlockedSelection, setKeepBlockedSelection] = useState<Set<string>>(new Set());
@@ -217,6 +221,14 @@ export default function Home() {
       applyUpload(uploadedData, []);
     }
   };
+
+   const handleMoveHistoryUpload = (uploadedMoves: Move[]) => {
+    setMoves(uploadedMoves);
+    toast({
+      title: "Histórico de Movimentação Carregado",
+      description: `${uploadedMoves.length} registros foram importados.`,
+    });
+  };
   
   const handleConfirmUpload = () => {
     if (!pendingUpload) return;
@@ -275,7 +287,7 @@ export default function Home() {
         </header>
         <main className="flex-grow px-4 sm:px-6 lg:px-8 pt-2">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-3 max-w-lg mx-auto mb-2">
+              <TabsList className="grid w-full grid-cols-4 max-w-2xl mx-auto mb-2">
                 <TabsTrigger value="map">
                   <MapIcon className="mr-2 h-4 w-4" />
                   Mapa do Pátio
@@ -287,6 +299,10 @@ export default function Home() {
                  <TabsTrigger value="details">
                   <Blocks className="mr-2 h-4 w-4" />
                   Detalhes por Bloco
+                </TabsTrigger>
+                <TabsTrigger value="history">
+                  <History className="mr-2 h-4 w-4" />
+                  Move History
                 </TabsTrigger>
               </TabsList>
               <TabsContent value="map">
@@ -320,6 +336,53 @@ export default function Home() {
               </TabsContent>
               <TabsContent value="details">
                   <BlockDetails slots={slotsWithPerfectStack} />
+              </TabsContent>
+               <TabsContent value="history">
+                <div className="flex flex-col gap-4">
+                  <MoveHistoryUploader onDataUpload={handleMoveHistoryUpload} />
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Histórico de Movimentações</CardTitle>
+                      <CardDescription>
+                        {moves.length > 0
+                          ? `Exibindo ${moves.length} movimentações.`
+                          : "Carregue uma planilha para ver o histórico de movimentações."}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <ScrollArea className="h-[calc(100vh-22rem)]">
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Contêiner</TableHead>
+                              <TableHead>De</TableHead>
+                              <TableHead>Para</TableHead>
+                              <TableHead>Data</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {moves.length > 0 ? (
+                              moves.map((move) => (
+                                <TableRow key={move.id}>
+                                  <TableCell className="font-medium">{move.containerId}</TableCell>
+                                  <TableCell>{move.fromPosition}</TableCell>
+                                  <TableCell>{move.toPosition}</TableCell>
+                                  <TableCell>{move.date ? new Date(move.date).toLocaleString('pt-BR') : 'N/A'}</TableCell>
+                                </TableRow>
+                              ))
+                            ) : (
+                              <TableRow>
+                                <TableCell colSpan={4} className="h-24 text-center text-muted-foreground">
+                                  Nenhum dado de movimentação.
+                                </TableCell>
+                              </TableRow>
+                            )}
+                          </TableBody>
+                        </Table>
+                      </ScrollArea>
+                    </CardContent>
+                  </Card>
+                </div>
               </TabsContent>
             </Tabs>
         </main>

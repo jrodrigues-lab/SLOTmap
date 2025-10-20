@@ -18,6 +18,14 @@ export interface Slot {
   isPerfectStack?: boolean;
 }
 
+export interface Move {
+  id: string;
+  containerId: string;
+  fromPosition: string;
+  toPosition: string;
+  date: string | null;
+}
+
 
 // --- AI Flow Types ---
 
