@@ -29,14 +29,14 @@ export default function MoveHistoryUploader({ onDataUpload }: MoveHistoryUploade
     reader.onload = (e) => {
       try {
         const data = e.target?.result;
-        const workbook = XLSX.read(data, { type: 'array' });
+        const workbook = XLSX.read(data, { type: 'array', cellDates: true });
         const sheetName = workbook.SheetNames[0];
         const worksheet = workbook.Sheets[sheetName];
         
         const jsonData = XLSX.utils.sheet_to_json(worksheet, {
           defval: null,
           header: 0,
-          raw: false, // Important for dates
+          raw: false, 
         }) as any[];
 
         if (jsonData.length === 0) {
@@ -45,31 +45,56 @@ export default function MoveHistoryUploader({ onDataUpload }: MoveHistoryUploade
 
         const moves: Move[] = [];
         
-        const headers = Object.keys(jsonData[0] || {});
+        const normalizeHeader = (header: string) => {
+            if (!header) return "";
+            return header.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        };
+
+        const findHeader = (headers: string[], keywords: string[]) => {
+            for (const header of headers) {
+                if (!header) continue;
+                const normalizedHeader = normalizeHeader(header);
+                for (const keyword of keywords) {
+                    if (normalizedHeader.includes(keyword)) {
+                        return header;
+                    }
+                }
+            }
+            return null;
+        }
         
-        // Simple header detection
-        const containerHeader = headers.find(h => h.toLowerCase().includes('unit'));
-        const fromHeader = headers.find(h => h.toLowerCase().includes('from'));
-        const toHeader = headers.find(h => h.toLowerCase().includes('to'));
-        const dateHeader = headers.find(h => h.toLowerCase().includes('time'));
+        const headers = Object.keys(jsonData[0] || {});
+
+        const containerKeywords = ['container no', 'unit'];
+        const fromKeywords = ['from'];
+        const toKeywords = ['to'];
+        const dateKeywords = ['completion time', 'time'];
+
+        const containerHeader = findHeader(headers, containerKeywords);
+        const fromHeader = findHeader(headers, fromKeywords);
+        const toHeader = findHeader(headers, toKeywords);
+        const dateHeader = findHeader(headers, dateKeywords);
 
         if (!containerHeader || !fromHeader || !toHeader || !dateHeader) {
-            throw new Error("Colunas necessárias (Unit, From, To, Time) não encontradas.");
+            throw new Error("Colunas necessárias (Container No., From, To, Completion Time) não encontradas.");
         }
 
         jsonData.forEach((row, index) => {
-            const containerId = row[containerHeader];
-            const fromPosition = row[fromHeader];
-            const toPosition = row[toHeader];
-            const dateValue = row[dateHeader];
+            const containerId = row[containerHeader!];
+            const fromPosition = row[fromHeader!];
+            const toPosition = row[toHeader!];
+            const dateValue = row[dateHeader!];
 
             if (containerId && fromPosition && toPosition && dateValue) {
+                // XLSX with cellDates can return Date objects or formatted strings
+                const date = dateValue instanceof Date ? dateValue.toISOString() : String(dateValue);
+
                 moves.push({
                     id: `move-${Date.now()}-${index}`,
                     containerId: String(containerId),
                     fromPosition: String(fromPosition),
                     toPosition: String(toPosition),
-                    date: dateValue,
+                    date: date,
                 });
             }
         });
@@ -136,7 +161,7 @@ export default function MoveHistoryUploader({ onDataUpload }: MoveHistoryUploade
                 </p>
             )}
              <p className="text-[10px] text-muted-foreground mt-1 text-left space-y-1 bg-muted p-1 rounded-md">
-                <span className="font-bold text-foreground">Colunas Esperadas:</span> Unit Nbr, From Pos, To Pos, Move Time.
+                <span className="font-bold text-foreground">Colunas Esperadas:</span> Container No., From, To, Completion Time.
             </p>
         </CardContent>
     </Card>
