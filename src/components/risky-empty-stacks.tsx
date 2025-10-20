@@ -52,14 +52,16 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
       
       const sortedStreetNumbers = Array.from(streets.keys()).map(Number).sort((a, b) => a - b);
 
-      // 3. Check each street for isolation
+      // 3. Check each street for isolation and container count
       for (let i = 0; i < sortedStreetNumbers.length; i++) {
         const currentStreetNum = sortedStreetNumbers[i];
         const currentStreetKey = String(currentStreetNum);
         const currentStreetSlots = streets.get(currentStreetKey)!;
         
-        const hasContainers = currentStreetSlots.some(s => s.containerId);
-        if (!hasContainers) continue; // Only check streets that have containers
+        const containersInStreet = currentStreetSlots.filter(s => s.containerId);
+        
+        // Condition: Must have 4 or more containers to be considered a risk
+        if (containersInStreet.length < 4) continue;
 
         // Check left adjacent street
         const leftStreetNum = sortedStreetNumbers[i - 1];
@@ -69,11 +71,11 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
         const rightStreetNum = sortedStreetNumbers[i + 1];
         const isRightEmpty = rightStreetNum === undefined || streets.get(String(rightStreetNum))!.every(s => !s.containerId);
 
-        // A street is at risk if both its neighbors are empty
+        // A street is at risk if it's isolated and has enough containers
         if (isLeftEmpty && isRightEmpty) {
           atRisk.push({
             streetKey: `${moduleKey}-${currentStreetKey.padStart(2, '0')}`,
-            containers: currentStreetSlots.filter(s => s.containerId).sort((a,b) => a.label.localeCompare(b.label)),
+            containers: containersInStreet.sort((a,b) => a.label.localeCompare(b.label)),
           });
         }
       }
@@ -123,7 +125,7 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
           Pilhas Isoladas em Risco (Vento)
         </CardTitle>
         <CardDescription>
-          Ruas que possuem contêineres, mas cujas ruas vizinhas (à esquerda e à direita) estão vazias.
+          Ruas com 4 ou mais contêineres, cujas ruas vizinhas (esquerda e direita) estão vazias.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -164,7 +166,7 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
           </ScrollArea>
         ) : (
           <div className="text-center text-sm text-muted-foreground p-4 border-2 border-dashed rounded-lg">
-            {hasData ? "Nenhuma pilha isolada encontrada." : "Aguardando dados de ocupação."}
+            {hasData ? "Nenhuma pilha isolada em risco encontrada." : "Aguardando dados de ocupação."}
           </div>
         )}
       </CardContent>
