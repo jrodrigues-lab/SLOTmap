@@ -16,7 +16,7 @@ interface YardSummaryProps {
   onSelectBlock?: (block: string) => void;
 }
 
-const HEIGHT_ORDER_DESC = ['E', 'D', 'C', 'B', 'A'];
+const HEIGHT_ORDER_DESC = ['F', 'E', 'D', 'C', 'B', 'A'];
 
 export default function YardSummary({ slots, onSelectBlock }: YardSummaryProps) {
   const [filterText, setFilterText] = useState('');
@@ -24,20 +24,30 @@ export default function YardSummary({ slots, onSelectBlock }: YardSummaryProps) 
   const summary = useMemo(() => {
     const operationalSlots = slots.filter(s => s.height !== 'E');
     
-    if (operationalSlots.length === 0) {
+    if (slots.length === 0 || !slots.some(s => s.containerId)) {
         return null;
     }
+    
+    const reeferCapacitySlots = operationalSlots.filter(s => {
+        const poweredBlocks = ['B03', 'B04', 'B05', 'C02', 'C03', 'C04'];
+        return poweredBlocks.includes(s.block);
+    });
+    
+    const dryCapacitySlots = operationalSlots.filter(s => {
+        const poweredBlocks = ['B03', 'B04', 'B05', 'C02', 'C03', 'C04'];
+        return !poweredBlocks.includes(s.block);
+    });
 
-    const reeferCapacity = operationalSlots.filter(s => s.cargoType === 'reefer').length;
-    const reeferOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'reefer').length;
-    const reeferBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'reefer').length;
+    const reeferCapacity = reeferCapacitySlots.length;
+    const reeferOccupied = reeferCapacitySlots.filter(s => !s.available && !s.isBlocked).length;
+    const reeferBlocked = reeferCapacitySlots.filter(s => s.isBlocked).length;
     const reeferOperationalCapacity = reeferCapacity - reeferBlocked;
     const reeferAvailable = reeferOperationalCapacity - reeferOccupied;
     const reeferOccupiedPercentage = reeferOperationalCapacity > 0 ? (reeferOccupied / reeferOperationalCapacity) * 100 : 0;
-
-    const dryCapacity = operationalSlots.filter(s => s.cargoType === 'dry').length;
-    const dryOccupied = operationalSlots.filter(s => !s.available && !s.isBlocked && s.cargoType === 'dry').length;
-    const dryBlocked = operationalSlots.filter(s => s.isBlocked && s.cargoType === 'dry').length;
+    
+    const dryCapacity = dryCapacitySlots.length;
+    const dryOccupied = dryCapacitySlots.filter(s => !s.available && !s.isBlocked).length;
+    const dryBlocked = dryCapacitySlots.filter(s => s.isBlocked).length;
     const dryOperationalCapacity = dryCapacity - dryBlocked;
     const dryAvailable = dryOperationalCapacity - dryOccupied;
     const dryOccupiedPercentage = dryOperationalCapacity > 0 ? (dryOccupied / dryOperationalCapacity) * 100 : 0;
@@ -51,7 +61,9 @@ export default function YardSummary({ slots, onSelectBlock }: YardSummaryProps) 
             };
         }
         
-        const type = slot.cargoType === 'reefer' ? 'rh' : 'dry';
+        const poweredBlocks = ['B03', 'B04', 'B05', 'C02', 'C03', 'C04'];
+        const type = poweredBlocks.includes(slot.block) ? 'rh' : 'dry';
+        
         acc[blockKey][type].total++;
           if (slot.isBlocked) {
             acc[blockKey][type].blocked++;
@@ -68,60 +80,27 @@ export default function YardSummary({ slots, onSelectBlock }: YardSummaryProps) 
 
     const sortedBlocks = Object.keys(blockStats).sort();
 
-    const perfectStacksCount = { dry: 0, reefer: 0 };
-    const perfectStacksByBlock = { 
-        dry: {} as Record<string, number>, 
-        reefer: {} as Record<string, number> 
-    };
-
-    const stacks = new Map<string, Slot[]>();
-    const occupiedSlots = slots.filter(s => s.containerId && s.shipName);
+    const perfectDryByBlock: Record<string, number> = {};
+    const perfectReeferByBlock: Record<string, number> = {};
     
-    occupiedSlots.forEach(slot => {
-        const stackKey = slot.label.slice(0, -1);
-        if (!stacks.has(stackKey)) {
-            stacks.set(stackKey, []);
-        }
-        stacks.get(stackKey)!.push(slot);
+    const perfectDrySlots = slots.filter(s => s.isPerfectStack && s.containerCargoType === 'dry');
+    const perfectReeferSlots = slots.filter(s => s.isPerfectStack && s.containerCargoType === 'reefer');
+
+    perfectDrySlots.forEach(s => {
+        if (!perfectDryByBlock[s.block]) perfectDryByBlock[s.block] = 0;
+        perfectDryByBlock[s.block]++;
+    });
+    perfectReeferSlots.forEach(s => {
+        if (!perfectReeferByBlock[s.block]) perfectReeferByBlock[s.block] = 0;
+        perfectReeferByBlock[s.block]++;
     });
 
-    stacks.forEach(stackSlots => {
-        stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(a.height) - HEIGHT_ORDER_DESC.indexOf(b.height));
-    });
+    const totalExportDry = slots.filter(s => s.shipName && s.containerId && s.containerCargoType === 'dry').length;
+    const totalExportReefer = slots.filter(s => s.shipName && s.containerId && s.containerCargoType === 'reefer').length;
 
-    const totalExportContainers = { dry: 0, reefer: 0 };
-    occupiedSlots.forEach(slot => {
-         if (slot.cargoType === 'reefer') {
-            totalExportContainers.reefer++;
-        } else if (slot.cargoType === 'dry') {
-            totalExportContainers.dry++;
-        }
-    });
+    const perfectDryPercentage = totalExportDry > 0 ? (perfectDrySlots.length / totalExportDry) * 100 : 0;
+    const perfectReeferPercentage = totalExportReefer > 0 ? (perfectReeferSlots.length / totalExportReefer) * 100 : 0;
 
-    stacks.forEach(stack => {
-        for (let i = 0; i < stack.length; i++) {
-            const currentSlot = stack[i];
-            
-            if (!currentSlot.shipName) continue;
-
-            const containersAbove = stack.slice(0, i);
-            const blockingContainers = containersAbove.filter(s => s.shipName !== currentSlot.shipName);
-            
-            if (blockingContainers.length === 0) {
-                const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
-                const block = currentSlot.block;
-                
-                perfectStacksCount[cargoType]++;
-                if (!perfectStacksByBlock[cargoType][block]) {
-                    perfectStacksByBlock[cargoType][block] = 0;
-                }
-                perfectStacksByBlock[cargoType][block]++;
-            }
-        }
-    });
-    
-    const perfectDryPercentage = totalExportContainers.dry > 0 ? (perfectStacksCount.dry / totalExportContainers.dry) * 100 : 0;
-    const perfectReeferPercentage = totalExportContainers.reefer > 0 ? (perfectStacksCount.reefer / totalExportContainers.reefer) * 100 : 0;
 
     return {
       rh: {
@@ -139,12 +118,12 @@ export default function YardSummary({ slots, onSelectBlock }: YardSummaryProps) 
         capacity: dryCapacity,
       },
       perfectStacks: {
-          dry: perfectStacksCount.dry,
-          reefer: perfectStacksCount.reefer,
+          dry: perfectDrySlots.length,
+          reefer: perfectReeferSlots.length,
           dryPercentage: perfectDryPercentage,
           reeferPercentage: perfectReeferPercentage,
-          dryByBlock: Object.entries(perfectStacksByBlock.dry).sort(([a], [b]) => a.localeCompare(b)),
-          reeferByBlock: Object.entries(perfectStacksByBlock.reefer).sort(([a], [b]) => a.localeCompare(b)),
+          dryByBlock: Object.entries(perfectDryByBlock).sort(([a], [b]) => a.localeCompare(b)),
+          reeferByBlock: Object.entries(perfectReeferByBlock).sort(([a], [b]) => a.localeCompare(b)),
       },
       blockStats,
       sortedBlocks,
@@ -326,5 +305,3 @@ const renderBlockTable = (data: [string, number][], type: 'dry' | 'reefer') => {
     </div>
   );
 }
-
-    

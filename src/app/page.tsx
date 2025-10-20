@@ -28,7 +28,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Map as MapIcon, List, Anchor } from 'lucide-react';
 import YardChat from '@/components/yard-chat';
 
-const HEIGHT_ORDER_DESC = ['E', 'D', 'C', 'B', 'A'];
+const HEIGHT_ORDER_DESC = ['F', 'E', 'D', 'C', 'B', 'A'];
 
 export default function Home() {
   const [slots, setSlots] = useState<Slot[]>([]);
@@ -40,35 +40,45 @@ export default function Home() {
 
   const slotsWithPerfectStack = useMemo(() => {
     const stacks = new Map<string, Slot[]>();
+    // 1. Group slots by their vertical stack key (e.g., "A020101")
     slots.forEach(slot => {
         if (!slot.containerId) return;
-        const stackKey = slot.label.slice(0, -1); // Group by position without height
+        const stackKey = slot.label.slice(0, -1); // Key is label without height: "A020101"
         if (!stacks.has(stackKey)) {
             stacks.set(stackKey, []);
         }
         stacks.get(stackKey)!.push(slot);
     });
 
+    // 2. For each vertical stack, sort containers from top to bottom
     stacks.forEach(stackSlots => {
         stackSlots.sort((a, b) => HEIGHT_ORDER_DESC.indexOf(a.height) - HEIGHT_ORDER_DESC.indexOf(b.height));
     });
 
     const perfectSlotIds = new Set<string>();
 
+    // 3. Iterate through each stack to identify perfect slots
     stacks.forEach(stack => {
         for (let i = 0; i < stack.length; i++) {
             const currentSlot = stack[i];
-            if (!currentSlot.shipName) continue;
+            if (!currentSlot.shipName) continue; // Only export containers can be "perfect"
 
+            // Get all containers physically *above* the current one in the same vertical stack
             const containersAbove = stack.slice(0, i);
-            const blockingContainers = containersAbove.filter(s => s.shipName !== currentSlot.shipName);
             
-            if (blockingContainers.length === 0) {
+            // Check if any container above belongs to a *different* ship
+            const hasBlockingContainer = containersAbove.some(
+                slotAbove => slotAbove.shipName && slotAbove.shipName !== currentSlot.shipName
+            );
+
+            // If there are no blocking containers above, it's a perfect stack slot
+            if (!hasBlockingContainer) {
                 perfectSlotIds.add(currentSlot.id);
             }
         }
     });
 
+    // 4. Return the full slot list with the new `isPerfectStack` flag
     return slots.map(slot => ({
         ...slot,
         isPerfectStack: perfectSlotIds.has(slot.id)
@@ -308,7 +318,7 @@ export default function Home() {
               <TabsContent value="summary">
                   <div className="flex flex-col md:flex-row gap-4">
                       <div className="flex-grow space-y-4">
-                          <YardSummary slots={slots} onSelectBlock={handleSelectBlockFromSummary} />
+                          <YardSummary slots={slotsWithPerfectStack} onSelectBlock={handleSelectBlockFromSummary} />
                       </div>
                       <aside className="md:w-1/3 lg:w-1/4 space-y-4">
                            <YardChat slots={slots} />
