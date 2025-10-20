@@ -9,7 +9,6 @@ import { HardDriveUpload, Snowflake, Box, CheckCircle, Search, Blocks } from 'lu
 import { Progress } from './ui/progress';
 import { Input } from './ui/input';
 import { ScrollArea } from './ui/scroll-area';
-import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 
 interface YardSummaryProps {
@@ -70,7 +69,10 @@ export default function YardSummary({ slots, onSelectBlock }: YardSummaryProps) 
     const sortedBlocks = Object.keys(blockStats).sort();
 
     const perfectStacksCount = { dry: 0, reefer: 0 };
-    const perfectStacksBlocks = { dry: new Set<string>(), reefer: new Set<string>() };
+    const perfectStacksByBlock = { 
+        dry: {} as Record<string, number>, 
+        reefer: {} as Record<string, number> 
+    };
 
     const stacks = new Map<string, Slot[]>();
     const occupiedSlots = slots.filter(s => s.containerId && s.shipName);
@@ -96,7 +98,6 @@ export default function YardSummary({ slots, onSelectBlock }: YardSummaryProps) 
         }
     });
 
-
     stacks.forEach(stack => {
         for (let i = 0; i < stack.length; i++) {
             const currentSlot = stack[i];
@@ -108,15 +109,19 @@ export default function YardSummary({ slots, onSelectBlock }: YardSummaryProps) 
             
             if (blockingContainers.length === 0) {
                 const cargoType = currentSlot.cargoType === 'reefer' ? 'reefer' : 'dry';
+                const block = currentSlot.block;
+                
                 perfectStacksCount[cargoType]++;
-                perfectStacksBlocks[cargoType].add(currentSlot.block);
+                if (!perfectStacksByBlock[cargoType][block]) {
+                    perfectStacksByBlock[cargoType][block] = 0;
+                }
+                perfectStacksByBlock[cargoType][block]++;
             }
         }
     });
     
     const perfectDryPercentage = totalExportContainers.dry > 0 ? (perfectStacksCount.dry / totalExportContainers.dry) * 100 : 0;
     const perfectReeferPercentage = totalExportContainers.reefer > 0 ? (perfectStacksCount.reefer / totalExportContainers.reefer) * 100 : 0;
-
 
     return {
       rh: {
@@ -138,8 +143,8 @@ export default function YardSummary({ slots, onSelectBlock }: YardSummaryProps) 
           reefer: perfectStacksCount.reefer,
           dryPercentage: perfectDryPercentage,
           reeferPercentage: perfectReeferPercentage,
-          dryBlocks: Array.from(perfectStacksBlocks.dry).sort(),
-          reeferBlocks: Array.from(perfectStacksBlocks.reefer).sort(),
+          dryByBlock: Object.entries(perfectStacksByBlock.dry).sort(([a], [b]) => a.localeCompare(b)),
+          reeferByBlock: Object.entries(perfectStacksByBlock.reefer).sort(([a], [b]) => a.localeCompare(b)),
       },
       blockStats,
       sortedBlocks,
@@ -171,20 +176,29 @@ export default function YardSummary({ slots, onSelectBlock }: YardSummaryProps) 
     );
   }
   
-  const renderBlockBadges = (blocks: string[]) => {
-    if (blocks.length === 0) return <span className="text-xs text-muted-foreground">N/A</span>;
-    return blocks.map(block => (
-        <Button
-            key={block}
-            variant="secondary"
-            size="sm"
-            className="h-auto px-2 py-0.5 font-mono text-xs rounded-md"
-            onClick={() => onSelectBlock?.(block)}
-            aria-label={`Selecionar bloco ${block}`}
-        >
-            {block}
-        </Button>
-    ));
+const renderBlockTable = (data: [string, number][], type: 'dry' | 'reefer') => {
+    if (data.length === 0) return <p className="text-xs text-muted-foreground px-4">Nenhuma stack perfeita encontrada.</p>;
+    
+    return (
+        <ScrollArea className="h-[80px] border rounded-md">
+            <Table className="text-xs">
+                <TableHeader>
+                    <TableRow>
+                        <TableHead className="h-6 py-1">Bloco</TableHead>
+                        <TableHead className="h-6 py-1 text-right">Stacks Perfeitas</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {data.map(([block, count]) => (
+                        <TableRow key={`${type}-${block}`} className="cursor-pointer hover:bg-muted/50" onClick={() => onSelectBlock?.(block)}>
+                            <TableCell className="font-mono font-bold py-1">{block}</TableCell>
+                            <TableCell className="font-mono text-right py-1">{count}</TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        </ScrollArea>
+    );
 };
 
   return (
@@ -220,32 +234,22 @@ export default function YardSummary({ slots, onSelectBlock }: YardSummaryProps) 
               </div>
               <Progress value={summary.dry.occupationPercentage} className="h-2" />
             </div>
-            <div className="border-t pt-4 space-y-4">
-                 <div>
-                  <div className="flex justify-between items-center mb-1">
-                    <span className="text-sm font-medium text-green-600 flex items-center gap-1.5"><CheckCircle className="h-4 w-4"/> Stack Perfeita Dry</span>
-                    <span className="text-sm font-bold">{summary.perfectStacks.dry} ({summary.perfectStacks.dryPercentage.toFixed(1)}%)</span>
-                  </div>
-                  <Progress value={summary.perfectStacks.dryPercentage} className="h-2" />
-                   {summary.perfectStacks.dryBlocks.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1 items-center">
-                       <Blocks className="h-3 w-3 mr-1 text-muted-foreground" />
-                       {renderBlockBadges(summary.perfectStacks.dryBlocks)}
+            <div className="border-t pt-4 grid grid-cols-1 md:grid-cols-2 gap-6">
+                 <div className="space-y-2">
+                    <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium text-green-600 flex items-center gap-1.5"><CheckCircle className="h-4 w-4"/> Stack Perfeita Dry</span>
+                        <span className="text-sm font-bold">{summary.perfectStacks.dry} ({summary.perfectStacks.dryPercentage.toFixed(1)}%)</span>
                     </div>
-                  )}
+                    <Progress value={summary.perfectStacks.dryPercentage} className="h-2" />
+                    {renderBlockTable(summary.perfectStacks.dryByBlock, 'dry')}
                 </div>
-                 <div>
-                  <div className="flex justify-between items-center mb-1">
-                    <span className="text-sm font-medium text-blue-500 flex items-center gap-1.5"><CheckCircle className="h-4 w-4"/> Stack Perfeita RH</span>
-                    <span className="text-sm font-bold">{summary.perfectStacks.reefer} ({summary.perfectStacks.reeferPercentage.toFixed(1)}%)</span>
-                  </div>
-                  <Progress value={summary.perfectStacks.reeferPercentage} className="h-2" />
-                   {summary.perfectStacks.reeferBlocks.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1 items-center">
-                       <Blocks className="h-3 w-3 mr-1 text-muted-foreground" />
-                       {renderBlockBadges(summary.perfectStacks.reeferBlocks)}
+                 <div className="space-y-2">
+                    <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium text-blue-500 flex items-center gap-1.5"><CheckCircle className="h-4 w-4"/> Stack Perfeita RH</span>
+                        <span className="text-sm font-bold">{summary.perfectStacks.reefer} ({summary.perfectStacks.reeferPercentage.toFixed(1)}%)</span>
                     </div>
-                  )}
+                    <Progress value={summary.perfectStacks.reeferPercentage} className="h-2" />
+                     {renderBlockTable(summary.perfectStacks.reeferByBlock, 'reefer')}
                 </div>
             </div>
           </div>
