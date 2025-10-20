@@ -140,7 +140,7 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
   const hasData = useMemo(() => slots.some(s => !s.available), [slots]);
 
   return (
-    <Card className="shadow-lg flex-1">
+    <Card className="shadow-lg">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Wind className="text-destructive" />
