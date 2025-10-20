@@ -19,11 +19,12 @@ interface RiskyEmptyStacksProps {
 interface TopContainerInfo {
   label: string;
   containerId: string;
-  status: 'Cheio' | 'Vazio';
+  status: 'Full' | 'Empty';
 }
 
 interface IsolatedStackInfo {
   streetKey: string;
+  block: string;
   topContainer: TopContainerInfo;
   totalContainers: number;
 }
@@ -90,10 +91,11 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
 
           atRisk.push({
             streetKey: `${moduleKey}-${currentStreetKey.padStart(2, '0')}`,
+            block: topContainer.block,
             topContainer: {
               label: topContainer.label,
               containerId: topContainer.containerId!,
-              status: topContainer.category === 'MTY' ? 'Vazio' : 'Cheio',
+              status: topContainer.category === 'MTY' ? 'Empty' : 'Full',
             },
             totalContainers: containersInStreet.length,
           });
@@ -108,15 +110,16 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
 
   }, [slots]);
   
-  const copyToClipboard = () => {
-    if (totalCount === 0) {
+  const copyToClipboard = (stacksToCopy?: IsolatedStackInfo[]) => {
+    const stacks = stacksToCopy || isolatedStacks;
+    
+    if (stacks.length === 0) {
       toast({ variant: 'destructive', title: 'Nada para copiar' });
       return;
     }
     
-    const tableContent = isolatedStacks.map(stack => {
-        const [block, module, street] = stack.streetKey.split('-');
-        return `${block}\t${stack.topContainer.label}\t${stack.topContainer.containerId}\t${stack.topContainer.status}`;
+    const tableContent = stacks.map(stack => {
+        return `${stack.block}\t${stack.topContainer.label}\t${stack.topContainer.containerId}\t${stack.topContainer.status}`;
     }).join('\n');
     
     const header = "Bloco\tPosição Topo\tContêiner Topo\tStatus Topo\n";
@@ -124,7 +127,7 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
     navigator.clipboard.writeText(header + tableContent).then(() => {
       toast({
         title: 'Copiado!',
-        description: `${totalCount} pilhas de risco copiadas para a área de transferência.`,
+        description: `${stacks.length} pilha(s) de risco copiada(s) para a área de transferência.`,
       });
     }, (err) => {
       toast({
@@ -174,10 +177,20 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
                            <TableRow>
                              <TableCell className="font-mono text-xs py-0.5">{stack.topContainer.label}</TableCell>
                              <TableCell className="text-xs py-0.5">{stack.topContainer.containerId}</TableCell>
-                             <TableCell className="text-xs py-0.5 font-semibold">
-                               <span className={cn(stack.topContainer.status === 'Vazio' ? 'text-amber-600' : 'text-foreground')}>
-                                {stack.topContainer.status}
-                               </span>
+                             <TableCell className="text-xs py-0.5">
+                               <div className="flex items-center justify-between">
+                                <span className={cn("font-semibold", stack.topContainer.status === 'Empty' ? 'text-amber-600' : 'text-foreground')}>
+                                  {stack.topContainer.status}
+                                </span>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-6 w-6"
+                                  onClick={() => copyToClipboard([stack])}
+                                >
+                                  <Clipboard className="h-3 w-3" />
+                                </Button>
+                               </div>
                              </TableCell>
                            </TableRow>
                        </TableBody>
@@ -195,7 +208,7 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
       </CardContent>
        {totalCount > 0 && (
         <CardFooter>
-          <Button className="w-full" variant="outline" onClick={copyToClipboard}>
+          <Button className="w-full" variant="outline" onClick={() => copyToClipboard()}>
             <Clipboard className="mr-2 h-4 w-4" />
             Copiar Lista ({totalCount})
           </Button>
