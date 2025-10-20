@@ -43,9 +43,8 @@ export default function Home() {
 
   const slotsWithPerfectStack = useMemo(() => {
     const exportSlots = slots.filter(s => s.shipName && s.containerId);
-    if (exportSlots.length === 0) return slots;
+    if (exportSlots.length === 0) return slots.map(s => ({...s, isPerfectStack: false}));
 
-    // --- STEP 1: Group all occupied slots by their vertical street ---
     const streetGroups = new Map<string, Slot[]>();
     exportSlots.forEach(slot => {
         const streetKey = `${slot.block}-${slot.module}-${slot.street}`;
@@ -55,10 +54,8 @@ export default function Home() {
         streetGroups.get(streetKey)!.push(slot);
     });
 
-    // --- STEP 2: Identify which entire streets are 'perfect' ---
     const perfectStreetKeys = new Set<string>();
     streetGroups.forEach((group, streetKey) => {
-        // A "perfect street" must have at least two containers and all must be for the same ship.
         if (group.length > 1) { 
             const firstShipName = group[0].shipName;
             const isPerfectStreet = group.every(slot => slot.shipName === firstShipName);
@@ -68,18 +65,13 @@ export default function Home() {
         }
     });
 
-    // --- STEP 3: Mark all containers in a perfect street as part of the stack ---
     return slots.map(slot => {
-        // A slot must be occupied to be part of any stack.
         if (!slot.containerId) {
             return { ...slot, isPerfectStack: false };
         }
-
         const streetKey = `${slot.block}-${slot.module}-${slot.street}`;
-        
         return {
             ...slot,
-            // A slot is part of a perfect stack if its entire vertical street is "perfect".
             isPerfectStack: perfectStreetKeys.has(streetKey)
         };
     });
@@ -90,7 +82,6 @@ export default function Home() {
     setSlots(prevSlots =>
       prevSlots.map(slot => {
         if (slot.id === slotId) {
-          // Handle blocking/unblocking with Shift + Click
           if (event.shiftKey) {
             const newBlocked = !slot.isBlocked;
             return {
@@ -106,7 +97,6 @@ export default function Home() {
             };
           }
           
-          // Prevent interaction if slot is blocked
           if (slot.isBlocked) {
             toast({
               variant: "destructive",
@@ -129,17 +119,16 @@ export default function Home() {
               cargoType: undefined,
               isConflict: false,
             };
-          } else { // Occupying a slot
+          } else { 
             return {
               ...slot,
               available: false,
               containerId: slot.containerId || `C${Math.floor(Math.random() * 900) + 100}${slot.label}`,
-              // Preserve existing data if present, otherwise set defaults
               shipName: slot.shipName, 
               service: slot.service,
               category: slot.category,
               cargoType: slot.cargoType || 'dry',
-              isConflict: false, // Reset conflict on interaction
+              isConflict: false,
             };
           }
         }
@@ -320,15 +309,13 @@ export default function Home() {
                 </div>
               </TabsContent>
               <TabsContent value="summary">
-                  <div className="flex flex-col md:flex-row gap-4">
-                      <div className="flex-grow space-y-4">
-                          <YardSummary slots={slotsWithPerfectStack} onSelectBlock={handleSelectBlockFromSummary} />
-                      </div>
-                      <aside className="md:w-1/3 lg:w-1/4 space-y-4">
+                  <div className="flex flex-col gap-4">
+                      <YardSummary slots={slotsWithPerfectStack} onSelectBlock={handleSelectBlockFromSummary} />
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                            <MisplacedContainers slots={slots} />
                            <RiskyEmptyStacks slots={slots} />
                            <MixedStacks slots={slots} />
-                      </aside>
+                      </div>
                   </div>
               </TabsContent>
               <TabsContent value="details">
