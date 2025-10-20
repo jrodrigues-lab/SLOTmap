@@ -57,7 +57,7 @@ export default function Home() {
     // --- STEP 2: Identify which entire streets are 'perfect' ---
     const perfectStreetKeys = new Set<string>();
     streetGroups.forEach((group, streetKey) => {
-        // A street needs at least two containers to form a stack
+        // A "perfect street" must have at least two containers and all must be for the same ship.
         if (group.length > 1) { 
             const firstShipName = group[0].shipName;
             const isPerfectStreet = group.every(slot => slot.shipName === firstShipName);
@@ -67,28 +67,19 @@ export default function Home() {
         }
     });
 
-    // --- STEP 3: Mark only the correct slots in a perfect street ---
+    // --- STEP 3: Mark all containers in a perfect street as part of the stack ---
     return slots.map(slot => {
-        const streetKey = `${slot.block}-${slot.module}-${slot.street}`;
-        
-        // Only proceed if the slot is in a "perfect street" and is occupied
-        if (!perfectStreetKeys.has(streetKey) || !slot.containerId) {
+        // A slot must be occupied to be part of any stack.
+        if (!slot.containerId) {
             return { ...slot, isPerfectStack: false };
         }
 
-        const streetSlots = streetGroups.get(streetKey)!; 
-        const currentHeightRank = HEIGHT_RANK[slot.height];
-
-        // Check if there is any container in the same street at a higher position
-        const hasContainerAbove = streetSlots.some(otherSlot => 
-            HEIGHT_RANK[otherSlot.height] > currentHeightRank
-        );
-
+        const streetKey = `${slot.block}-${slot.module}-${slot.street}`;
+        
         return {
             ...slot,
-            // A slot is part of a perfect stack ONLY if there is another container above it in the same perfect street.
-            // This correctly excludes the top-most container of any stack.
-            isPerfectStack: hasContainerAbove
+            // A slot is part of a perfect stack if its entire vertical street is "perfect".
+            isPerfectStack: perfectStreetKeys.has(streetKey)
         };
     });
 }, [slots]);
