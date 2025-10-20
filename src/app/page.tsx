@@ -43,8 +43,8 @@ export default function Home() {
   const slotsWithPerfectStack = useMemo(() => {
     const exportSlots = slots.filter(s => s.shipName && s.containerId);
     if (exportSlots.length === 0) return slots;
-  
-    // --- STEP 1: Group all occupied slots by their street key ---
+
+    // --- STEP 1: Group all occupied slots by their vertical street ---
     const streetGroups = new Map<string, Slot[]>();
     exportSlots.forEach(slot => {
         const streetKey = `${slot.block}-${slot.module}-${slot.street}`;
@@ -53,11 +53,12 @@ export default function Home() {
         }
         streetGroups.get(streetKey)!.push(slot);
     });
-  
+
     // --- STEP 2: Identify which entire streets are 'perfect' ---
     const perfectStreetKeys = new Set<string>();
     streetGroups.forEach((group, streetKey) => {
-        if (group.length > 1) { // A street must have more than one container to have a "stack"
+        // A street needs at least two containers to form a stack
+        if (group.length > 1) { 
             const firstShipName = group[0].shipName;
             const isPerfectStreet = group.every(slot => slot.shipName === firstShipName);
             if (isPerfectStreet) {
@@ -65,7 +66,7 @@ export default function Home() {
             }
         }
     });
-  
+
     // --- STEP 3: Mark only the correct slots in a perfect street ---
     return slots.map(slot => {
         const streetKey = `${slot.block}-${slot.module}-${slot.street}`;
@@ -86,10 +87,11 @@ export default function Home() {
         return {
             ...slot,
             // A slot is part of a perfect stack ONLY if there is another container above it in the same perfect street.
+            // This correctly excludes the top-most container of any stack.
             isPerfectStack: hasContainerAbove
         };
     });
-  }, [slots]);
+}, [slots]);
 
 
   const handleToggleSlot = (slotId: string, event: React.MouseEvent) => {
@@ -396,5 +398,7 @@ export default function Home() {
     </>
   );
 }
+
+    
 
     
