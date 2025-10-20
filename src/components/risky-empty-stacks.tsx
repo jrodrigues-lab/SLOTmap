@@ -39,7 +39,6 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
       return { isolatedStacks: [], totalCount: 0 };
     }
 
-    // 1. Group all slots by module
     const modules = new Map<string, Slot[]>();
     slots.forEach(slot => {
       const moduleKey = `${slot.block}-${slot.module}`;
@@ -51,7 +50,6 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
 
     const atRisk: IsolatedStackInfo[] = [];
 
-    // 2. For each module, analyze its streets
     modules.forEach((moduleSlots, moduleKey) => {
       const streets = new Map<string, Slot[]>();
       moduleSlots.forEach(slot => {
@@ -63,7 +61,6 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
       
       const sortedStreetNumbers = Array.from(streets.keys()).map(Number).sort((a, b) => a - b);
 
-      // 3. Check each street for isolation and container count
       for (let i = 0; i < sortedStreetNumbers.length; i++) {
         const currentStreetNum = sortedStreetNumbers[i];
         const currentStreetKey = String(currentStreetNum);
@@ -71,20 +68,15 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
         
         const containersInStreet = currentStreetSlots.filter(s => s.containerId);
         
-        // Condition: Must have 4 or more containers to be considered a risk
         if (containersInStreet.length < 4) continue;
 
-        // Check left adjacent street
         const leftStreetNum = sortedStreetNumbers[i - 1];
         const isLeftEmpty = leftStreetNum === undefined || streets.get(String(leftStreetNum))!.every(s => !s.containerId);
 
-        // Check right adjacent street
         const rightStreetNum = sortedStreetNumbers[i + 1];
         const isRightEmpty = rightStreetNum === undefined || streets.get(String(rightStreetNum))!.every(s => !s.containerId);
 
-        // A street is at risk if it's isolated and has enough containers
         if (isLeftEmpty && isRightEmpty) {
-          // Find the top container
           const topContainer = containersInStreet.reduce((prev, current) => {
             return (HEIGHT_RANK[current.height] > HEIGHT_RANK[prev.height]) ? current : prev;
           });
