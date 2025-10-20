@@ -15,10 +15,19 @@ interface RiskyEmptyStacksProps {
   slots: Slot[];
 }
 
+interface TopContainerInfo {
+  label: string;
+  containerId: string;
+  status: 'Cheio' | 'Vazio';
+}
+
 interface IsolatedStackInfo {
   streetKey: string;
-  containers: Slot[];
+  topContainer: TopContainerInfo;
+  totalContainers: number;
 }
+
+const HEIGHT_RANK: { [key: string]: number } = { 'A': 1, 'B': 2, 'C': 3, 'D': 4, 'E': 5, 'F': 6 };
 
 export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
   const { toast } = useToast();
@@ -73,9 +82,19 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
 
         // A street is at risk if it's isolated and has enough containers
         if (isLeftEmpty && isRightEmpty) {
+          // Find the top container
+          const topContainer = containersInStreet.reduce((prev, current) => {
+            return (HEIGHT_RANK[current.height] > HEIGHT_RANK[prev.height]) ? current : prev;
+          });
+
           atRisk.push({
             streetKey: `${moduleKey}-${currentStreetKey.padStart(2, '0')}`,
-            containers: containersInStreet.sort((a,b) => a.label.localeCompare(b.label)),
+            topContainer: {
+              label: topContainer.label,
+              containerId: topContainer.containerId!,
+              status: topContainer.category === 'MTY' ? 'Vazio' : 'Cheio',
+            },
+            totalContainers: containersInStreet.length,
           });
         }
       }
@@ -94,18 +113,17 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
       return;
     }
     
-    const tableContent = isolatedStacks.flatMap(stack => 
-        stack.containers.map(slot => 
-            `${slot.block}\t${slot.label}\t${slot.containerId || 'N/A'}`
-        )
-    ).join('\n');
+    const tableContent = isolatedStacks.map(stack => {
+        const [block, module, street] = stack.streetKey.split('-');
+        return `${block}\t${stack.topContainer.label}\t${stack.topContainer.containerId}\t${stack.topContainer.status}`;
+    }).join('\n');
     
-    const header = "Bloco\tPosição\tContêiner\n";
+    const header = "Bloco\tPosição Topo\tContêiner Topo\tStatus Topo\n";
     
     navigator.clipboard.writeText(header + tableContent).then(() => {
       toast({
         title: 'Copiado!',
-        description: `${isolatedStacks.flatMap(s => s.containers).length} contêineres em ${totalCount} pilhas de risco copiados.`,
+        description: `${totalCount} pilhas de risco copiadas para a área de transferência.`,
       });
     }, (err) => {
       toast({
@@ -138,7 +156,7 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
                     <div className="flex justify-between items-center w-full">
                       <span className="font-mono text-sm font-bold">{stack.streetKey}</span>
                       <span className="font-mono bg-destructive/10 text-destructive rounded-md px-2 py-0.5 text-xs">
-                        {stack.containers.length}
+                        {stack.totalContainers}
                       </span>
                     </div>
                   </AccordionTrigger>
@@ -146,17 +164,21 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
                      <Table>
                        <TableHeader>
                          <TableRow>
-                           <TableHead className="h-6 w-[80px] py-1">Posição</TableHead>
-                           <TableHead className="h-6 py-1">Contêiner</TableHead>
+                           <TableHead className="h-6 w-[80px] py-1">Pos. Topo</TableHead>
+                           <TableHead className="h-6 w-[120px] py-1">Cont. Topo</TableHead>
+                           <TableHead className="h-6 py-1">Status</TableHead>
                          </TableRow>
                        </TableHeader>
                        <TableBody>
-                         {stack.containers.map(c => (
-                           <TableRow key={c.label}>
-                             <TableCell className="font-mono text-xs py-0.5">{c.label}</TableCell>
-                             <TableCell className="text-xs py-0.5">{c.containerId}</TableCell>
+                           <TableRow>
+                             <TableCell className="font-mono text-xs py-0.5">{stack.topContainer.label}</TableCell>
+                             <TableCell className="text-xs py-0.5">{stack.topContainer.containerId}</TableCell>
+                             <TableCell className="text-xs py-0.5 font-semibold">
+                               <span className={cn(stack.topContainer.status === 'Vazio' ? 'text-amber-600' : 'text-foreground')}>
+                                {stack.topContainer.status}
+                               </span>
+                             </TableCell>
                            </TableRow>
-                         ))}
                        </TableBody>
                      </Table>
                   </AccordionContent>
@@ -181,3 +203,5 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
     </Card>
   );
 }
+
+    
