@@ -175,6 +175,11 @@ export default function SlotGrid({ slots, uniqueShips, selectedBlocks, onSelecte
 
 
   const getStatsDisplay = (slotsForStats: Slot[]) => {
+    const isPoweredSlot = (slot: Slot) => {
+        const poweredBlocks = ['B03', 'B04', 'B05', 'C02', 'C03', 'C04'];
+        return poweredBlocks.includes(slot.block);
+    }
+      
     const operationalSlots = slotsForStats.filter(s => s.height !== 'E');
 
     const reeferCapacity = operationalSlots.filter(s => isPoweredSlot(s)).length;
@@ -198,10 +203,6 @@ export default function SlotGrid({ slots, uniqueShips, selectedBlocks, onSelecte
     const totalBlocked = reeferBlocked + dryBlocked;
     const totalCapacity = reeferCapacity + dryCapacity;
 
-    const isPoweredSlot = (slot: Slot) => {
-        const poweredBlocks = ['B03', 'B04', 'B05', 'C02', 'C03', 'C04'];
-        return poweredBlocks.includes(slot.block);
-    }
     
     return (
       <div className="space-y-1">
