@@ -42,9 +42,10 @@ export default function Home() {
     const exportSlots = slots.filter(s => s.shipName && s.containerId);
     if (exportSlots.length === 0) return slots;
   
-    // --- STEP 1: Group all occupied slots by their full street key (e.g., 'A02-06-01') ---
+    // --- STEP 1: Group all occupied slots by their street key ---
     const streetGroups = new Map<string, Slot[]>();
     exportSlots.forEach(slot => {
+        // Use a consistent key for the entire vertical street
         const streetKey = `${slot.block}-${slot.module}-${slot.street}`;
         if (!streetGroups.has(streetKey)) {
             streetGroups.set(streetKey, []);
@@ -55,8 +56,10 @@ export default function Home() {
     // --- STEP 2: Identify which entire streets are 'perfect' ---
     const perfectStreetKeys = new Set<string>();
     streetGroups.forEach((group, streetKey) => {
+        // A street is only perfect if it has containers
         if (group.length > 0) {
             const firstShipName = group[0].shipName;
+            // All containers in this street must belong to the same ship
             const isPerfectStreet = group.every(slot => slot.shipName === firstShipName);
             
             if (isPerfectStreet) {
@@ -66,14 +69,16 @@ export default function Home() {
     });
   
     // --- STEP 3: Mark all slots belonging to a perfect street ---
+    // Iterate over the *entire* list of slots, not just export slots.
     return slots.map(slot => {
-        if (!slot.containerId || !slot.shipName) {
-            return { ...slot, isPerfectStack: false };
-        }
         const streetKey = `${slot.block}-${slot.module}-${slot.street}`;
+        const isPerfect = perfectStreetKeys.has(streetKey);
+        
+        // If the slot's street is in the perfect set, mark it.
+        // This ensures both occupied and empty slots in that street are marked.
         return {
             ...slot,
-            isPerfectStack: perfectStreetKeys.has(streetKey)
+            isPerfectStack: isPerfect
         };
     });
   }, [slots]);
