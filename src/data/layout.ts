@@ -78,7 +78,7 @@ function createSlotFromLabel(label: string, idCounter: number): Slot | null {
         street: parseInt(street, 10).toString(), // Store without leading zero
         height: height,
         containerId: undefined,
-        cargoType: initialCargoType, // All slots now have a base capacity type
+        cargoType: undefined, // Let the container define this
         shipName: undefined,
         service: undefined,
         category: undefined,
@@ -169,9 +169,7 @@ export function generateGridFromData(
                 finalSlot.shipName = uploadedSlotData.shipName;
                 finalSlot.service = uploadedSlotData.service;
                 finalSlot.category = uploadedSlotData.category;
-                // CRITICAL FIX: Update slot's own cargoType based on the container
                 finalSlot.cargoType = uploadedSlotData.cargoType;
-                finalSlot.containerCargoType = uploadedSlotData.cargoType; 
             }
         } 
         // Case 2: Slot is in the uploaded data (and not manually blocked)
@@ -186,9 +184,7 @@ export function generateGridFromData(
                 shipName: uploadedSlotData.shipName,
                 service: uploadedSlotData.service,
                 category: uploadedSlotData.category,
-                 // CRITICAL FIX: Update slot's own cargoType based on the container
                 cargoType: uploadedSlotData.cargoType,
-                containerCargoType: uploadedSlotData.cargoType,
             };
         }
 
@@ -203,3 +199,5 @@ export function generateGridFromData(
         stats: { updatedCount, conflictCount, notFoundCount }
     };
 }
+
+    

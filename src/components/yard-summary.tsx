@@ -80,26 +80,48 @@ export default function YardSummary({ slots, onSelectBlock }: YardSummaryProps) 
 
     const sortedBlocks = Object.keys(blockStats).sort();
 
-    const perfectDryByBlock: Record<string, number> = {};
-    const perfectReeferByBlock: Record<string, number> = {};
+    // --- Perfect Stack Calculation ---
+    const perfectDryStacks: { [block: string]: number } = {};
+    const perfectReeferStacks: { [block: string]: number } = {};
+    let perfectDryContainerCount = 0;
+    let perfectReeferContainerCount = 0;
+    let perfectDryStackCount = 0;
+    let perfectReeferStackCount = 0;
     
-    const perfectDrySlots = slots.filter(s => s.isPerfectStack && s.containerCargoType === 'dry');
-    const perfectReeferSlots = slots.filter(s => s.isPerfectStack && s.containerCargoType === 'reefer');
+    const perfectStackSlots = slots.filter(s => s.isPerfectStack);
+    
+    if (perfectStackSlots.length > 0) {
+      const perfectStreets = new Set<string>();
+      perfectStackSlots.forEach(slot => {
+        perfectStreets.add(`${slot.block}-${slot.module}-${slot.street}`);
+      });
+      
+      perfectStreets.forEach(streetKey => {
+        const slotsInStreet = slots.filter(s => s.isPerfectStack && `${s.block}-${s.module}-${s.street}` === streetKey);
+        if (slotsInStreet.length > 0) {
+          const firstSlot = slotsInStreet[0];
+          const block = firstSlot.block;
+          
+          if (firstSlot.cargoType === 'dry') {
+            perfectDryStackCount++;
+            perfectDryContainerCount += slotsInStreet.length;
+            if (!perfectDryStacks[block]) perfectDryStacks[block] = 0;
+            perfectDryStacks[block]++;
+          } else if (firstSlot.cargoType === 'reefer') {
+            perfectReeferStackCount++;
+            perfectReeferContainerCount += slotsInStreet.length;
+            if (!perfectReeferStacks[block]) perfectReeferStacks[block] = 0;
+            perfectReeferStacks[block]++;
+          }
+        }
+      });
+    }
 
-    perfectDrySlots.forEach(s => {
-        if (!perfectDryByBlock[s.block]) perfectDryByBlock[s.block] = 0;
-        perfectDryByBlock[s.block]++;
-    });
-    perfectReeferSlots.forEach(s => {
-        if (!perfectReeferByBlock[s.block]) perfectReeferByBlock[s.block] = 0;
-        perfectReeferByBlock[s.block]++;
-    });
+    const totalExportDry = slots.filter(s => s.shipName && s.containerId && s.cargoType === 'dry').length;
+    const totalExportReefer = slots.filter(s => s.shipName && s.containerId && s.cargoType === 'reefer').length;
 
-    const totalExportDry = slots.filter(s => s.shipName && s.containerId && s.containerCargoType === 'dry').length;
-    const totalExportReefer = slots.filter(s => s.shipName && s.containerId && s.containerCargoType === 'reefer').length;
-
-    const perfectDryPercentage = totalExportDry > 0 ? (perfectDrySlots.length / totalExportDry) * 100 : 0;
-    const perfectReeferPercentage = totalExportReefer > 0 ? (perfectReeferSlots.length / totalExportReefer) * 100 : 0;
+    const perfectDryPercentage = totalExportDry > 0 ? (perfectDryContainerCount / totalExportDry) * 100 : 0;
+    const perfectReeferPercentage = totalExportReefer > 0 ? (perfectReeferContainerCount / totalExportReefer) * 100 : 0;
 
 
     return {
@@ -118,12 +140,14 @@ export default function YardSummary({ slots, onSelectBlock }: YardSummaryProps) 
         capacity: dryCapacity,
       },
       perfectStacks: {
-          dry: perfectDrySlots.length,
-          reefer: perfectReeferSlots.length,
+          dryStacks: perfectDryStackCount,
+          reeferStacks: perfectReeferStackCount,
+          dryContainers: perfectDryContainerCount,
+          reeferContainers: perfectReeferContainerCount,
           dryPercentage: perfectDryPercentage,
           reeferPercentage: perfectReeferPercentage,
-          dryByBlock: Object.entries(perfectDryByBlock).sort(([a], [b]) => a.localeCompare(b)),
-          reeferByBlock: Object.entries(perfectReeferByBlock).sort(([a], [b]) => a.localeCompare(b)),
+          dryByBlock: Object.entries(perfectDryStacks).sort(([a], [b]) => a.localeCompare(b)),
+          reeferByBlock: Object.entries(perfectReeferStacks).sort(([a], [b]) => a.localeCompare(b)),
       },
       blockStats,
       sortedBlocks,
@@ -164,7 +188,7 @@ const renderBlockTable = (data: [string, number][], type: 'dry' | 'reefer') => {
                 <TableHeader>
                     <TableRow>
                         <TableHead className="h-6 py-1">Bloco</TableHead>
-                        <TableHead className="h-6 py-1 text-right">Stacks Perfeitas</TableHead>
+                        <TableHead className="h-6 py-1 text-right">Pilhas Perfeitas</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -217,7 +241,7 @@ const renderBlockTable = (data: [string, number][], type: 'dry' | 'reefer') => {
                  <div className="space-y-2">
                     <div className="flex justify-between items-center">
                         <span className="text-sm font-medium text-green-600 flex items-center gap-1.5"><CheckCircle className="h-4 w-4"/> Stack Perfeita Dry</span>
-                        <span className="text-sm font-bold">{summary.perfectStacks.dry} ({summary.perfectStacks.dryPercentage.toFixed(1)}%)</span>
+                         <span className="text-sm font-bold">{summary.perfectStacks.dryStacks} Pilhas ({summary.perfectStacks.dryContainers} CTNs)</span>
                     </div>
                     <Progress value={summary.perfectStacks.dryPercentage} className="h-2" />
                     {renderBlockTable(summary.perfectStacks.dryByBlock, 'dry')}
@@ -225,7 +249,7 @@ const renderBlockTable = (data: [string, number][], type: 'dry' | 'reefer') => {
                  <div className="space-y-2">
                     <div className="flex justify-between items-center">
                         <span className="text-sm font-medium text-blue-500 flex items-center gap-1.5"><CheckCircle className="h-4 w-4"/> Stack Perfeita RH</span>
-                        <span className="text-sm font-bold">{summary.perfectStacks.reefer} ({summary.perfectStacks.reeferPercentage.toFixed(1)}%)</span>
+                        <span className="text-sm font-bold">{summary.perfectStacks.reeferStacks} Pilhas ({summary.perfectStacks.reeferContainers} CTNs)</span>
                     </div>
                     <Progress value={summary.perfectStacks.reeferPercentage} className="h-2" />
                      {renderBlockTable(summary.perfectStacks.reeferByBlock, 'reefer')}
@@ -305,3 +329,5 @@ const renderBlockTable = (data: [string, number][], type: 'dry' | 'reefer') => {
     </div>
   );
 }
+
+    
