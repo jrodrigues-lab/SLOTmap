@@ -4,13 +4,13 @@
 import { useMemo } from 'react';
 import type { Slot } from '@/types';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Wind, Clipboard } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from './ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { cn } from '@/lib/utils';
+import { Badge } from './ui/badge';
 
 interface RiskyEmptyStacksProps {
   slots: Slot[];
@@ -119,10 +119,10 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
     }
     
     const tableContent = stacks.map(stack => {
-        return `${stack.block}\t${stack.topContainer.label}\t${stack.topContainer.containerId}\t${stack.topContainer.status}`;
+        return `${stack.streetKey}\t${stack.topContainer.label}\t${stack.topContainer.containerId}\t${stack.topContainer.status}\t${stack.totalContainers}`;
     }).join('\n');
     
-    const header = "Bloco\tPosição Topo\tContêiner Topo\tStatus Topo\n";
+    const header = "Rua\tPos. Topo\tCont. Topo\tStatus Topo\tTotal CTNs\n";
     
     navigator.clipboard.writeText(header + tableContent).then(() => {
       toast({
@@ -153,52 +153,46 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
       <CardContent>
         {hasData && totalCount > 0 ? (
           <ScrollArea className="h-[240px] border rounded-md">
-            <Accordion type="multiple" className="w-full px-2">
-              {isolatedStacks.map((stack) => (
-                <AccordionItem value={stack.streetKey} key={stack.streetKey}>
-                  <AccordionTrigger className="text-sm font-medium hover:no-underline py-2">
-                    <div className="flex justify-between items-center w-full">
-                      <span className="font-mono text-sm font-bold">{stack.streetKey}</span>
-                      <span className="font-mono bg-destructive/10 text-destructive rounded-md px-2 py-0.5 text-xs">
-                        {stack.totalContainers}
-                      </span>
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent className="pt-1 pb-2 pl-0 pr-1 text-xs">
-                     <Table>
-                       <TableHeader>
-                         <TableRow>
-                           <TableHead className="h-6 w-[80px] py-1">Pos. Topo</TableHead>
-                           <TableHead className="h-6 w-[120px] py-1">Cont. Topo</TableHead>
-                           <TableHead className="h-6 py-1">Status</TableHead>
-                         </TableRow>
-                       </TableHeader>
-                       <TableBody>
-                           <TableRow>
-                             <TableCell className="font-mono text-xs py-0.5">{stack.topContainer.label}</TableCell>
-                             <TableCell className="text-xs py-0.5">{stack.topContainer.containerId}</TableCell>
-                             <TableCell className="text-xs py-0.5">
-                               <div className="flex items-center justify-between">
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead className="h-8 py-1">Rua</TableHead>
+                        <TableHead className="h-8 py-1">Pos. Topo</TableHead>
+                        <TableHead className="h-8 py-1">Cont. Topo</TableHead>
+                        <TableHead className="h-8 py-1">Status</TableHead>
+                        <TableHead className="h-8 py-1 text-center">Total</TableHead>
+                        <TableHead className="h-8 py-1 text-right">Ação</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {isolatedStacks.map((stack) => (
+                        <TableRow key={stack.streetKey}>
+                            <TableCell className="font-mono text-xs font-bold py-1">{stack.streetKey}</TableCell>
+                            <TableCell className="font-mono text-xs py-1">{stack.topContainer.label}</TableCell>
+                            <TableCell className="text-xs py-1">{stack.topContainer.containerId}</TableCell>
+                            <TableCell className="text-xs py-1">
                                 <span className={cn("font-semibold", stack.topContainer.status === 'Empty' ? 'text-amber-600' : 'text-foreground')}>
                                   {stack.topContainer.status}
                                 </span>
-                                <Button
+                            </TableCell>
+                            <TableCell className="text-center py-1">
+                                <Badge variant="destructive">{stack.totalContainers}</Badge>
+                            </TableCell>
+                            <TableCell className="text-right py-1">
+                                 <Button
                                   variant="ghost"
                                   size="icon"
                                   className="h-6 w-6"
                                   onClick={() => copyToClipboard([stack])}
+                                  aria-label={`Copiar dados da rua ${stack.streetKey}`}
                                 >
                                   <Clipboard className="h-3 w-3" />
                                 </Button>
-                               </div>
-                             </TableCell>
-                           </TableRow>
-                       </TableBody>
-                     </Table>
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
           </ScrollArea>
         ) : (
           <div className="text-center text-sm text-muted-foreground p-4 border-2 border-dashed rounded-lg">
