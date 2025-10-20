@@ -174,7 +174,7 @@ export default function MisplacedContainers({ slots }: MisplacedContainersProps)
                   className="w-full"
                 />
             </div>
-            <ScrollArea className="h-[80px] border rounded-md">
+            <ScrollArea className="h-[240px] border rounded-md">
                 {blockKeys.length > 0 ? (
                     <Accordion type="multiple" value={openBlocks} onValueChange={setOpenBlocks} className="w-full px-2">
                       {blockKeys.map((blockKey) => (

@@ -95,7 +95,7 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
       </CardHeader>
       <CardContent>
         {hasData && riskySlots.length > 0 ? (
-          <ScrollArea className="h-[80px] border rounded-md">
+          <ScrollArea className="h-[240px] border rounded-md">
             <Table>
                 <TableHeader>
                     <TableRow>

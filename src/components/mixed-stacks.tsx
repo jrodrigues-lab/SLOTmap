@@ -112,7 +112,7 @@ export default function MixedStacks({ slots }: MixedStacksProps) {
       </CardHeader>
       <CardContent>
         {hasData && totalCount > 0 ? (
-          <ScrollArea className="h-[80px] border rounded-md">
+          <ScrollArea className="h-[240px] border rounded-md">
             <Accordion type="multiple" className="w-full px-2">
               {mixedStacks.map((stack) => (
                 <AccordionItem value={stack.streetKey} key={stack.streetKey}>
