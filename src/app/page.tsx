@@ -25,9 +25,10 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Map as MapIcon, List, Anchor } from 'lucide-react';
+import { Map as MapIcon, List, Anchor, Blocks } from 'lucide-react';
 import YardChat from '@/components/yard-chat';
 import MixedStacks from '@/components/mixed-stacks';
+import BlockDetails from '@/components/block-details';
 
 const HEIGHT_ORDER_DESC = ['F', 'E', 'D', 'C', 'B', 'A'];
 const HEIGHT_RANK: { [key: string]: number } = { 'A': 1, 'B': 2, 'C': 3, 'D': 4, 'E': 5, 'F': 6 };
@@ -286,14 +287,18 @@ export default function Home() {
         </header>
         <main className="flex-grow px-4 sm:px-6 lg:px-8 pt-2">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-2 max-w-sm mx-auto mb-2">
+              <TabsList className="grid w-full grid-cols-3 max-w-lg mx-auto mb-2">
                 <TabsTrigger value="map">
                   <MapIcon className="mr-2 h-4 w-4" />
                   Mapa do Pátio
                 </TabsTrigger>
                 <TabsTrigger value="summary">
                   <List className="mr-2 h-4 w-4" />
-                  Resumo do Pátio
+                  Resumo Geral
+                </TabsTrigger>
+                 <TabsTrigger value="details">
+                  <Blocks className="mr-2 h-4 w-4" />
+                  Detalhes por Bloco
                 </TabsTrigger>
               </TabsList>
               <TabsContent value="map">
@@ -327,6 +332,9 @@ export default function Home() {
                            <MixedStacks slots={slots} />
                       </aside>
                   </div>
+              </TabsContent>
+              <TabsContent value="details">
+                  <BlockDetails slots={slotsWithPerfectStack} />
               </TabsContent>
             </Tabs>
         </main>
