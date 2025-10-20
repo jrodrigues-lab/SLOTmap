@@ -45,27 +45,27 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipSel
         "relative h-3 w-3 transition-colors duration-200 flex items-center justify-center",
         "focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-accent focus:z-10",
         {
-          // Highlight for perfect stack
-          "ring-1 ring-offset-0 ring-purple-500": slot.isPerfectStack,
-
           // Highest priority: special states
           "bg-red-600 text-white": !!slot.isConflict,
           "bg-warning text-warning-foreground": !slot.isConflict && !!slot.isBlocked,
           "bg-destructive text-destructive-foreground": !slot.isConflict && !slot.isBlocked && !!isMisplaced,
           
+          // Perfect Stack highlight (high priority)
+          "bg-black text-white": slot.isPerfectStack,
+
           // Available slot
           "bg-card hover:bg-muted/50": slot.available,
 
           // Occupied states
           "text-white": !slot.available, // White icon for all occupied
           
-          // Filter behaviors (only apply if not in a special state)
-          "bg-muted-foreground/50": isAnyFilterActive && !isShipSelected && !slot.available && !slot.isConflict && !slot.isBlocked && !isMisplaced,
+          // Filter behaviors (only apply if not in a special state and not a perfect stack)
+          "bg-muted-foreground/50": isAnyFilterActive && !isShipSelected && !slot.available && !slot.isConflict && !slot.isBlocked && !isMisplaced && !slot.isPerfectStack,
           
-          // Default occupied colors (when no filter is active)
-          "bg-blue-600": !isAnyFilterActive && !slot.available && !slot.isConflict && !slot.isBlocked && !isMisplaced && slot.cargoType === 'reefer',
-          "bg-green-600": !isAnyFilterActive && !slot.available && !slot.isConflict && !slot.isBlocked && !isMisplaced && slot.cargoType === 'dry',
-          "bg-secondary-foreground": !isAnyFilterActive && !slot.available && !slot.isConflict && !slot.isBlocked && !isMisplaced && slot.height === 'E' && !slot.cargoType,
+          // Default occupied colors (when no filter is active and not perfect stack)
+          "bg-blue-600": !isAnyFilterActive && !slot.available && !slot.isConflict && !slot.isBlocked && !isMisplaced && slot.cargoType === 'reefer' && !slot.isPerfectStack,
+          "bg-green-600": !isAnyFilterActive && !slot.available && !slot.isConflict && !slot.isBlocked && !isMisplaced && slot.cargoType === 'dry' && !slot.isPerfectStack,
+          "bg-secondary-foreground": !isAnyFilterActive && !slot.available && !slot.isConflict && !slot.isBlocked && !isMisplaced && slot.height === 'E' && !slot.cargoType && !slot.isPerfectStack,
         }
       )}
       style={slotStyle}
@@ -96,5 +96,3 @@ export default function SlotComponent({ slot, onDoubleClick, isHidden, isShipSel
   
   return renderSlot();
 }
-
-    
