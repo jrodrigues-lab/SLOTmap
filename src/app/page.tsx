@@ -29,6 +29,8 @@ import { Map as MapIcon, List, Anchor } from 'lucide-react';
 import YardChat from '@/components/yard-chat';
 
 const HEIGHT_ORDER_DESC = ['F', 'E', 'D', 'C', 'B', 'A'];
+const HEIGHT_RANK: { [key: string]: number } = { 'A': 1, 'B': 2, 'C': 3, 'D': 4, 'E': 5, 'F': 6 };
+
 
 export default function Home() {
   const [slots, setSlots] = useState<Slot[]>([]);
@@ -45,7 +47,6 @@ export default function Home() {
     // --- STEP 1: Group all occupied slots by their street key ---
     const streetGroups = new Map<string, Slot[]>();
     exportSlots.forEach(slot => {
-        // Use a consistent key for the entire vertical street
         const streetKey = `${slot.block}-${slot.module}-${slot.street}`;
         if (!streetGroups.has(streetKey)) {
             streetGroups.set(streetKey, []);
@@ -56,29 +57,36 @@ export default function Home() {
     // --- STEP 2: Identify which entire streets are 'perfect' ---
     const perfectStreetKeys = new Set<string>();
     streetGroups.forEach((group, streetKey) => {
-        // A street is only perfect if it has containers
-        if (group.length > 0) {
+        if (group.length > 1) { // A street must have more than one container to have a "stack"
             const firstShipName = group[0].shipName;
-            // All containers in this street must belong to the same ship
             const isPerfectStreet = group.every(slot => slot.shipName === firstShipName);
-            
             if (isPerfectStreet) {
                 perfectStreetKeys.add(streetKey);
             }
         }
     });
   
-    // --- STEP 3: Mark all slots belonging to a perfect street ---
-    // Iterate over the *entire* list of slots, not just export slots.
+    // --- STEP 3: Mark only the correct slots in a perfect street ---
     return slots.map(slot => {
         const streetKey = `${slot.block}-${slot.module}-${slot.street}`;
-        const isPerfect = perfectStreetKeys.has(streetKey);
         
-        // If the slot's street is in the perfect set, mark it.
-        // This ensures both occupied and empty slots in that street are marked.
+        // Only proceed if the slot is in a "perfect street" and is occupied
+        if (!perfectStreetKeys.has(streetKey) || !slot.containerId) {
+            return { ...slot, isPerfectStack: false };
+        }
+
+        const streetSlots = streetGroups.get(streetKey)!; 
+        const currentHeightRank = HEIGHT_RANK[slot.height];
+
+        // Check if there is any container in the same street at a higher position
+        const hasContainerAbove = streetSlots.some(otherSlot => 
+            HEIGHT_RANK[otherSlot.height] > currentHeightRank
+        );
+
         return {
             ...slot,
-            isPerfectStack: isPerfect
+            // A slot is part of a perfect stack ONLY if there is another container above it in the same perfect street.
+            isPerfectStack: hasContainerAbove
         };
     });
   }, [slots]);
@@ -388,3 +396,5 @@ export default function Home() {
     </>
   );
 }
+
+    
