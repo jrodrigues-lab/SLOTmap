@@ -81,6 +81,29 @@ export default function YardSummary({ slots, onSelectBlock }: YardSummaryProps) 
     const sortedBlocks = Object.keys(blockStats).sort();
 
     // --- Perfect Stack Calculation ---
+    const perfectStreets = new Set<string>();
+    const streetGroups = new Map<string, Slot[]>();
+
+    // Group all occupied slots by their vertical street
+    slots.filter(s => s.containerId && s.shipName).forEach(slot => {
+        const streetKey = `${slot.block}-${slot.module}-${slot.street}`;
+        if (!streetGroups.has(streetKey)) {
+            streetGroups.set(streetKey, []);
+        }
+        streetGroups.get(streetKey)!.push(slot);
+    });
+
+    // Identify which entire streets are 'perfect'
+    streetGroups.forEach((group, streetKey) => {
+        if (group.length > 1) { 
+            const firstShipName = group[0].shipName;
+            const isPerfectStreet = group.every(slot => slot.shipName === firstShipName);
+            if (isPerfectStreet) {
+                perfectStreets.add(streetKey);
+            }
+        }
+    });
+
     const perfectDryStacksByBlock: { [block: string]: number } = {};
     const perfectReeferStacksByBlock: { [block: string]: number } = {};
     let perfectDryContainerCount = 0;
@@ -88,33 +111,24 @@ export default function YardSummary({ slots, onSelectBlock }: YardSummaryProps) 
     let perfectDryStackCount = 0;
     let perfectReeferStackCount = 0;
 
-    const perfectStackSlots = slots.filter(s => s.isPerfectStack);
-    const perfectStreetKeys = new Set<string>();
-    
-    perfectStackSlots.forEach(slot => {
-        perfectStreetKeys.add(`${slot.block}-${slot.module}-${slot.street}`);
-    });
-    
-    perfectStreetKeys.forEach(streetKey => {
-        const slotsInStreet = perfectStackSlots.filter(s => `${s.block}-${s.module}-${s.street}` === streetKey);
-        if (slotsInStreet.length > 0) {
-            const firstSlot = slotsInStreet[0];
-            const block = firstSlot.block;
-            
-            if (firstSlot.cargoType === 'dry') {
-                perfectDryStackCount++;
-                perfectDryContainerCount += slotsInStreet.length;
-                if (!perfectDryStacksByBlock[block]) perfectDryStacksByBlock[block] = 0;
-                perfectDryStacksByBlock[block]++;
-            } else if (firstSlot.cargoType === 'reefer') {
-                perfectReeferStackCount++;
-                perfectReeferContainerCount += slotsInStreet.length;
-                if (!perfectReeferStacksByBlock[block]) perfectReeferStacksByBlock[block] = 0;
-                perfectReeferStacksByBlock[block]++;
-            }
+    perfectStreets.forEach(streetKey => {
+        const slotsInStreet = streetGroups.get(streetKey)!;
+        const firstSlot = slotsInStreet[0];
+        const block = firstSlot.block;
+        
+        if (firstSlot.cargoType === 'dry') {
+            perfectDryStackCount++;
+            perfectDryContainerCount += slotsInStreet.length;
+            if (!perfectDryStacksByBlock[block]) perfectDryStacksByBlock[block] = 0;
+            perfectDryStacksByBlock[block]++;
+        } else if (firstSlot.cargoType === 'reefer') {
+            perfectReeferStackCount++;
+            perfectReeferContainerCount += slotsInStreet.length;
+            if (!perfectReeferStacksByBlock[block]) perfectReeferStacksByBlock[block] = 0;
+            perfectReeferStacksByBlock[block]++;
         }
     });
-
+    
     const totalExportDry = slots.filter(s => s.shipName && s.containerId && s.cargoType === 'dry').length;
     const totalExportReefer = slots.filter(s => s.shipName && s.containerId && s.cargoType === 'reefer').length;
 
@@ -181,7 +195,7 @@ const renderBlockTable = (data: [string, number][], type: 'dry' | 'reefer') => {
     if (data.length === 0) return <p className="text-xs text-muted-foreground px-4">Nenhuma stack perfeita encontrada.</p>;
     
     return (
-        <ScrollArea className="h-[80px] border rounded-md">
+        <ScrollArea className="h-[160px] border rounded-md">
             <Table className="text-xs">
                 <TableHeader>
                     <TableRow>
