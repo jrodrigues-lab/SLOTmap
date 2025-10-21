@@ -177,14 +177,13 @@ const internalMoveSummary = useMemo(() => {
     };
 
     internalMoves.forEach(move => {
-      // Regra 1: Se carryChe estiver vazio, é 'Remoção de Módulo'
-      if (!move.carryChe) {
-          summary['Remoção de Módulo']++;
-          return; // Para de processar essa movimentação aqui
-      }
-
-      // Regra 2: Se carryChe estiver preenchido, avalia 'toPosition' para Envios (POSIC)
       const to = move.toPosition.toUpperCase();
+
+      if (!move.carryChe) {
+        summary['Remoção de Módulo']++;
+        return;
+      }
+      
       if (to === 'DAZ') {
           summary['AZ']++;
       } else if (to.startsWith('A16')) {
@@ -211,7 +210,6 @@ const internalMoveSummary = useMemo(() => {
     };
   
     internalMoves.forEach(move => {
-        // Regra para Devoluções (DEVOL): carryChe preenchido, avalia fromPosition
         const from = move.fromPosition.toUpperCase();
         if (from === 'DAZ' || from.startsWith('L11')) {
           summary['AZ']++;
