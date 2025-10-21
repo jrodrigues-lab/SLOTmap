@@ -244,7 +244,6 @@ export default function Home() {
         devolucoes: internalReturnSummary[area as keyof typeof internalReturnSummary] || 0,
     }));
 
-    // Add "Remoção de Módulo" as a special case
     if (internalMoveSummary['Remoção de Módulo'] > 0) {
         balance.push({
             area: 'Remoção de Módulo',
@@ -578,6 +577,40 @@ export default function Home() {
                         </CardContent>
                       </Card>
                     )}
+                    
+                    {internalMovesBalance && internalMovesBalance.length > 0 && (
+                        <Card>
+                          <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                              <Scale className="h-4 w-4 text-primary" />
+                                Balanço de Movimentos Internos
+                            </CardTitle>
+                             <CardDescription>
+                              Comparativo de envios (POSIC) e devoluções (DEVOL) de áreas especiais.
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent>
+                            <Table>
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHead>Área</TableHead>
+                                  <TableHead className="text-right">Envios (POSIC)</TableHead>
+                                  <TableHead className="text-right">Devoluções (DEVOL)</TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {internalMovesBalance.map((item) => (
+                                  <TableRow key={item.area}>
+                                    <TableCell className="font-medium">{item.area}</TableCell>
+                                    <TableCell className="text-right font-mono font-bold">{item.envios > 0 ? item.envios : '-'}</TableCell>
+                                     <TableCell className="text-right font-mono font-bold">{item.devolucoes > 0 ? item.devolucoes : '-'}</TableCell>
+                                  </TableRow>
+                                ))}
+                              </TableBody>
+                            </Table>
+                          </CardContent>
+                        </Card>
+                    )}
 
                     {rehandleSummary && (
                       <Card>
@@ -615,40 +648,6 @@ export default function Home() {
                           )}
                         </CardContent>
                       </Card>
-                    )}
-                    
-                    {internalMovesBalance && internalMovesBalance.length > 0 && (
-                        <Card>
-                          <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                              <Scale className="h-4 w-4 text-primary" />
-                                Balanço de Movimentos Internos
-                            </CardTitle>
-                             <CardDescription>
-                              Comparativo de envios (POSIC) e devoluções (DEVOL) de áreas especiais.
-                            </CardDescription>
-                          </CardHeader>
-                          <CardContent>
-                            <Table>
-                              <TableHeader>
-                                <TableRow>
-                                  <TableHead>Área</TableHead>
-                                  <TableHead className="text-right">Envios (POSIC)</TableHead>
-                                  <TableHead className="text-right">Devoluções (DEVOL)</TableHead>
-                                </TableRow>
-                              </TableHeader>
-                              <TableBody>
-                                {internalMovesBalance.map((item) => (
-                                  <TableRow key={item.area}>
-                                    <TableCell className="font-medium">{item.area}</TableCell>
-                                    <TableCell className="text-right font-mono font-bold">{item.envios > 0 ? item.envios : '-'}</TableCell>
-                                     <TableCell className="text-right font-mono font-bold">{item.devolucoes > 0 ? item.devolucoes : '-'}</TableCell>
-                                  </TableRow>
-                                ))}
-                              </TableBody>
-                            </Table>
-                          </CardContent>
-                        </Card>
                     )}
 
 
