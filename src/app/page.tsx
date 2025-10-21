@@ -26,7 +26,7 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package, Ship, ArrowDownToLine, Move as MoveIconPackage, Search, Scale } from 'lucide-react';
+import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package, Ship, ArrowDownToLine, Move as MoveIcon, Search, Scale } from 'lucide-react';
 import MixedStacks from '@/components/mixed-stacks';
 import BlockDetails from '@/components/block-details';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -90,9 +90,15 @@ export default function Home() {
     if (rehandles.length === 0) {
       return { total: 0, byCategory: [] };
     }
-    
+
+    const slotMap = new Map(slots.map(s => [s.containerId, s.category]));
+
     const countsByCategory = rehandles.reduce((acc, move) => {
-      const category = move.category || 'Não identificado';
+      // 1. Try to get category from the move itself (from history file)
+      // 2. If not present, try to find it in the current yard layout (slots)
+      // 3. If still not found, mark as 'Não identificado'
+      const category = move.category || slotMap.get(move.containerId!) || 'Não identificado';
+      
       acc[category] = (acc[category] || 0) + 1;
       return acc;
     }, {} as { [key: string]: number });
@@ -104,7 +110,7 @@ export default function Home() {
       total: rehandles.length,
       byCategory: sortedByCategory,
     };
-  }, [moves]);
+  }, [moves, slots]);
 
   const moveKindSummary = useMemo(() => {
     if (moves.length === 0) {
@@ -164,44 +170,45 @@ export default function Home() {
     };
   }, [moves]);
 
-const internalMoveSummary = useMemo(() => {
+  const internalMoveSummary = useMemo(() => {
     const internalMoves = moves.filter(move => move.moveKind === 'MOVE');
     if (internalMoves.length === 0) return null;
 
     const summary = {
-      'Remoção de Módulo': 0,
-      'AZ': 0,
-      'FUMIG': 0,
-      'B30': 0,
-      'FERROVIA': 0,
+        'Remoção de Módulo': 0,
+        'AZ': 0,
+        'FUMIG': 0,
+        'B30': 0,
+        'FERROVIA': 0,
     };
     
-    internalMoves.forEach(move => {
-      // Logic for POSIC (Envios)
-      if (move.carryChe) {
-          const to = move.toPosition.toUpperCase();
-          if (to === 'DAZ') {
-              summary['AZ']++;
-          } else if (to.startsWith('A16')) {
-              summary['FUMIG']++;
-          } else if (to.startsWith('B30')) {
-              summary['B30']++;
-          } else if (to.startsWith('A17') || to.startsWith('B17')) {
-              summary['FERROVIA']++;
-          }
-      }
-      // Logic for "Remoção de Módulo"
-      else {
-          summary['Remoção de Módulo']++;
-      }
+    // Separate moves with and without CHE
+    const movesWithChe = internalMoves.filter(m => m.carryChe);
+    const movesWithoutChe = internalMoves.filter(m => !m.carryChe);
+    
+    // Process moves without CHE as "Remoção de Módulo"
+    summary['Remoção de Módulo'] = movesWithoutChe.length;
+
+    // Process moves with CHE for POSIC (Envios)
+    movesWithChe.forEach(move => {
+        const to = move.toPosition.toUpperCase();
+        if (to === 'DAZ') {
+            summary['AZ']++;
+        } else if (to.startsWith('A16')) {
+            summary['FUMIG']++;
+        } else if (to.startsWith('B30')) {
+            summary['B30']++;
+        } else if (to.startsWith('A17') || to.startsWith('B17')) {
+            summary['FERROVIA']++;
+        }
     });
 
     return summary;
 }, [moves]);
   
  const internalReturnSummary = useMemo(() => {
-    const internalMoves = moves.filter(move => move.moveKind === 'MOVE' && move.carryChe);
-    if (internalMoves.length === 0) return null;
+    const internalMovesWithChe = moves.filter(move => move.moveKind === 'MOVE' && move.carryChe);
+    if (internalMovesWithChe.length === 0) return null;
   
     const summary = {
       'AZ': 0,
@@ -210,7 +217,7 @@ const internalMoveSummary = useMemo(() => {
       'FERROVIA': 0,
     };
   
-    internalMoves.forEach(move => {
+    internalMovesWithChe.forEach(move => {
         const from = move.fromPosition.toUpperCase();
         if (from === 'DAZ' || from.startsWith('L11')) {
           summary['AZ']++;
@@ -478,7 +485,7 @@ const internalMoveSummary = useMemo(() => {
     if (kind === 'RECV') return <PackageCheck className="h-4 w-4 text-green-600" />;
     if (kind === 'LOAD') return <Ship className="h-4 w-4 text-blue-500" />;
     if (kind === 'DISCH') return <ArrowDownToLine className="h-4 w-4 text-purple-500" />;
-    if (kind === 'MOVE') return <MoveIconPackage className="h-4 w-4 text-gray-500" />;
+    if (kind === 'MOVE') return <MoveIcon className="h-4 w-4 text-gray-500" />;
     return <Package className="h-4 w-4 text-muted-foreground" />;
   };
 
@@ -846,3 +853,5 @@ const internalMoveSummary = useMemo(() => {
     </>
   );
 }
+
+    
