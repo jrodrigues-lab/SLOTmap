@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
-import type { Slot, Move } from '@/types';
+import type { Move, Slot } from '@/types';
 import SlotGrid from '@/components/slot-grid';
 import YardSummary from '@/components/yard-summary';
 import ExcelUploader, { UploadedSlotData } from '@/components/excel-uploader';
@@ -359,7 +359,6 @@ export default function Home() {
                               <TableHead>Destino</TableHead>
                               <TableHead>Data</TableHead>
                               <TableHead>Turno</TableHead>
-                              <TableHead>GROUP</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -371,12 +370,11 @@ export default function Home() {
                                   <TableCell>{move.toPosition}</TableCell>
                                   <TableCell>{move.date ? new Date(move.date).toLocaleString('pt-BR') : 'N/A'}</TableCell>
                                   <TableCell className="font-bold">{move.turno}</TableCell>
-                                  <TableCell>{move.group || 'N/A'}</TableCell>
                                 </TableRow>
                               ))
                             ) : (
                               <TableRow>
-                                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                                <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
                                   Nenhum dado de movimentação.
                                 </TableCell>
                               </TableRow>

@@ -25,7 +25,6 @@ export interface Move {
   toPosition: string;
   date: string | null;
   turno?: string;
-  group?: string;
 }
 
 
@@ -98,6 +97,5 @@ export interface YardInsightsInput {
 export interface YardInsightsOutput {
   insights: string;
 }
-
     
     
