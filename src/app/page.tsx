@@ -238,9 +238,22 @@ export default function Home() {
     if (!moveHistoryFilter) {
       return moves;
     }
-    return moves.filter(move =>
-      move.containerId.toLowerCase().includes(moveHistoryFilter.toLowerCase())
-    );
+    const lowercasedFilter = moveHistoryFilter.toLowerCase();
+    return moves.filter(move => {
+      const containerId = move.containerId?.toLowerCase() || '';
+      const fromPosition = move.fromPosition?.toLowerCase() || '';
+      const toPosition = move.toPosition?.toLowerCase() || '';
+      const moveKind = move.moveKind?.toLowerCase() || '';
+      const carryChe = move.carryChe?.toLowerCase() || '';
+
+      return (
+        containerId.includes(lowercasedFilter) ||
+        fromPosition.includes(lowercasedFilter) ||
+        toPosition.includes(lowercasedFilter) ||
+        moveKind.includes(lowercasedFilter) ||
+        carryChe.includes(lowercasedFilter)
+      );
+    });
   }, [moves, moveHistoryFilter]);
 
 
@@ -723,7 +736,7 @@ export default function Home() {
                        <div className="relative pt-2">
                         <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
-                          placeholder="Filtrar por contêiner..."
+                          placeholder="Filtrar movimentações..."
                           value={moveHistoryFilter}
                           onChange={(e) => setMoveHistoryFilter(e.target.value)}
                           className="pl-8"
@@ -761,7 +774,7 @@ export default function Home() {
                             ) : (
                               <TableRow>
                                 <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
-                                  {moves.length > 0 ? "Nenhum contêiner encontrado para o filtro atual." : "Nenhum dado de movimentação."}
+                                  {moves.length > 0 ? "Nenhum resultado encontrado para o filtro atual." : "Nenhum dado de movimentação."}
                                 </TableCell>
                               </TableRow>
                             )}
@@ -835,6 +848,8 @@ export default function Home() {
     </>
   );
 }
+
+    
 
     
 
