@@ -84,21 +84,17 @@ export default function Home() {
 }, [slots]);
 
  const rehandleSummary = useMemo(() => {
-    if (moves.length === 0 || slots.length === 0) {
+    if (moves.length === 0) {
       return null;
     }
 
-    const containerCategoryMap = new Map<string, string>();
-    slots.forEach(slot => {
-      if (slot.containerId && slot.category) {
-        containerCategoryMap.set(slot.containerId, slot.category);
-      }
-    });
-
     const rehandles = moves.filter(move => move.moveKind === 'REHANDLE');
+    if (rehandles.length === 0) {
+      return { total: 0, byCategory: [] };
+    }
     
     const countsByCategory = rehandles.reduce((acc, move) => {
-      const category = containerCategoryMap.get(move.containerId) || 'Não identificado';
+      const category = move.category || 'Não identificado';
       acc[category] = (acc[category] || 0) + 1;
       return acc;
     }, {} as { [key: string]: number });
@@ -110,7 +106,7 @@ export default function Home() {
       total: rehandles.length,
       byCategory: sortedByCategory,
     };
-  }, [moves, slots]);
+  }, [moves]);
 
   const moveKindSummary = useMemo(() => {
     if (moves.length === 0) {
@@ -184,6 +180,7 @@ export default function Home() {
 
     internalMoves.forEach(move => {
       const to = move.toPosition.toUpperCase();
+      const from = move.fromPosition.toUpperCase();
 
       if (move.carryChe) {
         if (to === 'DAZ') {
@@ -201,7 +198,7 @@ export default function Home() {
         }
       }
       
-      if (!move.carryChe) {
+      if (!from.startsWith('DAZ') && !from.startsWith('A16') && !from.startsWith('B30') && !from.startsWith('A17') && !from.startsWith('B17') && !from.startsWith('L11') && !move.carryChe) {
         summary['Remoção de Módulo']++;
       }
     });

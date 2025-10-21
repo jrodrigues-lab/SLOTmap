@@ -27,6 +27,7 @@ export interface Move {
   turno?: string;
   moveKind?: string;
   carryChe?: string;
+  category?: string;
 }
 
 
@@ -44,6 +45,7 @@ interface BlockStat {
   block: string;
   total: number;
   occupied: number;
+
   occupationPercentage: number;
 }
 
