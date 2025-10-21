@@ -187,12 +187,9 @@ export default function Home() {
         summary['Remoção de Módulo']++;
       } else {
         const to = move.toPosition.toUpperCase();
-        const from = move.fromPosition.toUpperCase();
         
         if (to === 'DAZ') {
           summary['AZ']++;
-        } else if (from.startsWith('L11')) { // Regra: Origem L11 com CHE é Envio AZ
-            summary['AZ']++;
         } else if (to.startsWith('A16')) {
           summary['FUMIG']++;
         } else if (to.startsWith('B30')) {
@@ -219,7 +216,7 @@ export default function Home() {
   
     internalMoves.forEach(move => {
         const from = move.fromPosition.toUpperCase();
-        if (from === 'DAZ') {
+        if (from === 'DAZ' || from.startsWith('L11')) {
           summary['AZ']++;
         } else if (from.startsWith('A16')) {
           summary['FUMIG']++;
