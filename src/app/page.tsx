@@ -253,21 +253,22 @@ export default function Home() {
     });
 
     const remocaoDeModulo = internalMoveSummary?.['Remoção de Módulo'] || 0;
-    if (remocaoDeModulo > 0) {
-        totalEnvios += remocaoDeModulo;
-        balance.push({
-            area: 'Remoção de Módulo',
-            envios: remocaoDeModulo,
-            devolucoes: 0,
-        });
-    }
+    totalEnvios += remocaoDeModulo;
     
     const filteredBalance = balance.filter(item => item.envios > 0 || item.devolucoes > 0);
 
-    if (filteredBalance.length === 0 && remocaoDeModulo === 0) return null;
+    if (remocaoDeModulo > 0) {
+      filteredBalance.push({
+          area: 'Remoção de Módulo',
+          envios: remocaoDeModulo,
+          devolucoes: 0,
+      });
+    }
+
+    if (filteredBalance.length === 0) return null;
     
     return {
-        balance: filteredBalance,
+        balance: filteredBalance.sort((a,b) => a.area.localeCompare(b.area)),
         totalEnvios,
         totalDevolucoes,
     };
