@@ -183,22 +183,26 @@ export default function Home() {
     };
 
     internalMoves.forEach(move => {
-      // Regra 1: Se não tem CHE, é Remoção de Módulo
+      const to = move.toPosition.toUpperCase();
+
+      if (move.carryChe) {
+        if (to === 'DAZ') {
+            summary['AZ']++;
+            return;
+        } else if (to.startsWith('A16')) {
+            summary['FUMIG']++;
+            return;
+        } else if (to.startsWith('B30')) {
+            summary['B30']++;
+            return;
+        } else if (to.startsWith('A17') || to.startsWith('B17')) {
+            summary['FERROVIA']++;
+            return;
+        }
+      }
+      
       if (!move.carryChe) {
         summary['Remoção de Módulo']++;
-        return; // Pula para o próximo movimento
-      }
-
-      // Regra 2: Se tem CHE, verificamos o destino
-      const to = move.toPosition.toUpperCase();
-      if (to === 'DAZ') {
-        summary['AZ']++;
-      } else if (to.startsWith('A16')) {
-        summary['FUMIG']++;
-      } else if (to.startsWith('B30')) {
-        summary['B30']++;
-      } else if (to.startsWith('A17') || to.startsWith('B17')) {
-        summary['FERROVIA']++;
       }
     });
 
@@ -859,3 +863,5 @@ export default function Home() {
     </>
   );
 }
+
+    
