@@ -27,7 +27,7 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package, ShipIcon, ArrowDownToLine, Move as MoveIcon, ArrowUpFromLine, Search } from 'lucide-react';
+import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package, ShipIcon, ArrowDownToLine, Move as MoveIcon, ArrowUpFromLine, Search, Scale } from 'lucide-react';
 import MixedStacks from '@/components/mixed-stacks';
 import BlockDetails from '@/components/block-details';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -181,10 +181,10 @@ export default function Home() {
   
     const summary = {
       'Remoção de Módulo': 0,
-      'Envio AZ': 0,
-      'Envio Fumig': 0,
-      'Envio B30': 0,
-      'Envio Ferrovia': 0,
+      'AZ': 0,
+      'FUMIG': 0,
+      'B30': 0,
+      'FERROVIA': 0,
     };
   
     internalMoves.forEach(move => {
@@ -193,18 +193,18 @@ export default function Home() {
       } else {
         const to = move.toPosition.toUpperCase();
         if (to.startsWith('L11') || to === 'DAZ') {
-          summary['Envio AZ']++;
+          summary['AZ']++;
         } else if (to.startsWith('A16')) {
-          summary['Envio Fumig']++;
+          summary['FUMIG']++;
         } else if (to.startsWith('B30')) {
-          summary['Envio B30']++;
+          summary['B30']++;
         } else if (to.startsWith('A17') || to.startsWith('B17')) {
-          summary['Envio Ferrovia']++;
+          summary['FERROVIA']++;
         }
       }
     });
     
-    return Object.entries(summary).filter(([,count]) => count > 0);
+    return summary;
   }, [moves]);
   
   const internalReturnSummary = useMemo(() => {
@@ -212,27 +212,50 @@ export default function Home() {
     if (internalMoves.length === 0) return null;
   
     const summary = {
-      'DEV AZ': 0,
-      'DEV FUMIG': 0,
-      'DEV B30': 0,
-      'DEV FERROVIA': 0,
+      'AZ': 0,
+      'FUMIG': 0,
+      'B30': 0,
+      'FERROVIA': 0,
     };
   
     internalMoves.forEach(move => {
         const from = move.fromPosition.toUpperCase();
         if (from.startsWith('L11') || from === 'DAZ') {
-          summary['DEV AZ']++;
+          summary['AZ']++;
         } else if (from.startsWith('A16')) {
-          summary['DEV FUMIG']++;
+          summary['FUMIG']++;
         } else if (from.startsWith('B30')) {
-          summary['DEV B30']++;
+          summary['B30']++;
         } else if (from.startsWith('A17') || from.startsWith('B17')) {
-          summary['DEV FERROVIA']++;
+          summary['FERROVIA']++;
         }
     });
     
-    return Object.entries(summary).filter(([,count]) => count > 0);
+    return summary;
   }, [moves]);
+
+ const internalMovesBalance = useMemo(() => {
+    if (!internalMoveSummary || !internalReturnSummary) return null;
+
+    const areas = ['AZ', 'FUMIG', 'B30', 'FERROVIA'];
+    const balance = areas.map(area => ({
+        area: area,
+        envios: internalMoveSummary[area as keyof typeof internalMoveSummary] || 0,
+        devolucoes: internalReturnSummary[area as keyof typeof internalReturnSummary] || 0,
+    }));
+
+    // Add "Remoção de Módulo" as a special case
+    if (internalMoveSummary['Remoção de Módulo'] > 0) {
+        balance.push({
+            area: 'Remoção de Módulo',
+            envios: internalMoveSummary['Remoção de Módulo'],
+            devolucoes: 0,
+        });
+    }
+
+    return balance.filter(item => item.envios > 0 || item.devolucoes > 0);
+  }, [internalMoveSummary, internalReturnSummary]);
+
 
  const filteredMoves = useMemo(() => {
     if (!moveHistoryFilter) {
@@ -594,30 +617,32 @@ export default function Home() {
                       </Card>
                     )}
                     
-                    {internalMoveSummary && (
+                    {internalMovesBalance && internalMovesBalance.length > 0 && (
                         <Card>
                           <CardHeader>
                             <CardTitle className="flex items-center gap-2">
-                              <MoveIcon className="h-4 w-4 text-primary" />
-                              Análise de Envios Internos
+                              <Scale className="h-4 w-4 text-primary" />
+                                Balanço de Movimentos Internos
                             </CardTitle>
                              <CardDescription>
-                              Classificação das operações 'MOVE' de saída para áreas especiais.
+                              Comparativo de envios (POSIC) e devoluções (DEVOL) de áreas especiais.
                             </CardDescription>
                           </CardHeader>
                           <CardContent>
                             <Table>
                               <TableHeader>
                                 <TableRow>
-                                  <TableHead>Tipo de Envio</TableHead>
-                                  <TableHead className="text-right">Quantidade</TableHead>
+                                  <TableHead>Área</TableHead>
+                                  <TableHead className="text-right">Envios (POSIC)</TableHead>
+                                  <TableHead className="text-right">Devoluções (DEVOL)</TableHead>
                                 </TableRow>
                               </TableHeader>
                               <TableBody>
-                                {internalMoveSummary.map(([type, count]) => (
-                                  <TableRow key={type}>
-                                    <TableCell className="font-medium">{type}</TableCell>
-                                    <TableCell className="text-right font-mono font-bold">{count}</TableCell>
+                                {internalMovesBalance.map((item) => (
+                                  <TableRow key={item.area}>
+                                    <TableCell className="font-medium">{item.area}</TableCell>
+                                    <TableCell className="text-right font-mono font-bold">{item.envios > 0 ? item.envios : '-'}</TableCell>
+                                     <TableCell className="text-right font-mono font-bold">{item.devolucoes > 0 ? item.devolucoes : '-'}</TableCell>
                                   </TableRow>
                                 ))}
                               </TableBody>
@@ -626,37 +651,6 @@ export default function Home() {
                         </Card>
                     )}
 
-                    {internalReturnSummary && (
-                        <Card>
-                          <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                              <ArrowUpFromLine className="h-4 w-4 text-primary" />
-                              Análise de Devoluções Internas
-                            </CardTitle>
-                             <CardDescription>
-                              Classificação das operações 'MOVE' de retorno de áreas especiais.
-                            </CardDescription>
-                          </CardHeader>
-                          <CardContent>
-                            <Table>
-                              <TableHeader>
-                                <TableRow>
-                                  <TableHead>Tipo de Devolução</TableHead>
-                                  <TableHead className="text-right">Quantidade</TableHead>
-                                </TableRow>
-                              </TableHeader>
-                              <TableBody>
-                                {internalReturnSummary.map(([type, count]) => (
-                                  <TableRow key={type}>
-                                    <TableCell className="font-medium">{type}</TableCell>
-                                    <TableCell className="text-right font-mono font-bold">{count}</TableCell>
-                                  </TableRow>
-                                ))}
-                              </TableBody>
-                            </Table>
-                          </CardContent>
-                        </Card>
-                    )}
 
                   </div>
                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -848,6 +842,8 @@ export default function Home() {
     </>
   );
 }
+
+    
 
     
 
