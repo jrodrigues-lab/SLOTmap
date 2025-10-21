@@ -26,7 +26,7 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package, ShipIcon, ArrowDownToLine, Move as MoveIcon, Search, Scale } from 'lucide-react';
+import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package, Ship as ShipIcon, ArrowDownToLine, Move as MoveIcon, Search, Scale } from 'lucide-react';
 import MixedStacks from '@/components/mixed-stacks';
 import BlockDetails from '@/components/block-details';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -264,7 +264,7 @@ export default function Home() {
     
     const filteredBalance = balance.filter(item => item.envios > 0 || item.devolucoes > 0);
 
-    if (filteredBalance.length === 0) return null;
+    if (filteredBalance.length === 0 && remocaoDeModulo === 0) return null;
     
     return {
         balance: filteredBalance,
@@ -347,7 +347,6 @@ export default function Home() {
               service: slot.service,
               category: slot.category,
               cargoType: slot.cargoType || 'dry',
-              isConflict: false,
               isConflict: false,
             };
           }
