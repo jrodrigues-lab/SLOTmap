@@ -26,7 +26,7 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw } from 'lucide-react';
+import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package } from 'lucide-react';
 import MixedStacks from '@/components/mixed-stacks';
 import BlockDetails from '@/components/block-details';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -113,6 +113,22 @@ export default function Home() {
       byCategory: sortedByCategory,
     };
   }, [moves, slots]);
+
+  const moveKindSummary = useMemo(() => {
+    if (moves.length === 0) {
+      return null;
+    }
+
+    const counts = moves.reduce((acc, move) => {
+      const kind = move.moveKind || 'INDEFINIDO';
+      acc[kind] = (acc[kind] || 0) + 1;
+      return acc;
+    }, {} as { [key: string]: number });
+
+    return {
+      allCounts: Object.entries(counts).sort(([, a], [, b]) => b - a),
+    };
+  }, [moves]);
 
   const handleToggleSlot = (slotId: string, event: React.MouseEvent) => {
     setSlots(prevSlots =>
@@ -300,6 +316,12 @@ export default function Home() {
     setActiveTab("map");
   };
 
+  const getIconForMoveKind = (kind: string) => {
+    if (kind === 'REHANDLE') return <IterationCcw className="h-4 w-4 text-amber-500" />;
+    if (kind === 'DELY') return <Truck className="h-4 w-4 text-destructive" />;
+    if (kind === 'RECV') return <PackageCheck className="h-4 w-4 text-green-600" />;
+    return <Package className="h-4 w-4 text-muted-foreground" />;
+  };
 
   return (
     <>
@@ -373,43 +395,75 @@ export default function Home() {
                 <div className="flex flex-col gap-4">
                   <MoveHistoryUploader onDataUpload={handleMoveHistoryUpload} />
                   
-                  {rehandleSummary && (
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                          <IterationCcw className="h-4 w-4 text-primary" />
-                          Resumo de Remoções (Rehandles)
-                        </CardTitle>
-                        <CardDescription>
-                          Total de {rehandleSummary.total} remoções, agrupadas por categoria do contêiner.
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent>
-                        {rehandleSummary.byCategory.length > 0 ? (
-                          <Table>
-                            <TableHeader>
-                              <TableRow>
-                                <TableHead>Categoria</TableHead>
-                                <TableHead className="text-right">Quantidade</TableHead>
-                              </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                              {rehandleSummary.byCategory.map(([category, count]) => (
-                                <TableRow key={category}>
-                                  <TableCell className="font-medium">{category}</TableCell>
-                                  <TableCell className="text-right font-mono font-bold">{count}</TableCell>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {moveKindSummary && (
+                      <Card>
+                        <CardHeader>
+                          <CardTitle>Resumo por Tipo de Movimento</CardTitle>
+                          <CardDescription>Contagem total para cada 'Move Kind' encontrado.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                           <Table>
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHead>Tipo</TableHead>
+                                  <TableHead className="text-right">Quantidade</TableHead>
                                 </TableRow>
-                              ))}
-                            </TableBody>
-                          </Table>
-                        ) : (
-                          <p className="text-sm text-muted-foreground text-center p-4">
-                            Nenhuma movimentação do tipo "REHANDLE" encontrada.
-                          </p>
-                        )}
-                      </CardContent>
-                    </Card>
-                  )}
+                              </TableHeader>
+                              <TableBody>
+                                {moveKindSummary.allCounts.map(([kind, count]) => (
+                                  <TableRow key={kind}>
+                                    <TableCell className="font-medium flex items-center gap-2">
+                                      {getIconForMoveKind(kind)}
+                                      {kind}
+                                    </TableCell>
+                                    <TableCell className="text-right font-mono font-bold">{count}</TableCell>
+                                  </TableRow>
+                                ))}
+                              </TableBody>
+                            </Table>
+                        </CardContent>
+                      </Card>
+                    )}
+
+                    {rehandleSummary && (
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="flex items-center gap-2">
+                            <IterationCcw className="h-4 w-4 text-primary" />
+                            Remoções por Categoria
+                          </CardTitle>
+                          <CardDescription>
+                            Total de {rehandleSummary.total} remoções, agrupadas por categoria do contêiner.
+                          </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                          {rehandleSummary.byCategory.length > 0 ? (
+                            <Table>
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHead>Categoria</TableHead>
+                                  <TableHead className="text-right">Quantidade</TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {rehandleSummary.byCategory.map(([category, count]) => (
+                                  <TableRow key={category}>
+                                    <TableCell className="font-medium">{category}</TableCell>
+                                    <TableCell className="text-right font-mono font-bold">{count}</TableCell>
+                                  </TableRow>
+                                ))}
+                              </TableBody>
+                            </Table>
+                          ) : (
+                            <p className="text-sm text-muted-foreground text-center p-4">
+                              Nenhuma movimentação "REHANDLE" ou dados de categoria encontrados.
+                            </p>
+                          )}
+                        </CardContent>
+                      </Card>
+                    )}
+                   </div>
 
                   <Card>
                     <CardHeader>
@@ -421,7 +475,7 @@ export default function Home() {
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
-                      <ScrollArea className="h-[calc(100vh-22rem)]">
+                      <ScrollArea className="h-[calc(100vh-32rem)]">
                         <Table>
                           <TableHeader>
                             <TableRow>
