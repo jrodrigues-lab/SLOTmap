@@ -27,7 +27,7 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package, ShipIcon, ArrowDownToLine, Move as MoveIcon, ArrowUpFromLine, Search, Scale } from 'lucide-react';
+import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package, ShipIcon, ArrowDownToLine, Move as MoveIcon, Search, Scale } from 'lucide-react';
 import MixedStacks from '@/components/mixed-stacks';
 import BlockDetails from '@/components/block-details';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -466,6 +466,7 @@ export default function Home() {
   };
 
   const getIconForMoveKind = (kind: string) => {
+    if (kind.startsWith('T-')) return <Package className="h-4 w-4 text-muted-foreground" />;
     if (kind === 'REHANDLE') return <IterationCcw className="h-4 w-4 text-amber-500" />;
     if (kind === 'DELY') return <Truck className="h-4 w-4 text-destructive" />;
     if (kind === 'RECV') return <PackageCheck className="h-4 w-4 text-green-600" />;
@@ -841,13 +842,3 @@ export default function Home() {
     </>
   );
 }
-
-    
-
-    
-
-    
-
-    
-
-    
