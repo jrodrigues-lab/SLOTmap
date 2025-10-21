@@ -360,7 +360,6 @@ export default function Home() {
                               <TableHead>Data</TableHead>
                               <TableHead>Turno</TableHead>
                               <TableHead>GROUP</TableHead>
-                              <TableHead>PAZ</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -373,12 +372,11 @@ export default function Home() {
                                   <TableCell>{move.date ? new Date(move.date).toLocaleString('pt-BR') : 'N/A'}</TableCell>
                                   <TableCell className="font-bold">{move.turno}</TableCell>
                                   <TableCell>{move.group || 'N/A'}</TableCell>
-                                  <TableCell>{move.paz || 'N/A'}</TableCell>
                                 </TableRow>
                               ))
                             ) : (
                               <TableRow>
-                                <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+                                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
                                   Nenhum dado de movimentação.
                                 </TableCell>
                               </TableRow>

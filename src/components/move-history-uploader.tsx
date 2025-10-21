@@ -110,7 +110,6 @@ export default function MoveHistoryUploader({ onDataUpload }: MoveHistoryUploade
                     toPosition: toPositionString,
                     date: moveDate.toISOString(),
                     turno: getTurno(moveDate),
-                    paz: (toPositionString === 'L11' || toPositionString === 'DAZ') ? 'PAZS' : undefined,
                     group: groupValue ? String(groupValue) : undefined,
                 });
             }
