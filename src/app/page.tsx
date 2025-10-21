@@ -740,6 +740,7 @@ export default function Home() {
                               <TableHead>Origem</TableHead>
                               <TableHead>Destino</TableHead>
                               <TableHead>Move Kind</TableHead>
+                              <TableHead>Carry CHE</TableHead>
                               <TableHead>Data</TableHead>
                               <TableHead>Turno</TableHead>
                             </TableRow>
@@ -752,13 +753,14 @@ export default function Home() {
                                   <TableCell>{move.fromPosition}</TableCell>
                                   <TableCell>{move.toPosition}</TableCell>
                                   <TableCell>{move.moveKind}</TableCell>
+                                  <TableCell>{move.carryChe}</TableCell>
                                   <TableCell>{move.date ? new Date(move.date).toLocaleString('pt-BR') : 'N/A'}</TableCell>
                                   <TableCell className="font-bold">{move.turno}</TableCell>
                                 </TableRow>
                               ))
                             ) : (
                               <TableRow>
-                                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                                <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
                                   {moves.length > 0 ? "Nenhum contêiner encontrado para o filtro atual." : "Nenhum dado de movimentação."}
                                 </TableCell>
                               </TableRow>
