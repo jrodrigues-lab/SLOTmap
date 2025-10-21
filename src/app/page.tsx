@@ -235,16 +235,16 @@ export default function Home() {
   }, [moves]);
 
  const internalMovesBalance = useMemo(() => {
-    if (!internalMoveSummary || !internalReturnSummary) return null;
+    if (!internalMoveSummary && !internalReturnSummary) return null;
 
     const areas = ['AZ', 'FUMIG', 'B30', 'FERROVIA'];
     const balance = areas.map(area => ({
         area: area,
-        envios: internalMoveSummary[area as keyof typeof internalMoveSummary] || 0,
-        devolucoes: internalReturnSummary[area as keyof typeof internalReturnSummary] || 0,
+        envios: internalMoveSummary?.[area as keyof typeof internalMoveSummary] || 0,
+        devolucoes: internalReturnSummary?.[area as keyof typeof internalReturnSummary] || 0,
     }));
 
-    if (internalMoveSummary['Remoção de Módulo'] > 0) {
+    if (internalMoveSummary?.['Remoção de Módulo'] > 0) {
         balance.push({
             area: 'Remoção de Módulo',
             envios: internalMoveSummary['Remoção de Módulo'],
