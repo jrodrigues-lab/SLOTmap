@@ -27,7 +27,7 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package, ShipIcon, ArrowDownToLine, Move as MoveIcon } from 'lucide-react';
+import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package, ShipIcon, ArrowDownToLine, Move as MoveIcon, ArrowUpFromLine } from 'lucide-react';
 import MixedStacks from '@/components/mixed-stacks';
 import BlockDetails from '@/components/block-details';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -198,6 +198,35 @@ export default function Home() {
           summary['Envio B30']++;
         } else if (to.startsWith('A17') || to.startsWith('B17')) {
           summary['Envio Ferrovia']++;
+        }
+      }
+    });
+    
+    return Object.entries(summary).filter(([,count]) => count > 0);
+  }, [moves]);
+
+  const internalReturnSummary = useMemo(() => {
+    const internalMoves = moves.filter(move => move.moveKind === 'MOVE');
+    if (internalMoves.length === 0) return null;
+
+    const summary = {
+      'DEV AZ': 0,
+      'DEV FUMIG': 0,
+      'DEV B30': 0,
+      'DEV FERROVIA': 0,
+    };
+
+    internalMoves.forEach(move => {
+      if (move.carryChe) { // Only consider moves with equipment
+        const from = move.fromPosition.toUpperCase();
+        if (from.startsWith('L11') || from === 'DAZ') {
+          summary['DEV AZ']++;
+        } else if (from.startsWith('A16')) {
+          summary['DEV FUMIG']++;
+        } else if (from.startsWith('B30')) {
+          summary['DEV B30']++;
+        } else if (from.startsWith('A17') || from.startsWith('B17')) {
+          summary['DEV FERROVIA']++;
         }
       }
     });
@@ -548,10 +577,10 @@ export default function Home() {
                           <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                               <MoveIcon className="h-4 w-4 text-primary" />
-                              Análise de Movimentos Internos
+                              Análise de Envios Internos
                             </CardTitle>
                              <CardDescription>
-                              Classificação das operações do tipo 'MOVE'.
+                              Classificação das operações 'MOVE' de saída para áreas especiais.
                             </CardDescription>
                           </CardHeader>
                           <CardContent>
@@ -564,6 +593,38 @@ export default function Home() {
                               </TableHeader>
                               <TableBody>
                                 {internalMoveSummary.map(([type, count]) => (
+                                  <TableRow key={type}>
+                                    <TableCell className="font-medium">{type}</TableCell>
+                                    <TableCell className="text-right font-mono font-bold">{count}</TableCell>
+                                  </TableRow>
+                                ))}
+                              </TableBody>
+                            </Table>
+                          </CardContent>
+                        </Card>
+                    )}
+
+                    {internalReturnSummary && (
+                        <Card>
+                          <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                              <ArrowUpFromLine className="h-4 w-4 text-primary" />
+                              Análise de Devoluções Internas
+                            </CardTitle>
+                             <CardDescription>
+                              Classificação das operações 'MOVE' de retorno de áreas especiais.
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent>
+                            <Table>
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHead>Tipo de Devolução</TableHead>
+                                  <TableHead className="text-right">Quantidade</TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {internalReturnSummary.map(([type, count]) => (
                                   <TableRow key={type}>
                                     <TableCell className="font-medium">{type}</TableCell>
                                     <TableCell className="text-right font-mono font-bold">{count}</TableCell>
