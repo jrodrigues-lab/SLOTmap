@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
@@ -26,7 +27,7 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package, ShipIcon, ArrowDownToLine } from 'lucide-react';
+import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package, ShipIcon, ArrowDownToLine, Move as MoveIcon } from 'lucide-react';
 import MixedStacks from '@/components/mixed-stacks';
 import BlockDetails from '@/components/block-details';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -170,6 +171,38 @@ export default function Home() {
       total: dischMoves.length,
       byChe: Object.entries(countsByChe).sort(([, countA], [, countB]) => countB - countA),
     };
+  }, [moves]);
+
+  const internalMoveSummary = useMemo(() => {
+    const internalMoves = moves.filter(move => move.moveKind === 'MOVE');
+    if (internalMoves.length === 0) return null;
+
+    const summary = {
+      'Remoção de Módulo': 0,
+      'Envio AZ': 0,
+      'Envio Fumig': 0,
+      'Envio B30': 0,
+      'Envio Ferrovia': 0,
+    };
+
+    internalMoves.forEach(move => {
+      const to = move.toPosition.toUpperCase();
+      if (!move.carryChe) {
+        summary['Remoção de Módulo']++;
+      } else {
+        if (to.startsWith('L11') || to === 'DAZ') {
+          summary['Envio AZ']++;
+        } else if (to.startsWith('A16')) {
+          summary['Envio Fumig']++;
+        } else if (to.startsWith('B30')) {
+          summary['Envio B30']++;
+        } else if (to.startsWith('A17') || to.startsWith('B17')) {
+          summary['Envio Ferrovia']++;
+        }
+      }
+    });
+    
+    return Object.entries(summary).filter(([,count]) => count > 0);
   }, [moves]);
 
 
@@ -365,6 +398,7 @@ export default function Home() {
     if (kind === 'RECV') return <PackageCheck className="h-4 w-4 text-green-600" />;
     if (kind === 'LOAD') return <ShipIcon className="h-4 w-4 text-blue-500" />;
     if (kind === 'DISCH') return <ArrowDownToLine className="h-4 w-4 text-purple-500" />;
+    if (kind === 'MOVE') return <MoveIcon className="h-4 w-4 text-gray-500" />;
     return <Package className="h-4 w-4 text-muted-foreground" />;
   };
 
@@ -440,7 +474,7 @@ export default function Home() {
                 <div className="flex flex-col gap-4">
                   <MoveHistoryUploader onDataUpload={handleMoveHistoryUpload} />
                   
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-4">
                     {moveKindSummary && (
                       <Card>
                         <CardHeader>
@@ -508,7 +542,41 @@ export default function Home() {
                         </CardContent>
                       </Card>
                     )}
+                    
+                    {internalMoveSummary && (
+                        <Card>
+                          <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                              <MoveIcon className="h-4 w-4 text-primary" />
+                              Análise de Movimentos Internos
+                            </CardTitle>
+                             <CardDescription>
+                              Classificação das operações do tipo 'MOVE'.
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent>
+                            <Table>
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHead>Tipo de Envio</TableHead>
+                                  <TableHead className="text-right">Quantidade</TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {internalMoveSummary.map(([type, count]) => (
+                                  <TableRow key={type}>
+                                    <TableCell className="font-medium">{type}</TableCell>
+                                    <TableCell className="text-right font-mono font-bold">{count}</TableCell>
+                                  </TableRow>
+                                ))}
+                              </TableBody>
+                            </Table>
+                          </CardContent>
+                        </Card>
+                    )}
 
+                  </div>
+                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                      {loadByCheSummary && (
                         <Card>
                           <CardHeader>
