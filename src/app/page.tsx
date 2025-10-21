@@ -330,6 +330,7 @@ export default function Home() {
               category: slot.category,
               cargoType: slot.cargoType || 'dry',
               isConflict: false,
+              isConflict: false,
             };
           }
         }
@@ -842,3 +843,5 @@ export default function Home() {
     </>
   );
 }
+
+    
