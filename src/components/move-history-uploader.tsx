@@ -80,11 +80,13 @@ export default function MoveHistoryUploader({ onDataUpload }: MoveHistoryUploade
         const fromKeywords = ['from'];
         const toKeywords = ['to'];
         const dateKeywords = ['completion time', 'time'];
+        const groupKeywords = ['group', 'grupo'];
 
         const containerHeader = findHeader(headers, containerKeywords);
         const fromHeader = findHeader(headers, fromKeywords);
         const toHeader = findHeader(headers, toKeywords);
         const dateHeader = findHeader(headers, dateKeywords);
+        const groupHeader = findHeader(headers, groupKeywords);
 
         if (!containerHeader || !fromHeader || !toHeader || !dateHeader) {
             throw new Error("Colunas necessárias (Container No., From, To, Completion Time) não encontradas.");
@@ -95,6 +97,7 @@ export default function MoveHistoryUploader({ onDataUpload }: MoveHistoryUploade
             const fromPosition = row[fromHeader!];
             const toPosition = row[toHeader!];
             const dateValue = row[dateHeader!];
+            const groupValue = groupHeader ? row[groupHeader] : undefined;
 
             if (containerId && fromPosition && toPosition && dateValue) {
                 const moveDate = dateValue instanceof Date ? dateValue : new Date(dateValue);
@@ -108,6 +111,7 @@ export default function MoveHistoryUploader({ onDataUpload }: MoveHistoryUploade
                     date: moveDate.toISOString(),
                     turno: getTurno(moveDate),
                     paz: (toPositionString === 'L11' || toPositionString === 'DAZ') ? 'PAZS' : undefined,
+                    group: groupValue ? String(groupValue) : undefined,
                 });
             }
         });
@@ -174,7 +178,7 @@ export default function MoveHistoryUploader({ onDataUpload }: MoveHistoryUploade
                 </p>
             )}
              <p className="text-[10px] text-muted-foreground mt-1 text-left space-y-1 bg-muted p-1 rounded-md">
-                <span className="font-bold text-foreground">Colunas Esperadas:</span> Container No., From, To, Completion Time.
+                <span className="font-bold text-foreground">Colunas Esperadas:</span> Container No., From, To, Completion Time, Group.
             </p>
         </CardContent>
     </Card>

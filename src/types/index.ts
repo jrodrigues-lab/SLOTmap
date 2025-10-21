@@ -26,6 +26,7 @@ export interface Move {
   date: string | null;
   turno?: string;
   paz?: string;
+  group?: string;
 }
 
 
