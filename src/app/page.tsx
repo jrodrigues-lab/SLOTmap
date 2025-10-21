@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
@@ -238,21 +237,40 @@ export default function Home() {
     if (!internalMoveSummary && !internalReturnSummary) return null;
 
     const areas = ['AZ', 'FUMIG', 'B30', 'FERROVIA'];
-    const balance = areas.map(area => ({
-        area: area,
-        envios: internalMoveSummary?.[area as keyof typeof internalMoveSummary] || 0,
-        devolucoes: internalReturnSummary?.[area as keyof typeof internalReturnSummary] || 0,
-    }));
+    let totalEnvios = 0;
+    let totalDevolucoes = 0;
 
-    if (internalMoveSummary?.['Remoção de Módulo'] > 0) {
+    const balance = areas.map(area => {
+        const envios = internalMoveSummary?.[area as keyof typeof internalMoveSummary] || 0;
+        const devolucoes = internalReturnSummary?.[area as keyof typeof internalReturnSummary] || 0;
+        totalEnvios += envios;
+        totalDevolucoes += devolucoes;
+        return {
+            area: area,
+            envios: envios,
+            devolucoes: devolucoes,
+        };
+    });
+
+    const remocaoDeModulo = internalMoveSummary?.['Remoção de Módulo'] || 0;
+    if (remocaoDeModulo > 0) {
+        totalEnvios += remocaoDeModulo;
         balance.push({
             area: 'Remoção de Módulo',
-            envios: internalMoveSummary['Remoção de Módulo'],
+            envios: remocaoDeModulo,
             devolucoes: 0,
         });
     }
+    
+    const filteredBalance = balance.filter(item => item.envios > 0 || item.devolucoes > 0);
 
-    return balance.filter(item => item.envios > 0 || item.devolucoes > 0);
+    if (filteredBalance.length === 0) return null;
+    
+    return {
+        balance: filteredBalance,
+        totalEnvios,
+        totalDevolucoes,
+    };
   }, [internalMoveSummary, internalReturnSummary]);
 
 
@@ -580,7 +598,7 @@ export default function Home() {
                       </Card>
                     )}
                     
-                    {internalMovesBalance && internalMovesBalance.length > 0 && (
+                    {internalMovesBalance && (
                         <Card>
                           <CardHeader>
                             <CardTitle className="flex items-center gap-2">
@@ -588,7 +606,7 @@ export default function Home() {
                                 Balanço de Movimentos Internos
                             </CardTitle>
                              <CardDescription>
-                              Comparativo de envios (POSIC) e devoluções (DEVOL) de áreas especiais.
+                              Total de {internalMovesBalance.totalEnvios} envios (POSIC) e {internalMovesBalance.totalDevolucoes} devoluções (DEVOL).
                             </CardDescription>
                           </CardHeader>
                           <CardContent>
@@ -601,7 +619,7 @@ export default function Home() {
                                 </TableRow>
                               </TableHeader>
                               <TableBody>
-                                {internalMovesBalance.map((item) => (
+                                {internalMovesBalance.balance.map((item) => (
                                   <TableRow key={item.area}>
                                     <TableCell className="font-medium">{item.area}</TableCell>
                                     <TableCell className="text-right font-mono font-bold">{item.envios > 0 ? item.envios : '-'}</TableCell>
