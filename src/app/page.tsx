@@ -26,7 +26,7 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package, ShipIcon } from 'lucide-react';
+import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package, ShipIcon, ArrowDownToLine } from 'lucide-react';
 import MixedStacks from '@/components/mixed-stacks';
 import BlockDetails from '@/components/block-details';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -147,6 +147,27 @@ export default function Home() {
 
     return {
       total: loadMoves.length,
+      byChe: Object.entries(countsByChe).sort(([, countA], [, countB]) => countB - countA),
+    };
+  }, [moves]);
+
+  const dischByCheSummary = useMemo(() => {
+    if (moves.length === 0) {
+      return null;
+    }
+    const dischMoves = moves.filter(move => move.moveKind === 'DISCH' && move.carryChe);
+
+    if (dischMoves.length === 0) {
+      return null;
+    }
+
+    const countsByChe = dischMoves.reduce((acc, move) => {
+      acc[move.carryChe!] = (acc[move.carryChe!] || 0) + 1;
+      return acc;
+    }, {} as { [key: string]: number });
+
+    return {
+      total: dischMoves.length,
       byChe: Object.entries(countsByChe).sort(([, countA], [, countB]) => countB - countA),
     };
   }, [moves]);
@@ -343,6 +364,7 @@ export default function Home() {
     if (kind === 'DELY') return <Truck className="h-4 w-4 text-destructive" />;
     if (kind === 'RECV') return <PackageCheck className="h-4 w-4 text-green-600" />;
     if (kind === 'LOAD') return <ShipIcon className="h-4 w-4 text-blue-500" />;
+    if (kind === 'DISCH') return <ArrowDownToLine className="h-4 w-4 text-purple-500" />;
     return <Package className="h-4 w-4 text-muted-foreground" />;
   };
 
@@ -418,7 +440,7 @@ export default function Home() {
                 <div className="flex flex-col gap-4">
                   <MoveHistoryUploader onDataUpload={handleMoveHistoryUpload} />
                   
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4">
                     {moveKindSummary && (
                       <Card>
                         <CardHeader>
@@ -508,6 +530,38 @@ export default function Home() {
                               </TableHeader>
                               <TableBody>
                                 {loadByCheSummary.byChe.map(([che, count]) => (
+                                  <TableRow key={che}>
+                                    <TableCell className="font-medium">{che}</TableCell>
+                                    <TableCell className="text-right font-mono font-bold">{count}</TableCell>
+                                  </TableRow>
+                                ))}
+                              </TableBody>
+                            </Table>
+                          </CardContent>
+                        </Card>
+                      )}
+
+                      {dischByCheSummary && (
+                        <Card>
+                          <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                              <ArrowDownToLine className="h-4 w-4 text-primary" />
+                              Descargas por Equipamento (CHE)
+                            </CardTitle>
+                            <CardDescription>
+                              Total de {dischByCheSummary.total} descargas, agrupadas por equipamento.
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent>
+                            <Table>
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHead>Equipamento (CHE)</TableHead>
+                                  <TableHead className="text-right">Quantidade</TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {dischByCheSummary.byChe.map(([che, count]) => (
                                   <TableRow key={che}>
                                     <TableCell className="font-medium">{che}</TableCell>
                                     <TableCell className="text-right font-mono font-bold">{count}</TableCell>
@@ -631,3 +685,5 @@ export default function Home() {
     </>
   );
 }
+
+    
