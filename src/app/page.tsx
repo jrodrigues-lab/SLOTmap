@@ -84,9 +84,7 @@ export default function Home() {
 }, [slots]);
 
  const rehandleSummary = useMemo(() => {
-    if (moves.length === 0) {
-      return null;
-    }
+    if (moves.length === 0) return null;
 
     const rehandles = moves.filter(move => move.moveKind === 'REHANDLE');
     if (rehandles.length === 0) {
@@ -166,7 +164,7 @@ export default function Home() {
     };
   }, [moves]);
 
- const internalMoveSummary = useMemo(() => {
+const internalMoveSummary = useMemo(() => {
     const internalMoves = moves.filter(move => move.moveKind === 'MOVE');
     if (internalMoves.length === 0) return null;
 
@@ -179,32 +177,27 @@ export default function Home() {
     };
 
     internalMoves.forEach(move => {
-      const to = move.toPosition.toUpperCase();
-      const from = move.fromPosition.toUpperCase();
-
-      if (move.carryChe) {
-        if (to === 'DAZ') {
-            summary['AZ']++;
-            return;
-        } else if (to.startsWith('A16')) {
-            summary['FUMIG']++;
-            return;
-        } else if (to.startsWith('B30')) {
-            summary['B30']++;
-            return;
-        } else if (to.startsWith('A17') || to.startsWith('B17')) {
-            summary['FERROVIA']++;
-            return;
-        }
+      // Regra 1: Se carryChe estiver vazio, é 'Remoção de Módulo'
+      if (!move.carryChe) {
+          summary['Remoção de Módulo']++;
+          return; // Para de processar essa movimentação aqui
       }
-      
-      if (!from.startsWith('DAZ') && !from.startsWith('A16') && !from.startsWith('B30') && !from.startsWith('A17') && !from.startsWith('B17') && !from.startsWith('L11') && !move.carryChe) {
-        summary['Remoção de Módulo']++;
+
+      // Regra 2: Se carryChe estiver preenchido, avalia 'toPosition' para Envios (POSIC)
+      const to = move.toPosition.toUpperCase();
+      if (to === 'DAZ') {
+          summary['AZ']++;
+      } else if (to.startsWith('A16')) {
+          summary['FUMIG']++;
+      } else if (to.startsWith('B30')) {
+          summary['B30']++;
+      } else if (to.startsWith('A17') || to.startsWith('B17')) {
+          summary['FERROVIA']++;
       }
     });
 
     return summary;
-  }, [moves]);
+}, [moves]);
   
  const internalReturnSummary = useMemo(() => {
     const internalMoves = moves.filter(move => move.moveKind === 'MOVE' && move.carryChe);
@@ -218,6 +211,7 @@ export default function Home() {
     };
   
     internalMoves.forEach(move => {
+        // Regra para Devoluções (DEVOL): carryChe preenchido, avalia fromPosition
         const from = move.fromPosition.toUpperCase();
         if (from === 'DAZ' || from.startsWith('L11')) {
           summary['AZ']++;
@@ -257,14 +251,6 @@ export default function Home() {
     totalEnvios += remocaoDeModulo;
     
     const filteredBalance = balance.filter(item => item.envios > 0 || item.devolucoes > 0);
-
-    if (remocaoDeModulo > 0) {
-      filteredBalance.push({
-          area: 'Remoção de Módulo',
-          envios: remocaoDeModulo,
-          devolucoes: 0,
-      });
-    }
 
     if (filteredBalance.length === 0 && remocaoDeModulo === 0) return null;
     
