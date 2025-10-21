@@ -27,11 +27,12 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package, ShipIcon, ArrowDownToLine, Move as MoveIcon, ArrowUpFromLine } from 'lucide-react';
+import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package, ShipIcon, ArrowDownToLine, Move as MoveIcon, ArrowUpFromLine, Search } from 'lucide-react';
 import MixedStacks from '@/components/mixed-stacks';
 import BlockDetails from '@/components/block-details';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Input } from '@/components/ui/input';
 
 const HEIGHT_ORDER_DESC = ['F', 'E', 'D', 'C', 'B', 'A'];
 const HEIGHT_RANK: { [key: string]: number } = { 'A': 1, 'B': 2, 'C': 3, 'D': 4, 'E': 5, 'F': 6 };
@@ -45,6 +46,7 @@ export default function Home() {
   const [keepBlockedSelection, setKeepBlockedSelection] = useState<Set<string>>(new Set());
   const [selectedBlocks, setSelectedBlocks] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState("map");
+  const [moveHistoryFilter, setMoveHistoryFilter] = useState('');
 
   const slotsWithPerfectStack = useMemo(() => {
     const exportSlots = slots.filter(s => s.shipName && s.containerId);
@@ -231,6 +233,15 @@ export default function Home() {
     
     return Object.entries(summary).filter(([,count]) => count > 0);
   }, [moves]);
+
+ const filteredMoves = useMemo(() => {
+    if (!moveHistoryFilter) {
+      return moves;
+    }
+    return moves.filter(move =>
+      move.containerId.toLowerCase().includes(moveHistoryFilter.toLowerCase())
+    );
+  }, [moves, moveHistoryFilter]);
 
 
   const handleToggleSlot = (slotId: string, event: React.MouseEvent) => {
@@ -706,9 +717,19 @@ export default function Home() {
                       <CardTitle>Histórico de Movimentações</CardTitle>
                       <CardDescription>
                         {moves.length > 0
-                          ? `Exibindo ${moves.length} movimentações.`
+                          ? `Exibindo ${filteredMoves.length} de ${moves.length} movimentações.`
                           : "Carregue uma planilha para ver o histórico de movimentações."}
                       </CardDescription>
+                       <div className="relative pt-2">
+                        <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input
+                          placeholder="Filtrar por contêiner..."
+                          value={moveHistoryFilter}
+                          onChange={(e) => setMoveHistoryFilter(e.target.value)}
+                          className="pl-8"
+                          disabled={moves.length === 0}
+                        />
+                      </div>
                     </CardHeader>
                     <CardContent>
                       <ScrollArea className="h-[calc(100vh-32rem)]">
@@ -724,8 +745,8 @@ export default function Home() {
                             </TableRow>
                           </TableHeader>
                           <TableBody>
-                            {moves.length > 0 ? (
-                              moves.map((move) => (
+                            {filteredMoves.length > 0 ? (
+                              filteredMoves.map((move) => (
                                 <TableRow key={move.id}>
                                   <TableCell className="font-medium">{move.containerId}</TableCell>
                                   <TableCell>{move.fromPosition}</TableCell>
@@ -738,7 +759,7 @@ export default function Home() {
                             ) : (
                               <TableRow>
                                 <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
-                                  Nenhum dado de movimentação.
+                                  {moves.length > 0 ? "Nenhum contêiner encontrado para o filtro atual." : "Nenhum dado de movimentação."}
                                 </TableCell>
                               </TableRow>
                             )}
