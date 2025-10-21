@@ -355,10 +355,11 @@ export default function Home() {
                           <TableHeader>
                             <TableRow>
                               <TableHead>Contêiner</TableHead>
-                              <TableHead>De</TableHead>
-                              <TableHead>Para</TableHead>
+                              <TableHead>Origem</TableHead>
+                              <TableHead>Destino</TableHead>
                               <TableHead>Data</TableHead>
                               <TableHead>Turno</TableHead>
+                              <TableHead>PAZ</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -370,11 +371,12 @@ export default function Home() {
                                   <TableCell>{move.toPosition}</TableCell>
                                   <TableCell>{move.date ? new Date(move.date).toLocaleString('pt-BR') : 'N/A'}</TableCell>
                                   <TableCell className="font-bold">{move.turno}</TableCell>
+                                  <TableCell>{move.paz || 'N/A'}</TableCell>
                                 </TableRow>
                               ))
                             ) : (
                               <TableRow>
-                                <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
+                                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
                                   Nenhum dado de movimentação.
                                 </TableCell>
                               </TableRow>

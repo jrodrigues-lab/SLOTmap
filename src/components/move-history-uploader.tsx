@@ -98,14 +98,16 @@ export default function MoveHistoryUploader({ onDataUpload }: MoveHistoryUploade
 
             if (containerId && fromPosition && toPosition && dateValue) {
                 const moveDate = dateValue instanceof Date ? dateValue : new Date(dateValue);
+                const toPositionString = String(toPosition).trim().toUpperCase();
 
                 moves.push({
                     id: `move-${Date.now()}-${index}`,
                     containerId: String(containerId),
                     fromPosition: String(fromPosition),
-                    toPosition: String(toPosition),
+                    toPosition: toPositionString,
                     date: moveDate.toISOString(),
                     turno: getTurno(moveDate),
+                    paz: (toPositionString === 'L11' || toPositionString === 'DAZ') ? 'PAZS' : undefined,
                 });
             }
         });
