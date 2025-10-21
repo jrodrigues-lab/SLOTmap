@@ -97,10 +97,6 @@ export default function Home() {
 
     const rehandles = moves.filter(move => move.moveKind === 'REHANDLE');
     
-    if (rehandles.length === 0) {
-      return { total: 0, byCategory: [] };
-    }
-
     const countsByCategory = rehandles.reduce((acc, move) => {
       const category = containerCategoryMap.get(move.containerId) || 'Não identificado';
       acc[category] = (acc[category] || 0) + 1;
@@ -234,7 +230,7 @@ export default function Home() {
   }, [moves]);
 
  const internalMovesBalance = useMemo(() => {
-    if (!internalMoveSummary && !internalReturnSummary) return null;
+    if (moves.length === 0) return null;
 
     const areas = ['AZ', 'FUMIG', 'B30', 'FERROVIA'];
     let totalEnvios = 0;
@@ -265,14 +261,14 @@ export default function Home() {
       });
     }
 
-    if (filteredBalance.length === 0) return null;
+    if (filteredBalance.length === 0 && remocaoDeModulo === 0) return null;
     
     return {
         balance: filteredBalance.sort((a,b) => a.area.localeCompare(b.area)),
         totalEnvios,
         totalDevolucoes,
     };
-  }, [internalMoveSummary, internalReturnSummary]);
+  }, [moves, internalMoveSummary, internalReturnSummary]);
 
 
  const filteredMoves = useMemo(() => {
