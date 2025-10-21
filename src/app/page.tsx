@@ -26,7 +26,7 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package } from 'lucide-react';
+import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package, ShipIcon } from 'lucide-react';
 import MixedStacks from '@/components/mixed-stacks';
 import BlockDetails from '@/components/block-details';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -129,6 +129,28 @@ export default function Home() {
       allCounts: Object.entries(counts).sort(([, a], [, b]) => b - a),
     };
   }, [moves]);
+
+  const loadByCheSummary = useMemo(() => {
+    if (moves.length === 0) {
+      return null;
+    }
+    const loadMoves = moves.filter(move => move.moveKind === 'LOAD' && move.carryChe);
+
+    if (loadMoves.length === 0) {
+      return null;
+    }
+
+    const countsByChe = loadMoves.reduce((acc, move) => {
+      acc[move.carryChe!] = (acc[move.carryChe!] || 0) + 1;
+      return acc;
+    }, {} as { [key: string]: number });
+
+    return {
+      total: loadMoves.length,
+      byChe: Object.entries(countsByChe).sort(([, countA], [, countB]) => countB - countA),
+    };
+  }, [moves]);
+
 
   const handleToggleSlot = (slotId: string, event: React.MouseEvent) => {
     setSlots(prevSlots =>
@@ -320,6 +342,7 @@ export default function Home() {
     if (kind === 'REHANDLE') return <IterationCcw className="h-4 w-4 text-amber-500" />;
     if (kind === 'DELY') return <Truck className="h-4 w-4 text-destructive" />;
     if (kind === 'RECV') return <PackageCheck className="h-4 w-4 text-green-600" />;
+    if (kind === 'LOAD') return <ShipIcon className="h-4 w-4 text-blue-500" />;
     return <Package className="h-4 w-4 text-muted-foreground" />;
   };
 
@@ -395,7 +418,7 @@ export default function Home() {
                 <div className="flex flex-col gap-4">
                   <MoveHistoryUploader onDataUpload={handleMoveHistoryUpload} />
                   
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {moveKindSummary && (
                       <Card>
                         <CardHeader>
@@ -463,6 +486,38 @@ export default function Home() {
                         </CardContent>
                       </Card>
                     )}
+
+                     {loadByCheSummary && (
+                        <Card>
+                          <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                              <ShipIcon className="h-4 w-4 text-primary" />
+                              Loads por Equipamento (CHE)
+                            </CardTitle>
+                            <CardDescription>
+                              Total de {loadByCheSummary.total} loads, agrupados por equipamento.
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent>
+                            <Table>
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHead>Equipamento (CHE)</TableHead>
+                                  <TableHead className="text-right">Quantidade</TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {loadByCheSummary.byChe.map(([che, count]) => (
+                                  <TableRow key={che}>
+                                    <TableCell className="font-medium">{che}</TableCell>
+                                    <TableCell className="text-right font-mono font-bold">{count}</TableCell>
+                                  </TableRow>
+                                ))}
+                              </TableBody>
+                            </Table>
+                          </CardContent>
+                        </Card>
+                      )}
                    </div>
 
                   <Card>

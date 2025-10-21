@@ -81,12 +81,15 @@ export default function MoveHistoryUploader({ onDataUpload }: MoveHistoryUploade
         const toKeywords = ['to'];
         const dateKeywords = ['completion time', 'time'];
         const moveKindKeywords = ['move kind'];
+        const carryCheKeywords = ['carry che'];
+
 
         const containerHeader = findHeader(headers, containerKeywords);
         const fromHeader = findHeader(headers, fromKeywords);
         const toHeader = findHeader(headers, toKeywords);
         const dateHeader = findHeader(headers, dateKeywords);
         const moveKindHeader = findHeader(headers, moveKindKeywords);
+        const carryCheHeader = findHeader(headers, carryCheKeywords);
 
 
         if (!containerHeader || !fromHeader || !toHeader || !dateHeader) {
@@ -99,6 +102,7 @@ export default function MoveHistoryUploader({ onDataUpload }: MoveHistoryUploade
             const toPosition = row[toHeader!];
             const dateValue = row[dateHeader!];
             const moveKind = moveKindHeader ? row[moveKindHeader] : undefined;
+            const carryChe = carryCheHeader ? row[carryCheHeader] : undefined;
 
             if (containerId && fromPosition && toPosition && dateValue) {
                 const moveDate = dateValue instanceof Date ? dateValue : new Date(dateValue);
@@ -112,6 +116,7 @@ export default function MoveHistoryUploader({ onDataUpload }: MoveHistoryUploade
                     date: moveDate.toISOString(),
                     turno: getTurno(moveDate),
                     moveKind: moveKind ? String(moveKind) : undefined,
+                    carryChe: carryChe ? String(carryChe) : undefined,
                 });
             }
         });
@@ -178,7 +183,7 @@ export default function MoveHistoryUploader({ onDataUpload }: MoveHistoryUploade
                 </p>
             )}
              <p className="text-[10px] text-muted-foreground mt-1 text-left space-y-1 bg-muted p-1 rounded-md">
-                <span className="font-bold text-foreground">Colunas Esperadas:</span> Container No., From, To, Completion Time, Move Kind.
+                <span className="font-bold text-foreground">Colunas Esperadas:</span> Container No., From, To, Completion Time, Move Kind, Carry CHE.
             </p>
         </CardContent>
     </Card>
