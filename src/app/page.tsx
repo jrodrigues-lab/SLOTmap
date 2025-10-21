@@ -178,7 +178,7 @@ export default function Home() {
   const internalMoveSummary = useMemo(() => {
     const internalMoves = moves.filter(move => move.moveKind === 'MOVE');
     if (internalMoves.length === 0) return null;
-
+  
     const summary = {
       'Remoção de Módulo': 0,
       'Envio AZ': 0,
@@ -186,7 +186,7 @@ export default function Home() {
       'Envio B30': 0,
       'Envio Ferrovia': 0,
     };
-
+  
     internalMoves.forEach(move => {
       if (!move.carryChe) {
         summary['Remoção de Módulo']++;
@@ -206,18 +206,18 @@ export default function Home() {
     
     return Object.entries(summary).filter(([,count]) => count > 0);
   }, [moves]);
-
+  
   const internalReturnSummary = useMemo(() => {
     const internalMoves = moves.filter(move => move.moveKind === 'MOVE' && move.carryChe);
     if (internalMoves.length === 0) return null;
-
+  
     const summary = {
       'DEV AZ': 0,
       'DEV FUMIG': 0,
       'DEV B30': 0,
       'DEV FERROVIA': 0,
     };
-
+  
     internalMoves.forEach(move => {
         const from = move.fromPosition.toUpperCase();
         if (from.startsWith('L11') || from === 'DAZ') {
@@ -848,6 +848,8 @@ export default function Home() {
     </>
   );
 }
+
+    
 
     
 
