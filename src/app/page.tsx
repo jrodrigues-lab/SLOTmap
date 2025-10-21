@@ -186,10 +186,10 @@ export default function Home() {
     };
 
     internalMoves.forEach(move => {
-      const to = move.toPosition.toUpperCase();
       if (!move.carryChe) {
         summary['Remoção de Módulo']++;
       } else {
+        const to = move.toPosition.toUpperCase();
         if (to.startsWith('L11') || to === 'DAZ') {
           summary['Envio AZ']++;
         } else if (to.startsWith('A16')) {
@@ -206,7 +206,7 @@ export default function Home() {
   }, [moves]);
 
   const internalReturnSummary = useMemo(() => {
-    const internalMoves = moves.filter(move => move.moveKind === 'MOVE');
+    const internalMoves = moves.filter(move => move.moveKind === 'MOVE' && move.carryChe);
     if (internalMoves.length === 0) return null;
 
     const summary = {
@@ -217,7 +217,6 @@ export default function Home() {
     };
 
     internalMoves.forEach(move => {
-      if (move.carryChe) { // Only consider moves with equipment
         const from = move.fromPosition.toUpperCase();
         if (from.startsWith('L11') || from === 'DAZ') {
           summary['DEV AZ']++;
@@ -228,7 +227,6 @@ export default function Home() {
         } else if (from.startsWith('A17') || from.startsWith('B17')) {
           summary['DEV FERROVIA']++;
         }
-      }
     });
     
     return Object.entries(summary).filter(([,count]) => count > 0);
@@ -814,5 +812,7 @@ export default function Home() {
     </>
   );
 }
+
+    
 
     
