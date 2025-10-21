@@ -26,7 +26,7 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package, Ship, ArrowDownToLine, Move as MoveIcon, Search, Scale } from 'lucide-react';
+import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw, Truck, PackageCheck, Package, Ship, ArrowDownToLine, Move as MoveIconPackage, Search, Scale } from 'lucide-react';
 import MixedStacks from '@/components/mixed-stacks';
 import BlockDetails from '@/components/block-details';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -175,23 +175,24 @@ const internalMoveSummary = useMemo(() => {
       'B30': 0,
       'FERROVIA': 0,
     };
-
+    
     internalMoves.forEach(move => {
-      const to = move.toPosition.toUpperCase();
-
-      if (!move.carryChe) {
-        summary['Remoção de Módulo']++;
-        return;
+      // Logic for POSIC (Envios)
+      if (move.carryChe) {
+          const to = move.toPosition.toUpperCase();
+          if (to === 'DAZ') {
+              summary['AZ']++;
+          } else if (to.startsWith('A16')) {
+              summary['FUMIG']++;
+          } else if (to.startsWith('B30')) {
+              summary['B30']++;
+          } else if (to.startsWith('A17') || to.startsWith('B17')) {
+              summary['FERROVIA']++;
+          }
       }
-      
-      if (to === 'DAZ') {
-          summary['AZ']++;
-      } else if (to.startsWith('A16')) {
-          summary['FUMIG']++;
-      } else if (to.startsWith('B30')) {
-          summary['B30']++;
-      } else if (to.startsWith('A17') || to.startsWith('B17')) {
-          summary['FERROVIA']++;
+      // Logic for "Remoção de Módulo"
+      else {
+          summary['Remoção de Módulo']++;
       }
     });
 
@@ -256,6 +257,7 @@ const internalMoveSummary = useMemo(() => {
         balance: filteredBalance.sort((a,b) => a.area.localeCompare(b.area)),
         totalEnvios,
         totalDevolucoes,
+        remocaoDeModulo
     };
   }, [moves, internalMoveSummary, internalReturnSummary]);
 
@@ -476,7 +478,7 @@ const internalMoveSummary = useMemo(() => {
     if (kind === 'RECV') return <PackageCheck className="h-4 w-4 text-green-600" />;
     if (kind === 'LOAD') return <Ship className="h-4 w-4 text-blue-500" />;
     if (kind === 'DISCH') return <ArrowDownToLine className="h-4 w-4 text-purple-500" />;
-    if (kind === 'MOVE') return <MoveIcon className="h-4 w-4 text-gray-500" />;
+    if (kind === 'MOVE') return <MoveIconPackage className="h-4 w-4 text-gray-500" />;
     return <Package className="h-4 w-4 text-muted-foreground" />;
   };
 
@@ -591,7 +593,7 @@ const internalMoveSummary = useMemo(() => {
                                 Balanço de Movimentos Internos
                             </CardTitle>
                              <CardDescription>
-                              Total de {internalMovesBalance.totalEnvios} envios (POSIC) e {internalMovesBalance.totalDevolucoes} devoluções (DEVOL).
+                              Total de {internalMovesBalance.totalEnvios} envios (POSIC) e {internalMovesBalance.totalDevolucoes} devoluções (DEVOL). {internalMovesBalance.remocaoDeModulo > 0 && `(${internalMovesBalance.remocaoDeModulo} remoções de módulo)`}
                             </CardDescription>
                           </CardHeader>
                           <CardContent>
@@ -844,5 +846,3 @@ const internalMoveSummary = useMemo(() => {
     </>
   );
 }
-
-    
