@@ -173,7 +173,7 @@ export default function Home() {
   const internalMoveSummary = useMemo(() => {
     const internalMoves = moves.filter(move => move.moveKind === 'MOVE');
     if (internalMoves.length === 0) return null;
-  
+
     const summary = {
       'Remoção de Módulo': 0,
       'AZ': 0,
@@ -181,14 +181,18 @@ export default function Home() {
       'B30': 0,
       'FERROVIA': 0,
     };
-  
+
     internalMoves.forEach(move => {
       if (!move.carryChe) {
         summary['Remoção de Módulo']++;
       } else {
         const to = move.toPosition.toUpperCase();
-        if (to.startsWith('L11') || to === 'DAZ') {
+        const from = move.fromPosition.toUpperCase();
+        
+        if (to === 'DAZ') {
           summary['AZ']++;
+        } else if (from.startsWith('L11')) { // Regra: Origem L11 com CHE é Envio AZ
+            summary['AZ']++;
         } else if (to.startsWith('A16')) {
           summary['FUMIG']++;
         } else if (to.startsWith('B30')) {
@@ -198,7 +202,7 @@ export default function Home() {
         }
       }
     });
-    
+
     return summary;
   }, [moves]);
   
@@ -215,7 +219,7 @@ export default function Home() {
   
     internalMoves.forEach(move => {
         const from = move.fromPosition.toUpperCase();
-        if (from.startsWith('L11') || from === 'DAZ') {
+        if (from === 'DAZ') {
           summary['AZ']++;
         } else if (from.startsWith('A16')) {
           summary['FUMIG']++;
@@ -855,5 +859,3 @@ export default function Home() {
     </>
   );
 }
-
-    
