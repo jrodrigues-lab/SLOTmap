@@ -26,7 +26,7 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Map as MapIcon, List, Anchor, Blocks, History } from 'lucide-react';
+import { Map as MapIcon, List, Anchor, Blocks, History, IterationCcw } from 'lucide-react';
 import MixedStacks from '@/components/mixed-stacks';
 import BlockDetails from '@/components/block-details';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -81,6 +81,38 @@ export default function Home() {
     });
 }, [slots]);
 
+ const rehandleSummary = useMemo(() => {
+    if (moves.length === 0 || slots.length === 0) {
+      return null;
+    }
+
+    const containerCategoryMap = new Map<string, string>();
+    slots.forEach(slot => {
+      if (slot.containerId && slot.category) {
+        containerCategoryMap.set(slot.containerId, slot.category);
+      }
+    });
+
+    const rehandles = moves.filter(move => move.moveKind === 'REHANDLE');
+    
+    if (rehandles.length === 0) {
+      return { total: 0, byCategory: [] };
+    }
+
+    const countsByCategory = rehandles.reduce((acc, move) => {
+      const category = containerCategoryMap.get(move.containerId) || 'Não identificado';
+      acc[category] = (acc[category] || 0) + 1;
+      return acc;
+    }, {} as { [key: string]: number });
+
+    const sortedByCategory = Object.entries(countsByCategory)
+      .sort(([, countA], [, countB]) => countB - countA);
+
+    return {
+      total: rehandles.length,
+      byCategory: sortedByCategory,
+    };
+  }, [moves, slots]);
 
   const handleToggleSlot = (slotId: string, event: React.MouseEvent) => {
     setSlots(prevSlots =>
@@ -325,14 +357,14 @@ export default function Home() {
                 </div>
               </TabsContent>
               <TabsContent value="summary">
-                  <div className="flex flex-col gap-4">
-                      <YardSummary slots={slotsWithPerfectStack} onSelectBlock={handleSelectBlockFromSummary} />
-                      <div className="flex flex-col gap-4">
-                           <MisplacedContainers slots={slots} />
-                           <RiskyEmptyStacks slots={slots} />
-                           <MixedStacks slots={slots} />
-                      </div>
-                  </div>
+                <div className="flex flex-col gap-4">
+                    <YardSummary slots={slotsWithPerfectStack} onSelectBlock={handleSelectBlockFromSummary} />
+                    <div className="flex flex-col gap-4">
+                        <MisplacedContainers slots={slots} />
+                        <RiskyEmptyStacks slots={slots} />
+                        <MixedStacks slots={slots} />
+                    </div>
+                </div>
               </TabsContent>
               <TabsContent value="details">
                   <BlockDetails slots={slotsWithPerfectStack} />
@@ -340,6 +372,45 @@ export default function Home() {
                <TabsContent value="history">
                 <div className="flex flex-col gap-4">
                   <MoveHistoryUploader onDataUpload={handleMoveHistoryUpload} />
+                  
+                  {rehandleSummary && (
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                          <IterationCcw className="h-4 w-4 text-primary" />
+                          Resumo de Remoções (Rehandles)
+                        </CardTitle>
+                        <CardDescription>
+                          Total de {rehandleSummary.total} remoções, agrupadas por categoria do contêiner.
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        {rehandleSummary.byCategory.length > 0 ? (
+                          <Table>
+                            <TableHeader>
+                              <TableRow>
+                                <TableHead>Categoria</TableHead>
+                                <TableHead className="text-right">Quantidade</TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {rehandleSummary.byCategory.map(([category, count]) => (
+                                <TableRow key={category}>
+                                  <TableCell className="font-medium">{category}</TableCell>
+                                  <TableCell className="text-right font-mono font-bold">{count}</TableCell>
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        ) : (
+                          <p className="text-sm text-muted-foreground text-center p-4">
+                            Nenhuma movimentação do tipo "REHANDLE" encontrada.
+                          </p>
+                        )}
+                      </CardContent>
+                    </Card>
+                  )}
+
                   <Card>
                     <CardHeader>
                       <CardTitle>Histórico de Movimentações</CardTitle>
@@ -357,6 +428,7 @@ export default function Home() {
                               <TableHead>Contêiner</TableHead>
                               <TableHead>Origem</TableHead>
                               <TableHead>Destino</TableHead>
+                              <TableHead>Move Kind</TableHead>
                               <TableHead>Data</TableHead>
                               <TableHead>Turno</TableHead>
                             </TableRow>
@@ -368,13 +440,14 @@ export default function Home() {
                                   <TableCell className="font-medium">{move.containerId}</TableCell>
                                   <TableCell>{move.fromPosition}</TableCell>
                                   <TableCell>{move.toPosition}</TableCell>
+                                  <TableCell>{move.moveKind}</TableCell>
                                   <TableCell>{move.date ? new Date(move.date).toLocaleString('pt-BR') : 'N/A'}</TableCell>
                                   <TableCell className="font-bold">{move.turno}</TableCell>
                                 </TableRow>
                               ))
                             ) : (
                               <TableRow>
-                                <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
+                                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
                                   Nenhum dado de movimentação.
                                 </TableCell>
                               </TableRow>
