@@ -75,18 +75,14 @@ export default function MixedStacks({ slots }: MixedStacksProps) {
       return;
     }
     
-    const tableContent = mixedStacks.map(stack => 
-        stack.containers.map(c => 
-            `${stack.block}\t${c.label}\t${c.containerId}\t${c.cargoType.toUpperCase()}`
-        ).join('\n')
+    const containerIds = mixedStacks.flatMap(stack => 
+        stack.containers.map(c => c.containerId)
     ).join('\n');
     
-    const header = "Bloco\tPosição\tContêiner\tTipo\n";
-    
-    navigator.clipboard.writeText(header + tableContent).then(() => {
+    navigator.clipboard.writeText(containerIds).then(() => {
       toast({
         title: 'Copiado!',
-        description: `${totalCount} pilhas com ${mixedStacks.flatMap(s => s.containers).length} contêineres copiados.`,
+        description: `${mixedStacks.flatMap(s => s.containers).length} unidades copiadas.`,
       });
     }, (err) => {
       toast({
@@ -162,7 +158,7 @@ export default function MixedStacks({ slots }: MixedStacksProps) {
         <CardFooter>
           <Button className="w-full" variant="outline" onClick={copyToClipboard}>
             <Clipboard className="mr-2 h-4 w-4" />
-            Copiar Lista ({totalCount})
+            Copiar Lista ({mixedStacks.flatMap(s => s.containers).length})
           </Button>
         </CardFooter>
       )}
