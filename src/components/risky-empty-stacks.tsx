@@ -110,16 +110,12 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
       return;
     }
     
-    const tableContent = stacks.map(stack => {
-        return `${stack.streetKey}\t${stack.topContainer.label}\t${stack.topContainer.containerId}\t${stack.topContainer.status}\t${stack.totalContainers}`;
-    }).join('\n');
+    const content = stacks.map(stack => stack.topContainer.containerId).join('\n');
     
-    const header = "Rua\tPos. Topo\tCont. Topo\tStatus Topo\tTotal CTNs\n";
-    
-    navigator.clipboard.writeText(header + tableContent).then(() => {
+    navigator.clipboard.writeText(content).then(() => {
       toast({
         title: 'Copiado!',
-        description: `${stacks.length} pilha(s) de risco copiada(s) para a área de transferência.`,
+        description: `${stacks.length} unidade(s) copiada(s) para a área de transferência.`,
       });
     }, (err) => {
       toast({
