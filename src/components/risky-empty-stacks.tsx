@@ -11,6 +11,8 @@ import { ScrollArea } from './ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
+
 
 interface RiskyEmptyStacksProps {
   slots: Slot[];
@@ -32,9 +34,9 @@ const HEIGHT_RANK: { [key: string]: number } = { 'A': 1, 'B': 2, 'C': 3, 'D': 4,
 export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
   const { toast } = useToast();
 
-  const { isolatedStacks, totalUnitsInRisk } = useMemo(() => {
+  const { isolatedStacks, totalFull, totalEmpty } = useMemo(() => {
     if (slots.length === 0) {
-      return { isolatedStacks: [], totalCount: 0, totalUnitsInRisk: 0 };
+      return { isolatedStacks: [], totalFull: 0, totalEmpty: 0 };
     }
 
     const modules = new Map<string, Slot[]>();
@@ -92,39 +94,53 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
         }
       }
     });
-
-    const unitsInRiskCount = atRisk.reduce((acc, stack) => {
-      const topTwoUnits = stack.containers
+    
+    let fullCount = 0;
+    let emptyCount = 0;
+    atRisk.forEach(stack => {
+      const topTwo = stack.containers
         .sort((a, b) => HEIGHT_RANK[b.height] - HEIGHT_RANK[a.height])
         .slice(0, 2);
-      return acc + topTwoUnits.length;
-    }, 0);
+        
+      topTwo.forEach(container => {
+        if (container.frghtKind === 'MTY') {
+          emptyCount++;
+        } else {
+          fullCount++;
+        }
+      });
+    });
 
     return { 
         isolatedStacks: atRisk.sort((a,b) => a.streetKey.localeCompare(b.streetKey)),
-        totalUnitsInRisk: unitsInRiskCount,
+        totalFull: fullCount,
+        totalEmpty: emptyCount,
     };
 
   }, [slots]);
   
-  const copyToClipboard = () => {
-    if (isolatedStacks.length === 0) {
-      toast({ variant: 'destructive', title: 'Nada para copiar' });
-      return;
-    }
-    
-    const unitsToCopy = isolatedStacks.flatMap(stack => 
+  const copyToClipboard = (copyType: 'full' | 'empty' | 'all') => {
+    let unitsToCopy: string[] = [];
+
+    const stacksToProcess = isolatedStacks.flatMap(stack => 
         stack.containers
             .sort((a, b) => HEIGHT_RANK[b.height] - HEIGHT_RANK[a.height])
             .slice(0, 2)
-            .map(c => c.containerId)
     );
+
+    if (copyType === 'full') {
+        unitsToCopy = stacksToProcess.filter(c => c.frghtKind !== 'MTY').map(c => c.containerId!);
+    } else if (copyType === 'empty') {
+        unitsToCopy = stacksToProcess.filter(c => c.frghtKind === 'MTY').map(c => c.containerId!);
+    } else {
+        unitsToCopy = stacksToProcess.map(c => c.containerId!);
+    }
 
     if (unitsToCopy.length === 0) {
         toast({ 
             variant: 'destructive', 
             title: 'Nada para copiar',
-            description: 'Não há unidades nas pilhas em risco.'
+            description: 'Não há unidades do tipo selecionado nas pilhas em risco.'
         });
         return;
     }
@@ -197,12 +213,29 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
       </CardContent>
        {isolatedStacks.length > 0 && (
         <CardFooter>
-            <Button className="w-full" variant="outline" onClick={copyToClipboard} disabled={totalUnitsInRisk === 0}>
-                <Clipboard className="mr-2 h-4 w-4" />
-                Copiar Unidades em Risco ({totalUnitsInRisk})
-            </Button>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button className="w-full" variant="outline">
+                    <Clipboard className="mr-2 h-4 w-4" />
+                    Copiar Unidades em Risco...
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56">
+                  <DropdownMenuItem onClick={() => copyToClipboard('full')} disabled={totalFull === 0}>
+                    Copiar Cheios ({totalFull})
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => copyToClipboard('empty')} disabled={totalEmpty === 0}>
+                    Copiar Vazios ({totalEmpty})
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => copyToClipboard('all')}>
+                    Copiar Tudo ({totalFull + totalEmpty})
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
         </CardFooter>
       )}
     </Card>
   );
 }
+
+    
