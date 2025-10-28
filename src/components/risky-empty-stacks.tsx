@@ -19,8 +19,8 @@ interface RiskyEmptyStacksProps {
 interface IsolatedStackInfo {
   streetKey: string;
   block: string;
-  containers: Slot[]; // Store all containers in the stack
-  topContainer: { // Keep for display
+  containers: Slot[];
+  topContainer: {
     label: string;
     containerId: string;
     status: 'Full' | 'MTY';
@@ -32,7 +32,7 @@ const HEIGHT_RANK: { [key: string]: number } = { 'A': 1, 'B': 2, 'C': 3, 'D': 4,
 export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
   const { toast } = useToast();
 
-  const { isolatedStacks, totalCount, totalUnitsInRisk } = useMemo(() => {
+  const { isolatedStacks, totalUnitsInRisk } = useMemo(() => {
     if (slots.length === 0) {
       return { isolatedStacks: [], totalCount: 0, totalUnitsInRisk: 0 };
     }
@@ -94,12 +94,14 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
     });
 
     const unitsInRiskCount = atRisk.reduce((acc, stack) => {
-      return acc + stack.containers.sort((a, b) => HEIGHT_RANK[b.height] - HEIGHT_RANK[a.height]).slice(0, 2).length;
+      const topTwoUnits = stack.containers
+        .sort((a, b) => HEIGHT_RANK[b.height] - HEIGHT_RANK[a.height])
+        .slice(0, 2);
+      return acc + topTwoUnits.length;
     }, 0);
 
     return { 
-        isolatedStacks: atRisk.sort((a,b) => a.streetKey.localeCompare(b.streetKey)), 
-        totalCount: atRisk.length,
+        isolatedStacks: atRisk.sort((a,b) => a.streetKey.localeCompare(b.streetKey)),
         totalUnitsInRisk: unitsInRiskCount,
     };
 
@@ -156,7 +158,7 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        {hasData && totalCount > 0 ? (
+        {hasData && isolatedStacks.length > 0 ? (
           <ScrollArea className="h-[240px] border rounded-md">
             <Table>
                 <TableHeader>
@@ -193,7 +195,7 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
           </div>
         )}
       </CardContent>
-       {totalCount > 0 && (
+       {isolatedStacks.length > 0 && (
         <CardFooter>
             <Button className="w-full" variant="outline" onClick={copyToClipboard} disabled={totalUnitsInRisk === 0}>
                 <Clipboard className="mr-2 h-4 w-4" />
