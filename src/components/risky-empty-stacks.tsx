@@ -25,7 +25,7 @@ interface IsolatedStackInfo {
   topContainer: { // Keep for display
     label: string;
     containerId: string;
-    status: 'Full' | 'Empty';
+    status: 'Full' | 'MTY';
   };
 }
 
@@ -88,7 +88,7 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
             topContainer: {
               label: topContainer.label,
               containerId: topContainer.containerId!,
-              status: topContainer.category === 'MTY' ? 'Empty' : 'Full',
+              status: topContainer.category === 'MTY' ? 'MTY' : 'Full',
             },
           });
         }
@@ -213,7 +213,7 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
                             <TableCell className="font-mono text-xs py-1">{stack.topContainer.label}</TableCell>
                             <TableCell className="text-xs py-1">{stack.topContainer.containerId}</TableCell>
                             <TableCell className="text-xs py-1">
-                                <span className={cn("font-semibold", stack.topContainer.status === 'Empty' ? 'text-amber-600' : 'text-foreground')}>
+                                <span className={cn("font-semibold", stack.topContainer.status === 'MTY' ? 'text-amber-600' : 'text-foreground')}>
                                   {stack.topContainer.status}
                                 </span>
                             </TableCell>
