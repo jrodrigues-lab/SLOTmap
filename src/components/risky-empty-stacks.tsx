@@ -16,17 +16,15 @@ interface RiskyEmptyStacksProps {
   slots: Slot[];
 }
 
-interface TopContainerInfo {
-  label: string;
-  containerId: string;
-  status: 'Full' | 'Empty';
-}
-
 interface IsolatedStackInfo {
   streetKey: string;
   block: string;
-  topContainer: TopContainerInfo;
-  totalContainers: number;
+  containers: Slot[]; // Store all containers in the stack
+  topContainer: { // Keep for display
+    label: string;
+    containerId: string;
+    status: 'Full' | 'Empty';
+  };
 }
 
 const HEIGHT_RANK: { [key: string]: number } = { 'A': 1, 'B': 2, 'C': 3, 'D': 4, 'E': 5, 'F': 6 };
@@ -84,12 +82,12 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
           atRisk.push({
             streetKey: `${moduleKey}-${currentStreetKey.padStart(2, '0')}`,
             block: topContainer.block,
+            containers: containersInStreet,
             topContainer: {
               label: topContainer.label,
               containerId: topContainer.containerId!,
               status: topContainer.category === 'MTY' ? 'Empty' : 'Full',
             },
-            totalContainers: containersInStreet.length,
           });
         }
       }
@@ -110,12 +108,19 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
       return;
     }
     
-    const content = stacks.map(stack => stack.topContainer.containerId).join('\n');
+    const unitsToCopy = stacks.flatMap(stack => 
+        stack.containers
+             .sort((a, b) => HEIGHT_RANK[b.height] - HEIGHT_RANK[a.height]) // Sort by height descending
+             .slice(0, 2) // Take the top two
+             .map(container => container.containerId)
+    );
+
+    const content = unitsToCopy.join('\n');
     
     navigator.clipboard.writeText(content).then(() => {
       toast({
         title: 'Copiado!',
-        description: `${stacks.length} unidade(s) copiada(s) para a área de transferência.`,
+        description: `${unitsToCopy.length} unidade(s) copiada(s) para a área de transferência.`,
       });
     }, (err) => {
       toast({
@@ -164,7 +169,7 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
                                 </span>
                             </TableCell>
                             <TableCell className="text-center py-1">
-                                <Badge variant="destructive">{stack.totalContainers}</Badge>
+                                <Badge variant="destructive">{stack.containers.length}</Badge>
                             </TableCell>
                             <TableCell className="text-right py-1">
                                  <Button
@@ -192,7 +197,7 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
         <CardFooter>
           <Button className="w-full" variant="outline" onClick={() => copyToClipboard()}>
             <Clipboard className="mr-2 h-4 w-4" />
-            Copiar Lista ({totalCount})
+            Copiar Lista de Unidades em Risco ({totalCount * 2 > 0 ? isolatedStacks.flatMap(s => s.containers.slice(0,2)).length : 0})
           </Button>
         </CardFooter>
       )}
