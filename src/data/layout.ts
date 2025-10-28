@@ -170,6 +170,7 @@ export function generateGridFromData(
                 finalSlot.service = uploadedSlotData.service;
                 finalSlot.category = uploadedSlotData.category;
                 finalSlot.cargoType = uploadedSlotData.cargoType;
+                finalSlot.frghtKind = uploadedSlotData.frghtKind;
             }
         } 
         // Case 2: Slot is in the uploaded data (and not manually blocked)
@@ -185,6 +186,7 @@ export function generateGridFromData(
                 service: uploadedSlotData.service,
                 category: uploadedSlotData.category,
                 cargoType: uploadedSlotData.cargoType,
+                frghtKind: uploadedSlotData.frghtKind,
             };
         }
 
@@ -199,5 +201,3 @@ export function generateGridFromData(
         stats: { updatedCount, conflictCount, notFoundCount }
     };
 }
-
-    

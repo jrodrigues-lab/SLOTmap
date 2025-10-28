@@ -88,7 +88,7 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
             topContainer: {
               label: topContainer.label,
               containerId: topContainer.containerId!,
-              status: topContainer.category === 'MTY' ? 'MTY' : 'Full',
+              status: topContainer.frghtKind === 'MTY' ? 'MTY' : 'Full',
             },
           });
         }
@@ -100,7 +100,7 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
     atRisk.forEach(stack => {
       const topTwo = stack.containers.sort((a, b) => HEIGHT_RANK[b.height] - HEIGHT_RANK[a.height]).slice(0, 2);
       topTwo.forEach(c => {
-        if (c.category === 'MTY') {
+        if (c.frghtKind === 'MTY') {
           emptyCount++;
         } else {
           fullCount++;
@@ -132,9 +132,9 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
             .slice(0, 2);
         
         topTwoContainers.forEach(container => {
-            if (container.category === 'MTY') {
+            if (container.frghtKind === 'MTY') {
                 emptyUnits.push(container.containerId!);
-            } else {
+            } else { // Assumes FCL or other is 'Full'
                 fullUnits.push(container.containerId!);
             }
         });

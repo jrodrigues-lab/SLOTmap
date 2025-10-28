@@ -91,15 +91,23 @@ export default function Home() {
       return { total: 0, byCategory: [] };
     }
 
-    const slotMap = new Map(slots.map(s => [s.containerId, s.category]));
+    const slotMap = new Map(slots.map(s => [s.containerId, s]));
 
     const countsByCategory = rehandles.reduce((acc, move) => {
       // 1. Try to get category from the move itself (from history file)
       // 2. If not present, try to find it in the current yard layout (slots)
       // 3. If still not found, mark as 'Não identificado'
-      const category = move.category || slotMap.get(move.containerId!) || 'Não identificado';
+      let category = move.category;
+      if (!category) {
+        const slot = slotMap.get(move.containerId!);
+        if (slot) {
+          category = slot.category || (slot.frghtKind === 'MTY' ? 'MTY' : (slot.frghtKind === 'FCL' ? 'FCL' : 'Não identificado'));
+        }
+      }
       
-      acc[category] = (acc[category] || 0) + 1;
+      const finalCategory = category || 'Não identificado';
+      
+      acc[finalCategory] = (acc[finalCategory] || 0) + 1;
       return acc;
     }, {} as { [key: string]: number });
 
@@ -307,6 +315,7 @@ export default function Home() {
               service: undefined,
               cargoType: undefined,
               category: undefined,
+              frghtKind: undefined,
               isConflict: false,
             };
           }
@@ -331,6 +340,7 @@ export default function Home() {
               service: undefined,
               category: undefined,
               cargoType: undefined,
+              frghtKind: undefined,
               isConflict: false,
             };
           } else { 
@@ -341,6 +351,7 @@ export default function Home() {
               shipName: slot.shipName, 
               service: slot.service,
               category: slot.category,
+              frghtKind: slot.frghtKind,
               cargoType: slot.cargoType || 'dry',
               isConflict: false,
             };
@@ -364,6 +375,7 @@ export default function Home() {
             service: undefined,
             cargoType: undefined,
             category: undefined,
+            frghtKind: undefined,
             isConflict: false,
           };
         }
@@ -389,6 +401,7 @@ export default function Home() {
             service: undefined,
             cargoType: undefined,
             category: undefined,
+            frghtKind: undefined,
             isConflict: false,
           };
         }
@@ -853,5 +866,3 @@ export default function Home() {
     </>
   );
 }
-
-    

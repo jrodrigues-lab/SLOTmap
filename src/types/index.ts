@@ -13,6 +13,7 @@ export interface Slot {
   shipName?: string;
   service?: string;
   category?: string;
+  frghtKind?: string;
   isBlocked?: boolean;
   isConflict?: boolean;
   isPerfectStack?: boolean;
@@ -28,6 +29,7 @@ export interface Move {
   moveKind?: string;
   carryChe?: string;
   category?: string;
+  frghtKind?: string;
 }
 
 
