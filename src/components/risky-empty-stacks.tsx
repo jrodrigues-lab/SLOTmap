@@ -11,8 +11,6 @@ import { ScrollArea } from './ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
-
 
 interface RiskyEmptyStacksProps {
   slots: Slot[];
@@ -34,9 +32,9 @@ const HEIGHT_RANK: { [key: string]: number } = { 'A': 1, 'B': 2, 'C': 3, 'D': 4,
 export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
   const { toast } = useToast();
 
-  const { isolatedStacks, totalCount, totalFull, totalEmpty } = useMemo(() => {
+  const { isolatedStacks, totalCount, totalUnitsInRisk } = useMemo(() => {
     if (slots.length === 0) {
-      return { isolatedStacks: [], totalCount: 0, totalFull: 0, totalEmpty: 0 };
+      return { isolatedStacks: [], totalCount: 0, totalUnitsInRisk: 0 };
     }
 
     const modules = new Map<string, Slot[]>();
@@ -95,85 +93,46 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
       }
     });
 
-    let fullCount = 0;
-    let emptyCount = 0;
-    atRisk.forEach(stack => {
-      const topTwo = stack.containers.sort((a, b) => HEIGHT_RANK[b.height] - HEIGHT_RANK[a.height]).slice(0, 2);
-      topTwo.forEach(c => {
-        if (c.frghtKind === 'MTY') {
-          emptyCount++;
-        } else {
-          fullCount++;
-        }
-      });
-    });
+    const unitsInRiskCount = atRisk.reduce((acc, stack) => {
+      return acc + stack.containers.sort((a, b) => HEIGHT_RANK[b.height] - HEIGHT_RANK[a.height]).slice(0, 2).length;
+    }, 0);
 
     return { 
         isolatedStacks: atRisk.sort((a,b) => a.streetKey.localeCompare(b.streetKey)), 
         totalCount: atRisk.length,
-        totalFull: fullCount,
-        totalEmpty: emptyCount,
+        totalUnitsInRisk: unitsInRiskCount,
     };
 
   }, [slots]);
   
-  const copyToClipboard = (type: 'full' | 'empty' | 'all') => {
+  const copyToClipboard = () => {
     if (isolatedStacks.length === 0) {
       toast({ variant: 'destructive', title: 'Nada para copiar' });
       return;
     }
     
-    const fullUnits: string[] = [];
-    const emptyUnits: string[] = [];
-
-    isolatedStacks.forEach(stack => {
-        const topTwoContainers = stack.containers
+    const unitsToCopy = isolatedStacks.flatMap(stack => 
+        stack.containers
             .sort((a, b) => HEIGHT_RANK[b.height] - HEIGHT_RANK[a.height])
-            .slice(0, 2);
-        
-        topTwoContainers.forEach(container => {
-            if (container.frghtKind === 'MTY') {
-                emptyUnits.push(container.containerId!);
-            } else { // Assumes FCL or other is 'Full'
-                fullUnits.push(container.containerId!);
-            }
-        });
-    });
+            .slice(0, 2)
+            .map(c => c.containerId)
+    );
 
-    let content = "";
-    let toastDescription = "";
-    let copiedCount = 0;
-
-    if (type === 'all' || type === 'full') {
-        if (fullUnits.length > 0) {
-            content += "--- CHEIOS ---\n" + fullUnits.join('\n');
-            toastDescription += `${fullUnits.length} cheios. `;
-            copiedCount += fullUnits.length;
-        }
-    }
-
-    if (type === 'all' || type === 'empty') {
-         if (emptyUnits.length > 0) {
-            if (content.length > 0) content += "\n\n";
-            content += "--- VAZIOS ---\n" + emptyUnits.join('\n');
-            toastDescription += `${emptyUnits.length} vazios.`;
-            copiedCount += emptyUnits.length;
-        }
-    }
-    
-    if (copiedCount === 0) {
+    if (unitsToCopy.length === 0) {
         toast({ 
             variant: 'destructive', 
             title: 'Nada para copiar',
-            description: `Não há unidades do tipo '${type}' na lista.`
+            description: 'Não há unidades nas pilhas em risco.'
         });
         return;
     }
     
+    const content = unitsToCopy.join('\n');
+    
     navigator.clipboard.writeText(content).then(() => {
       toast({
         title: 'Copiado!',
-        description: `Unidades copiadas: ${toastDescription.trim()}`,
+        description: `${unitsToCopy.length} unidades copiadas para a área de transferência.`,
       });
     }, (err) => {
       toast({
@@ -236,25 +195,10 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
       </CardContent>
        {totalCount > 0 && (
         <CardFooter>
-           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button className="w-full" variant="outline">
+            <Button className="w-full" variant="outline" onClick={copyToClipboard} disabled={totalUnitsInRisk === 0}>
                 <Clipboard className="mr-2 h-4 w-4" />
-                Copiar Unidades em Risco...
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56">
-                <DropdownMenuItem onClick={() => copyToClipboard('full')} disabled={totalFull === 0}>
-                    Copiar Cheios ({totalFull})
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => copyToClipboard('empty')} disabled={totalEmpty === 0}>
-                    Copiar Vazios ({totalEmpty})
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => copyToClipboard('all')} disabled={totalFull + totalEmpty === 0}>
-                    Copiar Tudo ({totalFull + totalEmpty})
-                </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                Copiar Unidades em Risco ({totalUnitsInRisk})
+            </Button>
         </CardFooter>
       )}
     </Card>
