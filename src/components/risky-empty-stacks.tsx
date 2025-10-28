@@ -100,8 +100,11 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
     atRisk.forEach(stack => {
       const topTwo = stack.containers.sort((a, b) => HEIGHT_RANK[b.height] - HEIGHT_RANK[a.height]).slice(0, 2);
       topTwo.forEach(c => {
-        if (c.category === 'MTY') emptyCount++;
-        else fullCount++;
+        if (c.category === 'MTY') {
+          emptyCount++;
+        } else {
+          fullCount++;
+        }
       });
     });
 
