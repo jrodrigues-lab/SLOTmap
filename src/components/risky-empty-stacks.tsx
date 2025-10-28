@@ -108,19 +108,46 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
       return;
     }
     
-    const unitsToCopy = stacks.flatMap(stack => 
-        stack.containers
-             .sort((a, b) => HEIGHT_RANK[b.height] - HEIGHT_RANK[a.height]) // Sort by height descending
-             .slice(0, 2) // Take the top two
-             .map(container => container.containerId)
-    );
+    const fullUnits: string[] = [];
+    const emptyUnits: string[] = [];
 
-    const content = unitsToCopy.join('\n');
+    stacks.forEach(stack => {
+        const topTwoContainers = stack.containers
+            .sort((a, b) => HEIGHT_RANK[b.height] - HEIGHT_RANK[a.height])
+            .slice(0, 2);
+        
+        topTwoContainers.forEach(container => {
+            if (container.category === 'MTY') {
+                emptyUnits.push(container.containerId!);
+            } else {
+                fullUnits.push(container.containerId!);
+            }
+        });
+    });
+
+    let content = "";
+    let toastDescription = "";
+
+    if (fullUnits.length > 0) {
+        content += "--- CHEIOS ---\n" + fullUnits.join('\n');
+        toastDescription += `${fullUnits.length} cheios. `;
+    }
+
+    if (emptyUnits.length > 0) {
+        if (content.length > 0) content += "\n\n";
+        content += "--- VAZIOS ---\n" + emptyUnits.join('\n');
+        toastDescription += `${emptyUnits.length} vazios.`;
+    }
+    
+    if (content.length === 0) {
+        toast({ variant: 'destructive', title: 'Nada para copiar' });
+        return;
+    }
     
     navigator.clipboard.writeText(content).then(() => {
       toast({
         title: 'Copiado!',
-        description: `${unitsToCopy.length} unidade(s) copiada(s) para a área de transferência.`,
+        description: `Unidades copiadas: ${toastDescription.trim()}`,
       });
     }, (err) => {
       toast({
@@ -197,7 +224,7 @@ export default function RiskyEmptyStacks({ slots }: RiskyEmptyStacksProps) {
         <CardFooter>
           <Button className="w-full" variant="outline" onClick={() => copyToClipboard()}>
             <Clipboard className="mr-2 h-4 w-4" />
-            Copiar Lista de Unidades em Risco ({totalCount * 2 > 0 ? isolatedStacks.flatMap(s => s.containers.slice(0,2)).length : 0})
+            Copiar Lista de Unidades em Risco ({isolatedStacks.flatMap(s => s.containers.slice(0,2)).length})
           </Button>
         </CardFooter>
       )}
