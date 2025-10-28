@@ -9,6 +9,7 @@ import ExcelUploader, { UploadedSlotData } from '@/components/excel-uploader';
 import MoveHistoryUploader from '@/components/move-history-uploader';
 import MisplacedContainers from '@/components/misplaced-containers';
 import RiskyEmptyStacks from '@/components/risky-empty-stacks';
+import IsolatedStacksList from '@/components/isolated-stacks-list';
 import { generateGridFromData } from '@/data/layout';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -94,9 +95,6 @@ export default function Home() {
     const slotMap = new Map(slots.map(s => [s.containerId, s]));
 
     const countsByCategory = rehandles.reduce((acc, move) => {
-      // 1. Try to get category from the move itself (from history file)
-      // 2. If not present, try to find it in the current yard layout (slots)
-      // 3. If still not found, mark as 'Não identificado'
       let category = move.category;
       if (!category) {
         const slot = slotMap.get(move.containerId!);
@@ -563,6 +561,7 @@ export default function Home() {
                     <div className="flex flex-col gap-4">
                         <MisplacedContainers slots={slots} />
                         <RiskyEmptyStacks slots={slots} />
+                        <IsolatedStacksList slots={slots} />
                         <MixedStacks slots={slots} />
                     </div>
                 </div>
@@ -866,3 +865,5 @@ export default function Home() {
     </>
   );
 }
+
+    
